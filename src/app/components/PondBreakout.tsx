@@ -7,6 +7,14 @@ import {
   type PointerEvent,
 } from "react";
 import { t, type Language } from "../i18n";
+import {
+  playBreakoutBrick,
+  playBreakoutLose,
+  playBreakoutPaddle,
+  playBreakoutPowerup,
+  playBreakoutWin,
+  playUiClick,
+} from "../lib/sound";
 import type { Theme } from "../theme";
 
 /**
@@ -21,18 +29,48 @@ const COLS = 24;
 const ROWS = 7;
 const CELL = 8;
 const TOP = 14;
-const PADDLE_W = 28;
+const PADDLE_W_BASE = 28;
+const PADDLE_W_WIDE = 44;
 const PADDLE_H = 3;
 const PADDLE_Y = H - 10;
 const BALL_R = 1.8;
 const PADDLE_SPEED = 168;
+const MAX_BALLS = 4;
+const MAX_CAPSULES = 2;
+const CAPSULE_CHANCE = 0.18;
+const WIDE_DURATION = 10;
+const DRONE_DURATION = 9;
+const DRONE_Y = PADDLE_Y - 10;
+const DRONE_FIRE_INTERVAL = 0.42;
 
 type Mode = "ready" | "playing" | "won" | "lost";
+type PowerKind = "multi" | "wide" | "drone";
 
 interface Brick {
   x: number;
   y: number;
   hp: number;
+}
+
+interface Ball {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  trail: { x: number; y: number }[];
+}
+
+interface Capsule {
+  x: number;
+  y: number;
+  vy: number;
+  kind: PowerKind;
+}
+
+interface LaserPulse {
+  x: number;
+  y: number;
+  vy: number;
 }
 
 interface Spark {
@@ -53,7 +91,7 @@ interface ScorePopup {
 }
 
 const LEVELS: string[][] = [
-  // a streamlined fish swimming right with clear tail fin
+  // 0: streamlined fish swimming right with clear tail fin
   [
     ".........ooooooo........",
     ".o.....ooooooooooo......",
@@ -63,7 +101,7 @@ const LEVELS: string[][] = [
     ".o.....ooooooooooo......",
     ".........ooooooo........",
   ],
-  // a recognizable shark silhouette: forked tail, tall dorsal fin, sleek snout
+  // 1: recognizable shark silhouette: forked tail, tall dorsal fin, sleek snout
   [
     "...........##...........",
     "..........####..........",
@@ -73,7 +111,27 @@ const LEVELS: string[][] = [
     "###...#######..####.....",
     ".#......###.............",
   ],
-  // clean staggered waves
+  // 2: gliding manta ray with swept wings and tail spine
+  [
+    ".........o..o...........",
+    "........oooooo..........",
+    ".....oooooooooooo.......",
+    "..####oooooooooo####....",
+    "#######oooooooo#######..",
+    "....oooo..##..oooo......",
+    "..........##............",
+  ],
+  // 3: kraken mantle and curling tentacles
+  [
+    "........######..........",
+    ".......########.........",
+    "......##oo##oo##........",
+    "......##########........",
+    "....oo..oo..oo..oo......",
+    "..oo...oo....oo...oo....",
+    ".o....o........o....o...",
+  ],
+  // 4: clean staggered tide waves
   [
     "...###....###....###....",
     "........................",
@@ -85,15 +143,25 @@ const LEVELS: string[][] = [
   ],
 ];
 
-const FIGURE_KEYS = ["game.figure.fish", "game.figure.shark", "game.figure.tide"] as const;
+const FIGURE_KEYS = [
+  "game.figure.fish",
+  "game.figure.shark",
+  "game.figure.manta",
+  "game.figure.kraken",
+  "game.figure.tide",
+] as const;
 
-// One figure per visit, picked from the visitor's own clock: the school feeds
-// in the morning, the shark hunts in the afternoon, the tide comes in at night.
-function visitorStage(): number {
-  const hour = new Date().getHours();
-  if (hour >= 6 && hour < 14) return 0;
-  if (hour >= 14 && hour < 22) return 1;
-  return 2;
+const POWER_KINDS: readonly PowerKind[] = ["multi", "wide", "drone"];
+
+const CAPSULE_LABEL: Record<PowerKind, string> = {
+  multi: "M",
+  wide: "W",
+  drone: "D",
+};
+
+function randomStartStage(): number {
+  if (typeof window === "undefined") return 0;
+  return Math.floor(Math.random() * LEVELS.length);
 }
 
 function buildBricks(stage: number): Brick[] {
@@ -118,14 +186,27 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+function createPaddleBall(paddleX: number, paddleW: number): Ball {
+  return {
+    x: paddleX + paddleW / 2,
+    y: PADDLE_Y - BALL_R - 1,
+    vx: 0,
+    vy: 0,
+    trail: [],
+  };
+}
+
 export function PondBreakout({ language, theme }: { language: Language; theme: Theme }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [startStage] = useState(visitorStage);
+  const [startStage] = useState(randomStartStage);
   const [hud, setHud] = useState({
     score: 0,
     lives: 3,
     stage: startStage,
     mode: "ready" as Mode,
+    ballCount: 1,
+    wide: false,
+    drone: false,
   });
   const [visible, setVisible] = useState(false);
 
@@ -134,11 +215,17 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     stage: startStage,
     score: 0,
     lives: 3,
-    paddleX: W / 2 - PADDLE_W / 2,
-    ball: { x: W / 2, y: PADDLE_Y - BALL_R - 1, vx: 0, vy: 0 },
+    paddleX: W / 2 - PADDLE_W_BASE / 2,
+    paddleW: PADDLE_W_BASE,
+    balls: [createPaddleBall(W / 2 - PADDLE_W_BASE / 2, PADDLE_W_BASE)],
     bricks: buildBricks(startStage),
     speed: 66,
-    trail: [] as { x: number; y: number }[],
+    capsules: [] as Capsule[],
+    lasers: [] as LaserPulse[],
+    wideLeft: 0,
+    droneLeft: 0,
+    droneX: W / 2,
+    droneCooldown: 0,
     sparks: [] as Spark[],
     popups: [] as ScorePopup[],
     pressed: { left: false, right: false },
@@ -146,18 +233,33 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
 
   const publish = useCallback(() => {
     const g = game.current;
-    setHud({ score: g.score, lives: g.lives, stage: g.stage, mode: g.mode });
+    setHud({
+      score: g.score,
+      lives: g.lives,
+      stage: g.stage,
+      mode: g.mode,
+      ballCount: g.balls.length,
+      wide: g.wideLeft > 0,
+      drone: g.droneLeft > 0,
+    });
   }, []);
 
   const ready = useCallback(
     (stage: number) => {
       const g = game.current;
-      g.ball = { x: g.paddleX + PADDLE_W / 2, y: PADDLE_Y - BALL_R - 1, vx: 0, vy: 0 };
+      g.paddleW = PADDLE_W_BASE;
+      g.paddleX = clamp(g.paddleX, 0, W - g.paddleW);
+      g.balls = [createPaddleBall(g.paddleX, g.paddleW)];
       g.bricks = buildBricks(stage);
-      g.trail = [];
+      g.capsules = [];
+      g.lasers = [];
+      g.wideLeft = 0;
+      g.droneLeft = 0;
+      g.droneX = g.paddleX + g.paddleW / 2;
+      g.droneCooldown = 0;
       g.sparks = [];
       g.popups = [];
-      g.speed = 66 + stage * 8;
+      g.speed = 66 + (stage % LEVELS.length) * 6;
       g.mode = "ready";
       publish();
     },
@@ -168,9 +270,12 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     const g = game.current;
     if (g.mode !== "ready") return;
     const angle = (-Math.PI / 3) * (Math.random() > 0.5 ? 1 : -1) - Math.PI / 2;
-    g.ball.vx = Math.cos(angle) * g.speed;
-    g.ball.vy = Math.sin(angle) * g.speed;
+    const primary = g.balls[0] ?? createPaddleBall(g.paddleX, g.paddleW);
+    primary.vx = Math.cos(angle) * g.speed;
+    primary.vy = Math.sin(angle) * g.speed;
+    g.balls = [primary];
     g.mode = "playing";
+    playUiClick();
     publish();
   }, [publish]);
 
@@ -179,9 +284,20 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     g.stage = startStage;
     g.score = 0;
     g.lives = 3;
-    g.paddleX = W / 2 - PADDLE_W / 2;
+    g.paddleW = PADDLE_W_BASE;
+    g.paddleX = W / 2 - PADDLE_W_BASE / 2;
     ready(startStage);
   }, [ready, startStage]);
+
+  const cycleFigure = useCallback(() => {
+    playUiClick();
+    const g = game.current;
+    const nextStage = (g.stage + 1) % LEVELS.length;
+    g.stage = nextStage;
+    g.paddleW = PADDLE_W_BASE;
+    g.paddleX = W / 2 - PADDLE_W_BASE / 2;
+    ready(nextStage);
+  }, [ready]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -217,6 +333,12 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     let raf = 0;
     let last = 0;
 
+    const capsuleColors: Record<PowerKind, string> = {
+      multi: theme === "dark" ? "#38BDF8" : "#0284C7",
+      wide: theme === "dark" ? "#34D399" : "#059669",
+      drone: theme === "dark" ? "#FBBF24" : "#D97706",
+    };
+
     const draw = () => {
       if (!ink) {
         const style = getComputedStyle(document.documentElement);
@@ -226,6 +348,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         accent = style.getPropertyValue("--accent").trim() || accentFallback;
       }
       const g = game.current;
+      const gold = theme === "dark" ? "#FBBF24" : "#D97706";
       ctx.clearRect(0, 0, W, H);
       ctx.globalAlpha = 0.06;
       ctx.strokeStyle = ink;
@@ -245,25 +368,77 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       }
       ctx.globalAlpha = 1;
 
+      // Falling power-up capsules
+      if (g.capsules.length > 0) {
+        ctx.font = "700 6px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const capsule of g.capsules) {
+          const cx = Math.round(capsule.x);
+          const cy = Math.round(capsule.y);
+          const color = capsuleColors[capsule.kind];
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.24;
+          ctx.fillRect(cx - 5, cy - 4, 10, 8);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx - 4.5, cy - 3.5, 9, 7);
+          ctx.fillStyle = ink;
+          ctx.fillText(CAPSULE_LABEL[capsule.kind], cx, cy + 0.5);
+        }
+        ctx.textBaseline = "alphabetic";
+      }
+
+      // Drone laser pulses
+      if (g.lasers.length > 0) {
+        ctx.fillStyle = gold;
+        for (const laser of g.lasers) {
+          ctx.fillRect(Math.round(laser.x - 0.5), Math.round(laser.y - 3), 1.5, 4);
+        }
+      }
+
+      // Hovering aerial drone glider above paddle
+      if (g.droneLeft > 0) {
+        const blink = g.droneLeft < 2 && Math.floor(g.droneLeft * 8) % 2 === 0;
+        ctx.globalAlpha = blink ? 0.45 : 1;
+        const dx = Math.round(g.droneX);
+        ctx.fillStyle = gold;
+        // Wings
+        ctx.fillRect(dx - 5, DRONE_Y, 10, 1.5);
+        // Fuselage & nose emitter
+        ctx.fillStyle = ink;
+        ctx.fillRect(dx - 2, DRONE_Y - 1.5, 4, 3);
+        ctx.fillStyle = gold;
+        ctx.fillRect(dx - 0.5, DRONE_Y - 3, 1.5, 1.5);
+        ctx.globalAlpha = 1;
+      }
+
+      // Ball trails and balls
       ctx.fillStyle = accent;
-      for (let index = 0; index < g.trail.length; index += 1) {
-        const point = g.trail[index];
-        ctx.globalAlpha = 0.04 + (index / g.trail.length) * 0.18;
-        ctx.fillRect(Math.round(point.x), Math.round(point.y), 2, 2);
+      for (const ball of g.balls) {
+        for (let index = 0; index < ball.trail.length; index += 1) {
+          const point = ball.trail[index];
+          ctx.globalAlpha = 0.04 + (index / ball.trail.length) * 0.18;
+          ctx.fillRect(Math.round(point.x), Math.round(point.y), 2, 2);
+        }
       }
       ctx.globalAlpha = 1;
 
+      ctx.fillStyle = g.wideLeft > 0 ? capsuleColors.wide : ink;
+      ctx.fillRect(Math.round(g.paddleX), PADDLE_Y, g.paddleW, PADDLE_H);
+
       ctx.fillStyle = ink;
-      ctx.fillRect(Math.round(g.paddleX), PADDLE_Y, PADDLE_W, PADDLE_H);
-      ctx.fillRect(
-        Math.round(g.ball.x - BALL_R),
-        Math.round(g.ball.y - BALL_R),
-        BALL_R * 2,
-        BALL_R * 2,
-      );
+      for (const ball of g.balls) {
+        ctx.fillRect(
+          Math.round(ball.x - BALL_R),
+          Math.round(ball.y - BALL_R),
+          BALL_R * 2,
+          BALL_R * 2,
+        );
+      }
 
       if (g.sparks.length > 0 || g.popups.length > 0) {
-        const gold = theme === "dark" ? "#FBBF24" : "#D97706";
         ctx.fillStyle = gold;
         for (const spark of g.sparks) {
           ctx.globalAlpha = Math.max(0, spark.life / spark.maxLife) * 0.85;
@@ -280,6 +455,18 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     };
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const pushPopup = (x: number, y: number, text: string) => {
+      const g = game.current;
+      g.popups.push({
+        x: clamp(x, 12, W - 12),
+        y: Math.max(8, y - 2),
+        text,
+        life: 0.55,
+        maxLife: 0.55,
+      });
+      if (g.popups.length > 6) g.popups.shift();
+    };
 
     const spawnHitFx = (cx: number, cy: number, points: number, broken: boolean) => {
       if (reducedMotion) return;
@@ -298,14 +485,68 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         });
       }
       if (g.sparks.length > 28) g.sparks.splice(0, g.sparks.length - 28);
-      g.popups.push({
-        x: clamp(cx, 10, W - 10),
-        y: Math.max(8, cy - 2),
-        text: `+${points}`,
-        life: 0.5,
-        maxLife: 0.5,
-      });
-      if (g.popups.length > 6) g.popups.shift();
+      pushPopup(cx, cy, `+${points}`);
+    };
+
+    const maybeDropCapsule = (cx: number, cy: number) => {
+      const g = game.current;
+      if (g.capsules.length >= MAX_CAPSULES || Math.random() >= CAPSULE_CHANCE) return;
+      const kind = POWER_KINDS[Math.floor(Math.random() * POWER_KINDS.length)];
+      g.capsules.push({ x: cx, y: cy, vy: 34, kind });
+    };
+
+    const applyPower = (kind: PowerKind) => {
+      const g = game.current;
+      if (kind === "multi") {
+        const existing = [...g.balls];
+        for (const src of existing) {
+          if (g.balls.length >= MAX_BALLS) break;
+          const baseAngle = Math.atan2(src.vy, src.vx);
+          const offset = g.balls.length % 2 === 0 ? 0.36 : -0.36;
+          const angle = baseAngle + offset;
+          g.balls.push({
+            x: src.x,
+            y: src.y,
+            vx: Math.cos(angle) * g.speed,
+            vy: Math.sin(angle) * g.speed,
+            trail: [],
+          });
+        }
+        pushPopup(g.paddleX + g.paddleW / 2, PADDLE_Y - 6, "2×");
+      } else if (kind === "wide") {
+        g.wideLeft = WIDE_DURATION;
+        g.paddleW = PADDLE_W_WIDE;
+        g.paddleX = clamp(g.paddleX - (PADDLE_W_WIDE - PADDLE_W_BASE) / 2, 0, W - g.paddleW);
+        pushPopup(g.paddleX + g.paddleW / 2, PADDLE_Y - 6, "WIDE");
+      } else {
+        if (g.droneLeft <= 0) {
+          g.droneX = g.paddleX + g.paddleW / 2;
+        }
+        g.droneLeft = DRONE_DURATION;
+        g.droneCooldown = 0.08;
+        pushPopup(g.droneX, DRONE_Y - 5, "DRONE");
+      }
+      playBreakoutPowerup();
+      publish();
+    };
+
+    const hitBrick = (index: number) => {
+      const g = game.current;
+      const brick = g.bricks[index];
+      brick.hp -= 1;
+      const broken = brick.hp <= 0;
+      const points = broken ? 10 : 5;
+      g.score += points;
+      const cx = brick.x + CELL / 2;
+      const cy = brick.y + CELL / 2;
+      spawnHitFx(cx, cy, points, broken);
+      playBreakoutBrick(broken);
+      if (broken) {
+        g.bricks.splice(index, 1);
+        maybeDropCapsule(cx, cy);
+      }
+      publish();
+      return broken;
     };
 
     const update = (dt: number) => {
@@ -330,113 +571,199 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
 
       if (g.pressed.left) g.paddleX -= PADDLE_SPEED * dt;
       if (g.pressed.right) g.paddleX += PADDLE_SPEED * dt;
-      g.paddleX = clamp(g.paddleX, 0, W - PADDLE_W);
+      g.paddleX = clamp(g.paddleX, 0, W - g.paddleW);
 
       if (g.mode === "ready") {
-        g.ball.x = g.paddleX + PADDLE_W / 2;
-        g.ball.y = PADDLE_Y - BALL_R - 1;
+        const primary = g.balls[0];
+        if (primary) {
+          primary.x = g.paddleX + g.paddleW / 2;
+          primary.y = PADDLE_Y - BALL_R - 1;
+        }
         return;
+      }
+
+      let hudDirty = false;
+      if (g.wideLeft > 0) {
+        g.wideLeft = Math.max(0, g.wideLeft - dt);
+        if (g.wideLeft === 0) {
+          g.paddleW = PADDLE_W_BASE;
+          g.paddleX = clamp(g.paddleX, 0, W - g.paddleW);
+          hudDirty = true;
+        }
+      }
+
+      if (g.droneLeft > 0) {
+        g.droneLeft = Math.max(0, g.droneLeft - dt);
+        const targetX = g.paddleX + g.paddleW / 2;
+        g.droneX += (targetX - g.droneX) * Math.min(1, dt * 10);
+        g.droneCooldown -= dt;
+        if (g.droneCooldown <= 0 && g.droneLeft > 0) {
+          g.droneCooldown = DRONE_FIRE_INTERVAL;
+          if (g.lasers.length < 8) {
+            g.lasers.push({ x: g.droneX, y: DRONE_Y - 3, vy: -145 });
+          }
+        }
+        if (g.droneLeft === 0) {
+          hudDirty = true;
+        }
+      }
+
+      // Move drone lasers and check brick hits
+      for (let li = g.lasers.length - 1; li >= 0; li -= 1) {
+        const laser = g.lasers[li];
+        laser.y += laser.vy * dt;
+        if (laser.y < 0) {
+          g.lasers.splice(li, 1);
+          continue;
+        }
+        for (let bi = 0; bi < g.bricks.length; bi += 1) {
+          const brick = g.bricks[bi];
+          if (
+            laser.x >= brick.x &&
+            laser.x <= brick.x + CELL &&
+            laser.y - 4 <= brick.y + CELL &&
+            laser.y >= brick.y
+          ) {
+            hitBrick(bi);
+            g.lasers.splice(li, 1);
+            break;
+          }
+        }
+      }
+
+      // Move falling capsules and check paddle catch
+      for (let ci = g.capsules.length - 1; ci >= 0; ci -= 1) {
+        const capsule = g.capsules[ci];
+        capsule.y += capsule.vy * dt;
+        const caught =
+          capsule.y + 3.5 >= PADDLE_Y &&
+          capsule.y - 3.5 <= PADDLE_Y + PADDLE_H &&
+          capsule.x + 4.5 >= g.paddleX &&
+          capsule.x - 4.5 <= g.paddleX + g.paddleW;
+        if (caught) {
+          g.capsules.splice(ci, 1);
+          applyPower(capsule.kind);
+          continue;
+        }
+        if (capsule.y - 4 > H) {
+          g.capsules.splice(ci, 1);
+        }
       }
 
       const steps = Math.max(1, Math.ceil((g.speed * dt) / (BALL_R * 1.2)));
       const slice = dt / steps;
 
-      for (let step = 0; step < steps; step += 1) {
-        g.ball.x += g.ball.vx * slice;
-        g.ball.y += g.ball.vy * slice;
+      for (let bi = g.balls.length - 1; bi >= 0; bi -= 1) {
+        const ball = g.balls[bi];
+        let lost = false;
 
-        if (g.ball.x - BALL_R < 0) {
-          g.ball.x = BALL_R;
-          g.ball.vx = Math.abs(g.ball.vx);
-        } else if (g.ball.x + BALL_R > W) {
-          g.ball.x = W - BALL_R;
-          g.ball.vx = -Math.abs(g.ball.vx);
-        }
-        if (g.ball.y - BALL_R < 0) {
-          g.ball.y = BALL_R;
-          g.ball.vy = Math.abs(g.ball.vy);
-        }
+        for (let step = 0; step < steps; step += 1) {
+          ball.x += ball.vx * slice;
+          ball.y += ball.vy * slice;
 
-        const paddleHit =
-          g.ball.y + BALL_R >= PADDLE_Y &&
-          g.ball.y - BALL_R <= PADDLE_Y + PADDLE_H &&
-          g.ball.x >= g.paddleX - BALL_R &&
-          g.ball.x <= g.paddleX + PADDLE_W + BALL_R &&
-          g.ball.vy > 0;
-
-        if (paddleHit) {
-          const offset = (g.ball.x - (g.paddleX + PADDLE_W / 2)) / (PADDLE_W / 2);
-          const angle = clamp(offset, -1, 1) * (Math.PI / 3);
-          g.ball.y = PADDLE_Y - BALL_R;
-          g.ball.vx = Math.sin(angle) * g.speed;
-          g.ball.vy = -Math.cos(angle) * g.speed;
-        }
-
-        for (let index = 0; index < g.bricks.length; index += 1) {
-          const brick = g.bricks[index];
-          if (
-            g.ball.x + BALL_R < brick.x ||
-            g.ball.x - BALL_R > brick.x + CELL ||
-            g.ball.y + BALL_R < brick.y ||
-            g.ball.y - BALL_R > brick.y + CELL
-          ) {
-            continue;
+          if (ball.x - BALL_R < 0) {
+            ball.x = BALL_R;
+            ball.vx = Math.abs(ball.vx);
+          } else if (ball.x + BALL_R > W) {
+            ball.x = W - BALL_R;
+            ball.vx = -Math.abs(ball.vx);
+          }
+          if (ball.y - BALL_R < 0) {
+            ball.y = BALL_R;
+            ball.vy = Math.abs(ball.vy);
           }
 
-          const overlapX =
-            Math.min(g.ball.x + BALL_R, brick.x + CELL) -
-            Math.max(g.ball.x - BALL_R, brick.x);
-          const overlapY =
-            Math.min(g.ball.y + BALL_R, brick.y + CELL) -
-            Math.max(g.ball.y - BALL_R, brick.y);
+          const paddleHit =
+            ball.y + BALL_R >= PADDLE_Y &&
+            ball.y - BALL_R <= PADDLE_Y + PADDLE_H &&
+            ball.x >= g.paddleX - BALL_R &&
+            ball.x <= g.paddleX + g.paddleW + BALL_R &&
+            ball.vy > 0;
 
-          if (overlapX < overlapY) g.ball.vx = -g.ball.vx;
-          else g.ball.vy = -g.ball.vy;
-
-          brick.hp -= 1;
-          const broken = brick.hp <= 0;
-          const points = broken ? 10 : 5;
-          g.score += points;
-          g.speed = Math.min(g.speed * 1.012, 132);
-          const magnitude = Math.hypot(g.ball.vx, g.ball.vy) || 1;
-          g.ball.vx = (g.ball.vx / magnitude) * g.speed;
-          g.ball.vy = (g.ball.vy / magnitude) * g.speed;
-
-          spawnHitFx(brick.x + CELL / 2, brick.y + CELL / 2, points, broken);
-
-          if (broken) {
-            g.bricks.splice(index, 1);
-            index -= 1;
+          if (paddleHit) {
+            const offset = (ball.x - (g.paddleX + g.paddleW / 2)) / (g.paddleW / 2);
+            const angle = clamp(offset, -1, 1) * (Math.PI / 3);
+            ball.y = PADDLE_Y - BALL_R;
+            ball.vx = Math.sin(angle) * g.speed;
+            ball.vy = -Math.cos(angle) * g.speed;
+            playBreakoutPaddle();
           }
-          publish();
-          break;
+
+          for (let index = 0; index < g.bricks.length; index += 1) {
+            const brick = g.bricks[index];
+            if (
+              ball.x + BALL_R < brick.x ||
+              ball.x - BALL_R > brick.x + CELL ||
+              ball.y + BALL_R < brick.y ||
+              ball.y - BALL_R > brick.y + CELL
+            ) {
+              continue;
+            }
+
+            const overlapX =
+              Math.min(ball.x + BALL_R, brick.x + CELL) - Math.max(ball.x - BALL_R, brick.x);
+            const overlapY =
+              Math.min(ball.y + BALL_R, brick.y + CELL) - Math.max(ball.y - BALL_R, brick.y);
+
+            if (overlapX < overlapY) ball.vx = -ball.vx;
+            else ball.vy = -ball.vy;
+
+            g.speed = Math.min(g.speed * 1.012, 132);
+            const magnitude = Math.hypot(ball.vx, ball.vy) || 1;
+            ball.vx = (ball.vx / magnitude) * g.speed;
+            ball.vy = (ball.vy / magnitude) * g.speed;
+
+            hitBrick(index);
+            break;
+          }
+
+          if (ball.y - BALL_R > H) {
+            lost = true;
+            break;
+          }
         }
 
-        if (g.ball.y - BALL_R > H) break;
+        if (lost) {
+          g.balls.splice(bi, 1);
+          hudDirty = true;
+        } else {
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 8) ball.trail.shift();
+        }
       }
-
-      g.trail.push({ x: g.ball.x, y: g.ball.y });
-      if (g.trail.length > 8) g.trail.shift();
 
       if (g.bricks.length === 0) {
         g.mode = "won";
         g.stage += 1;
-        g.paddleX = W / 2 - PADDLE_W / 2;
+        g.paddleW = PADDLE_W_BASE;
+        g.paddleX = W / 2 - PADDLE_W_BASE / 2;
+        playBreakoutWin();
         ready(g.stage);
         g.mode = "won";
         publish();
         return;
       }
 
-      if (g.ball.y - BALL_R > H) {
+      if (g.balls.length === 0) {
         g.lives -= 1;
-        g.paddleX = W / 2 - PADDLE_W / 2;
+        g.paddleW = PADDLE_W_BASE;
+        g.paddleX = W / 2 - PADDLE_W_BASE / 2;
         if (g.lives <= 0) {
           g.mode = "lost";
+          g.capsules = [];
+          g.lasers = [];
+          g.wideLeft = 0;
+          g.droneLeft = 0;
+          playBreakoutLose();
           publish();
         } else {
           ready(g.stage);
         }
+        return;
+      }
+
+      if (hudDirty) {
+        publish();
       }
     };
 
@@ -502,9 +829,10 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
   }, [visible, act]);
 
   const movePaddle = (event: PointerEvent<HTMLCanvasElement>) => {
+    const g = game.current;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * W;
-    game.current.paddleX = clamp(x - PADDLE_W / 2, 0, W - PADDLE_W);
+    g.paddleX = clamp(x - g.paddleW / 2, 0, W - g.paddleW);
   };
 
   // Keys only while the board has focus, so the page still scrolls everywhere
@@ -536,12 +864,21 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     return `${t(language, "game.level")} ${hud.stage + 1}`;
   })();
 
+  const activePowers: string[] = [];
+  if (hud.ballCount > 1) activePowers.push(t(language, "game.power.multi"));
+  if (hud.wide) activePowers.push(t(language, "game.power.wide"));
+  if (hud.drone) activePowers.push(t(language, "game.power.drone"));
+
   return (
     <div className="pond-breakout w-[256px] rounded-lg border border-foreground/10 bg-background/88 p-3 font-mono text-[10px] lowercase shadow-xs backdrop-blur-md">
       <div className="flex items-baseline justify-between gap-3 border-b border-border/50 pb-1.5 text-muted">
-        <span className="text-foreground">
+        <button
+          type="button"
+          onClick={cycleFigure}
+          className="tactile cursor-pointer text-left text-foreground transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
           {t(language, FIGURE_KEYS[hud.stage % FIGURE_KEYS.length])}
-        </span>
+        </button>
         <span className="sr-only">{`${t(language, "game.score")}: ${hud.score}`}</span>
         <span aria-hidden="true" className="tabular-nums tracking-[0.2em]">
           {String(hud.score).padStart(3, "0")}
@@ -558,6 +895,18 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         onKeyUp={onKeyUp}
         className="mt-2 w-full cursor-crosshair outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
+      {activePowers.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-1" aria-live="polite">
+          {activePowers.map((label) => (
+            <span
+              key={label}
+              className="rounded border border-accent/35 bg-accent/10 px-1.5 py-0.5 text-[9px] leading-none text-accent"
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="mt-1.5 flex items-baseline justify-between gap-3 text-muted">
         <span className={hud.mode === "won" ? "text-accent" : undefined}>{status}</span>
         <span aria-hidden="true" className="text-foreground/70">

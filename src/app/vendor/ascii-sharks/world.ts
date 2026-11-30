@@ -76,11 +76,26 @@ export interface Shark {
   depth: number;
 }
 
+export interface FoodPellet {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  ttl: number;
+  eaten: boolean;
+}
+
 export interface WorldEvent {
-  kind: "eat" | "splash";
+  kind: "eat" | "splash" | "feed" | "pellet_eat";
   x: number;
   y: number;
 }
+
+const MAX_PELLETS = 36;
+const FEED_RANGE = 240;
+const PELLET_EAT_DIST = 14;
 
 const FISH_SEPARATION_K = 420;
 const FISH_ALIGN_K = 1.4;
@@ -94,6 +109,7 @@ export class World {
   time = 0;
   fish: Fish[] = [];
   sharks: Shark[] = [];
+  pellets: FoodPellet[] = [];
   events: WorldEvent[] = [];
   pointer = { x: 0, y: 0, active: false };
 
@@ -109,6 +125,7 @@ export class World {
   private bucketCount = new Uint16Array(0);
   private bucketNext = new Int32Array(0);
   private lastSpawn = 0;
+  private nextPelletId = 1;
   private tmp = { x: 0, y: 0 };
 
   /** fishCount overrides the area-based population (the sidebar wants a single small school). */
@@ -118,7 +135,10 @@ export class World {
   ) {}
 
   resize(width: number, height: number, cellW: number, cellH: number) {
+    const prevArea = Math.max(1, this.width * this.height);
+    const nextArea = Math.max(1, width * height);
     const first = this.width === 0;
+    const areaShift = Math.max(nextArea / prevArea, prevArea / nextArea);
     this.width = width;
     this.height = height;
     // Spacing is set in grid cells so every fish lands in its own cell.
@@ -127,7 +147,9 @@ export class World {
     this.perception = Math.max(cellH * 3, cellW * 5.5);
     this.foreignSep = cellW * 3;
 
-    if (first || this.fish.length === 0) {
+    // Re-seed when first initialized or crossing mobile <-> desktop viewport proportions
+    // so sharks scale and schools fill the full canvas area instead of staying bunched.
+    if (first || this.fish.length === 0 || areaShift > 1.35) {
       this.seed();
       return;
     }
@@ -142,6 +164,7 @@ export class World {
     const minSide = Math.min(W, H);
     const baseLength = clamp(minSide * 0.44, 170, 430);
     const sharkCount = this.sharkSpecs.length;
+    this.pellets = [];
 
     this.sharks = [];
     for (let i = 0; i < sharkCount; i++) {
@@ -228,11 +251,36 @@ export class World {
     }
   }
 
+  feed(x: number, y: number, count = 4) {
+    this.events.push({ kind: "feed", x, y });
+    const maxW = Math.max(4, this.width - 4);
+    const maxH = Math.max(4, this.height - 4);
+    for (let i = 0; i < count; i++) {
+      const a = rand(0, TAU);
+      const r = rand(3, 18);
+      const speed = rand(4, 18);
+      this.pellets.push({
+        id: this.nextPelletId++,
+        x: clamp(x + Math.cos(a) * r, 4, maxW),
+        y: clamp(y + Math.sin(a) * r, 4, maxH),
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed,
+        age: 0,
+        ttl: rand(8, 13),
+        eaten: false,
+      });
+    }
+    if (this.pellets.length > MAX_PELLETS) {
+      this.pellets.splice(0, this.pellets.length - MAX_PELLETS);
+    }
+  }
+
   step(dt: number) {
     this.time += dt;
     this.rebuildHash();
     this.stepFish(dt);
     this.stepSharks(dt);
+    this.stepPellets(dt);
     this.respawn();
   }
 
@@ -421,6 +469,38 @@ export class World {
       if (relayed > alarm) alarm += (relayed - alarm) * contagion;
       f.alarm = alarm;
 
+      // Steer toward nearby food pellets when not fleeing in panic.
+      if (this.pellets.length > 0 && f.alarm < 0.5) {
+        let bestPellet: FoodPellet | null = null;
+        let bestDist = FEED_RANGE;
+        let bestDx = 0;
+        let bestDy = 0;
+        for (const p of this.pellets) {
+          if (p.eaten) continue;
+          const dx = p.x - f.x;
+          const dy = p.y - f.y;
+          const d = Math.hypot(dx, dy);
+          if (d < PELLET_EAT_DIST) {
+            p.eaten = true;
+            f.alarm = Math.max(0, f.alarm - 0.25);
+            this.events.push({ kind: "pellet_eat", x: p.x, y: p.y });
+            bestPellet = null;
+            break;
+          }
+          if (d < bestDist) {
+            bestDist = d;
+            bestPellet = p;
+            bestDx = dx;
+            bestDy = dy;
+          }
+        }
+        if (bestPellet && bestDist > 1e-3) {
+          const pull = (1 - bestDist / FEED_RANGE) * 340 * (1 - f.alarm);
+          ax += (bestDx / bestDist) * pull;
+          ay += (bestDy / bestDist) * pull;
+        }
+      }
+
       // Soft walls.
       const m = 36;
       if (f.x < m) ax += (m - f.x) * 7;
@@ -509,6 +589,37 @@ export class World {
         const radial = clamp((radius - r) / radius, -1, 1);
         dx += ((-ry / r) * sh.orbitDir + (rx / r) * radial * 0.9) * 0.55;
         dy += ((rx / r) * sh.orbitDir + (ry / r) * radial * 0.9) * 0.55;
+      }
+
+      if (this.pellets.length > 0) {
+        let bestPellet: FoodPellet | null = null;
+        let bestDist = FEED_RANGE;
+        let bestDx = 0;
+        let bestDy = 0;
+        for (const p of this.pellets) {
+          if (p.eaten) continue;
+          const px = p.x - hx;
+          const py = p.y - hy;
+          const d = Math.hypot(px, py);
+          if (d < PELLET_EAT_DIST) {
+            p.eaten = true;
+            sh.hunger = Math.max(0, sh.hunger - 0.08);
+            this.events.push({ kind: "pellet_eat", x: p.x, y: p.y });
+            bestPellet = null;
+            break;
+          }
+          if (d < bestDist) {
+            bestDist = d;
+            bestPellet = p;
+            bestDx = px;
+            bestDy = py;
+          }
+        }
+        if (bestPellet && !hunting && bestDist > 1e-3) {
+          const pull = (1 - bestDist / FEED_RANGE) * 1.4;
+          dx += (bestDx / bestDist) * pull;
+          dy += (bestDy / bestDist) * pull;
+        }
       }
 
       // Give other sharks room.
@@ -632,6 +743,27 @@ export class World {
     // Stick with the current target unless something is clearly better.
     if (sh.target && currentScore < bestScore * 1.3) return sh.target;
     return best;
+  }
+
+  private stepPellets(dt: number) {
+    const { pellets, width: W, height: H, time, tmp } = this;
+    if (pellets.length === 0) return;
+    const drag = Math.exp(-dt * 1.8);
+    const maxW = Math.max(4, W - 4);
+    const maxH = Math.max(4, H - 4);
+    let write = 0;
+    for (let i = 0; i < pellets.length; i++) {
+      const p = pellets[i];
+      p.age += dt;
+      if (p.eaten || p.age >= p.ttl) continue;
+      current(p.x, p.y, time, tmp);
+      p.vx = (p.vx + tmp.x * 0.14 * dt) * drag;
+      p.vy = (p.vy + tmp.y * 0.14 * dt) * drag;
+      p.x = clamp(p.x + p.vx * dt, 4, maxW);
+      p.y = clamp(p.y + p.vy * dt, 4, maxH);
+      pellets[write++] = p;
+    }
+    pellets.length = write;
   }
 
   private respawn() {

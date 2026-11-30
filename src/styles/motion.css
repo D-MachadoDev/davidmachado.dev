@@ -34,6 +34,15 @@
 	}
 }
 
+@keyframes tech-marquee {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+	to {
+		transform: translate3d(-50%, 0, 0);
+	}
+}
+
 .page-enter {
 	animation: view-enter 440ms var(--ease-out-expo) both;
 }
@@ -41,6 +50,15 @@
 .card-stagger {
 	animation: view-enter 520ms var(--ease-out-expo) both;
 	animation-delay: calc(var(--stagger-index, 0) * 65ms);
+}
+
+.stage-layer {
+	animation: view-enter 360ms var(--ease-out-expo) both;
+}
+
+.drawer-stagger {
+	animation: view-enter 340ms var(--ease-out-expo) both;
+	animation-delay: calc(var(--stagger-index, 0) * 45ms);
 }
 
 .cmd-backdrop-enter {
@@ -56,17 +74,26 @@
 		opacity 560ms var(--ease-out-expo),
 		transform 560ms var(--ease-out-expo);
 	transition-delay: var(--reveal-delay, 0ms);
-	will-change: opacity, transform;
 }
 
 .reveal-block[data-state="hidden"] {
 	opacity: 0;
 	transform: translate3d(0, 16px, 0);
+	will-change: opacity, transform;
+}
+
+.reveal-block[data-state="hidden"][data-variant="scale"] {
+	transform: translate3d(0, 10px, 0) scale(0.97);
+}
+
+.reveal-block[data-state="hidden"][data-variant="fade"] {
+	transform: none;
 }
 
 .reveal-block[data-state="visible"] {
 	opacity: 1;
-	transform: translate3d(0, 0, 0);
+	transform: translate3d(0, 0, 0) scale(1);
+	will-change: auto;
 }
 
 .tactile {
@@ -82,9 +109,39 @@
 	transform: scale(0.975);
 }
 
+.tactile-lift {
+	transition:
+		transform 260ms var(--ease-out-expo),
+		border-color 220ms ease,
+		background-color 220ms ease,
+		box-shadow 260ms var(--ease-out-expo),
+		opacity 200ms ease;
+}
+
+.tactile-lift:hover {
+	transform: translate3d(0, -2px, 0);
+}
+
+.tactile-lift:active {
+	transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+.tech-marquee-track {
+	width: max-content;
+	animation: tech-marquee 32s linear infinite;
+	will-change: transform;
+}
+
+.tech-marquee-viewport:hover .tech-marquee-track,
+.tech-marquee-track:hover {
+	animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.page-enter,
 	.card-stagger,
+	.stage-layer,
+	.drawer-stagger,
 	.cmd-backdrop-enter,
 	.cmd-panel-enter {
 		animation: none !important;
@@ -94,9 +151,18 @@
 		transition: none !important;
 		opacity: 1 !important;
 		transform: none !important;
+		will-change: auto !important;
 	}
 
-	.tactile:active {
+	.tactile:active,
+	.tactile-lift:hover,
+	.tactile-lift:active {
 		transform: none !important;
+	}
+
+	.tech-marquee-track {
+		animation: none !important;
+		transform: none !important;
+		will-change: auto !important;
 	}
 }

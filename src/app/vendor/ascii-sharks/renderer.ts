@@ -7,11 +7,19 @@
  *      shaded by the light, dense glyphs, and shimmering accent colours
  */
 import { clamp, hash3, smoothstep } from "./math";
-import { SPECIES } from "./species";
+import { type FishTone, SPECIES } from "./species";
 import { SHARK_NODES, type Shark, type SharkKind, type World } from "./world";
 
 const ALPHA_LEVELS = 6;
 const FISH_ALPHAS = [0.28, 0.42, 0.58, 0.74, 0.9];
+const FISH_TONES: readonly FishTone[] = ["coral", "amber", "teal", "indigo", "gold"];
+const TONE_INDEX: Record<FishTone, number> = {
+  coral: 0,
+  amber: 1,
+  teal: 2,
+  indigo: 3,
+  gold: 4,
+};
 
 export type AsciiTheme = "light" | "dark";
 
@@ -21,9 +29,13 @@ interface RendererPalette {
   background: string;
   grid: string;
   fish: string[];
+  fishTones: Record<FishTone, Rgb>;
   dots: Rgb[];
   heatHot: Rgb;
   heatCool: Rgb;
+  warmHot: Rgb;
+  warmCool: Rgb;
+  pelletRgb: Rgb;
   /**
    * Remaps a dark-theme ink luminance onto this theme's page. The hide is lit
    * as light-on-black; on a light page the same ramp has to run the other way
@@ -69,6 +81,13 @@ const PALETTES: Record<AsciiTheme, RendererPalette> = {
       "rgba(230,238,255,0.74)",
       "rgba(230,238,255,0.9)",
     ],
+    fishTones: {
+      coral: [251, 113, 133],
+      amber: [245, 158, 11],
+      teal: [45, 212, 191],
+      indigo: [129, 140, 248],
+      gold: [250, 204, 21],
+    },
     dots: [
       [48, 52, 235],
       [52, 205, 60],
@@ -78,6 +97,9 @@ const PALETTES: Record<AsciiTheme, RendererPalette> = {
     ],
     heatHot: [255, 120, 60],
     heatCool: [220, 40, 40],
+    warmHot: [253, 224, 71],
+    warmCool: [245, 158, 11],
+    pelletRgb: [253, 224, 71],
     ink: (luminance) => luminance,
     glint: "#ffffff",
     eye: "#d9dee8",
@@ -96,6 +118,13 @@ const PALETTES: Record<AsciiTheme, RendererPalette> = {
       "rgba(23,23,23,0.62)",
       "rgba(23,23,23,0.74)",
     ],
+    fishTones: {
+      coral: [190, 52, 68],
+      amber: [180, 92, 14],
+      teal: [13, 118, 112],
+      indigo: [67, 56, 202],
+      gold: [154, 110, 14],
+    },
     dots: [
       [48, 52, 235],
       [22, 101, 52],
@@ -105,6 +134,9 @@ const PALETTES: Record<AsciiTheme, RendererPalette> = {
     ],
     heatHot: [180, 70, 30],
     heatCool: [180, 30, 30],
+    warmHot: [194, 65, 12],
+    warmCool: [180, 83, 9],
+    pelletRgb: [180, 83, 9],
     // Mirrors the ramp and keeps it between 58 and 150, so the hide stays
     // authored in pencil: readable on paper, never a black silhouette.
     ink: (luminance) => 58 + (255 - luminance) * 0.36,
@@ -386,11 +418,15 @@ export class AsciiRenderer {
   private energy = new Float32Array(0);
   private energyTmp = new Float32Array(0);
   private heat = new Float32Array(0);
+  private warmRipple = new Float32Array(0);
   private bucketOf = new Uint8Array(0);
   private bucketOrder = new Int32Array(0);
   private bucketCounts = new Int32Array(DOT_CLASSES * ALPHA_LEVELS + 1);
   private dotStyles: string[] = [];
   private palette: RendererPalette;
+  private warmStyles: string[] = [];
+  private pelletCoreStyles: string[] = [];
+  private pelletHaloStyles: string[] = [];
 
   private sharkFlag = new Uint8Array(0);
   private sharkShade = new Float32Array(0);
@@ -418,8 +454,11 @@ export class AsciiRenderer {
   /** ASCII code for the fish glyph claimed by each cell this frame. */
   private fishGlyph = new Uint8Array(0);
   private frameId = 0;
-  /** Fish cells bucketed by brightness, so each bucket is one fillStyle. */
-  private fishBuckets: number[][] = FISH_ALPHAS.map(() => []);
+  /** Fish cells bucketed by tone and brightness, so each bucket is one fillStyle. */
+  private fishBuckets: number[][] = Array.from(
+    { length: FISH_TONES.length * FISH_ALPHAS.length },
+    () => [],
+  );
   private fishStyles: string[] = [];
 
   constructor(private canvas: HTMLCanvasElement, theme: AsciiTheme = "dark") {
@@ -428,7 +467,35 @@ export class AsciiRenderer {
     this.ctx = ctx;
     this.bg = document.createElement("canvas");
     this.palette = PALETTES[theme];
-    this.fishStyles = this.palette.fish;
+
+    for (let tIdx = 0; tIdx < FISH_TONES.length; tIdx++) {
+      const [r, g, b] = this.palette.fishTones[FISH_TONES[tIdx]];
+      for (let aIdx = 0; aIdx < FISH_ALPHAS.length; aIdx++) {
+        const alpha =
+          theme === "light"
+            ? Math.min(0.88, FISH_ALPHAS[aIdx] + 0.08)
+            : FISH_ALPHAS[aIdx];
+        this.fishStyles.push(`rgba(${r},${g},${b},${alpha.toFixed(2)})`);
+      }
+    }
+
+    const [cr, cg, cb] = this.palette.warmCool;
+    const [hr, hg, hb] = this.palette.warmHot;
+    for (let l = 0; l < 8; l++) {
+      const a = ((l + 1) / 8) * 0.82;
+      this.warmStyles.push(`rgba(${cr},${cg},${cb},${a.toFixed(2)})`);
+    }
+    for (let l = 0; l < 8; l++) {
+      const a = ((l + 1) / 8) * 0.94;
+      this.warmStyles.push(`rgba(${hr},${hg},${hb},${a.toFixed(2)})`);
+    }
+
+    const [pr, pg, pb] = this.palette.pelletRgb;
+    for (let l = 0; l < 4; l++) {
+      const k = (l + 1) / 4;
+      this.pelletCoreStyles.push(`rgba(${pr},${pg},${pb},${(0.9 * k).toFixed(2)})`);
+      this.pelletHaloStyles.push(`rgba(${pr},${pg},${pb},${(0.24 * k).toFixed(2)})`);
+    }
 
     for (let c = 0; c < this.palette.dots.length; c++) {
       const [r, g, b] = this.palette.dots[c];
@@ -475,6 +542,7 @@ export class AsciiRenderer {
       this.energy = new Float32Array(n);
       this.energyTmp = new Float32Array(n);
       this.heat = new Float32Array(n);
+      this.warmRipple = new Float32Array(n);
       this.bucketOf = new Uint8Array(n);
       this.bucketOrder = new Int32Array(n);
       this.sharkFlag = new Uint8Array(n);
@@ -530,6 +598,8 @@ export class AsciiRenderer {
     ctx.textBaseline = "middle";
 
     this.drawHeat();
+    this.drawWarmRipples();
+    this.drawPellets(world);
     this.drawFish();
     this.drawSharks(t);
   }
@@ -562,6 +632,12 @@ export class AsciiRenderer {
       if (e.kind === "eat") {
         this.stamp(this.heat, e.x, e.y, 2, 1);
         this.stamp(this.energy, e.x, e.y, 3, 0.9);
+      } else if (e.kind === "feed") {
+        this.stamp(this.warmRipple, e.x, e.y, 3, 1.15);
+        this.stamp(this.energy, e.x, e.y, 4, 1);
+      } else if (e.kind === "pellet_eat") {
+        this.stamp(this.warmRipple, e.x, e.y, 2, 0.95);
+        this.stamp(this.energy, e.x, e.y, 2, 0.75);
       } else {
         this.stamp(this.energy, e.x, e.y, 6, 1.4);
       }
@@ -590,7 +666,7 @@ export class AsciiRenderer {
 
   /** Blur + decay so wakes spread out like ripples and fade. */
   private diffuse(dt: number) {
-    const { cols, rows, energy, energyTmp: tmp, heat } = this;
+    const { cols, rows, energy, energyTmp: tmp, heat, warmRipple } = this;
     const decay = Math.exp(-dt * 1.5);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -606,6 +682,8 @@ export class AsciiRenderer {
     this.energyTmp = energy;
     const heatDecay = Math.exp(-dt * 2.2);
     for (let i = 0; i < heat.length; i++) heat[i] *= heatDecay;
+    const warmDecay = Math.exp(-dt * 2.4);
+    for (let i = 0; i < warmRipple.length; i++) warmRipple[i] *= warmDecay;
   }
 
   // ── sharks ──────────────────────────────────────────────────────────
@@ -980,7 +1058,9 @@ export class AsciiRenderer {
         fishGlyph[i] = glyph.charCodeAt(0);
         const glint = clamp(Math.abs(f.turn) / 3.5, 0, 1);
         const v = 0.3 + (0.4 * (f.depth - 0.55)) / 0.45 + 0.3 * Math.max(glint, f.alarm);
-        fishBuckets[clamp(Math.floor(v * FISH_ALPHAS.length), 0, FISH_ALPHAS.length - 1)].push(i);
+        const toneIdx = TONE_INDEX[species.tone];
+        const alphaIdx = clamp(Math.floor(v * FISH_ALPHAS.length), 0, FISH_ALPHAS.length - 1);
+        fishBuckets[toneIdx * FISH_ALPHAS.length + alphaIdx].push(i);
       }
     }
   }
@@ -1012,6 +1092,39 @@ export class AsciiRenderer {
         h > 0.5 ? this.palette.heatHot : this.palette.heatCool;
       ctx.fillStyle = `rgba(${r},${g},${b},${h > 0.5 ? h.toFixed(2) : (h * 1.6).toFixed(2)})`;
       ctx.fillText(h > 0.6 ? "*" : "·", col * cw + cw / 2, row * ch + ch / 2 + 1);
+    }
+  }
+
+  private drawWarmRipples() {
+    const { ctx, warmRipple, warmStyles, cols, cw, ch } = this;
+    for (let i = 0; i < warmRipple.length; i++) {
+      const w = warmRipple[i];
+      if (w < 0.08) continue;
+      const col = i % cols;
+      const row = (i / cols) | 0;
+      const hotOffset = w > 0.5 ? 8 : 0;
+      const level = clamp(Math.floor(clamp(w, 0, 1) * 7.99), 0, 7);
+      ctx.fillStyle = warmStyles[hotOffset + level];
+      ctx.fillText(w > 0.55 ? "◦" : "·", col * cw + cw / 2, row * ch + ch / 2 + 1);
+    }
+  }
+
+  private drawPellets(world: World) {
+    if (world.pellets.length === 0) return;
+    const { ctx, pelletHaloStyles, pelletCoreStyles, cw, ch } = this;
+    const haloR = Math.max(3, Math.round(cw * 0.36));
+    const coreR = Math.max(1.5, Math.round(cw * 0.16));
+    for (const p of world.pellets) {
+      if (p.eaten) continue;
+      const fade = clamp(1 - Math.max(0, p.age - p.ttl * 0.7) / (p.ttl * 0.3), 0, 1);
+      const pulse = 0.8 + 0.2 * Math.sin(world.time * 5 + p.id);
+      const lvl = clamp(Math.floor(fade * pulse * 3.99), 0, 3);
+      const x = Math.round(p.x);
+      const y = Math.round(p.y);
+      ctx.fillStyle = pelletHaloStyles[lvl];
+      ctx.fillRect(x - haloR, y - Math.round(ch * 0.22), haloR * 2, Math.max(3, Math.round(ch * 0.44)));
+      ctx.fillStyle = pelletCoreStyles[lvl];
+      ctx.fillRect(x - coreR, y - coreR, coreR * 2, coreR * 2);
     }
   }
 

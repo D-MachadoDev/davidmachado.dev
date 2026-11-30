@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HERO_SHARKS } from "./world";
+import { HERO_SHARKS, World } from "./world";
 
 describe("hero shark roster", () => {
 	it("gives every shark in the hero its own silhouette", () => {
@@ -13,5 +13,64 @@ describe("hero shark roster", () => {
 			expect(shark.size).toBeGreaterThan(0);
 			expect(shark.size).toBeLessThanOrEqual(1);
 		}
+	});
+});
+
+describe("world feeding & pellets", () => {
+	it("drops food pellets, emits feed event, and caps at 36 pellets", () => {
+		const world = new World(HERO_SHARKS, 20);
+		world.resize(800, 600, 10, 15);
+
+		world.feed(200, 250);
+		expect(world.pellets.length).toBe(4);
+		expect(world.events.some((e) => e.kind === "feed" && e.x === 200 && e.y === 250)).toBe(true);
+
+		for (let i = 0; i < 12; i++) {
+			world.feed(300, 300, 4);
+		}
+		expect(world.pellets.length).toBeLessThanOrEqual(36);
+		expect(world.pellets.length).toBe(36);
+	});
+
+	it("lets nearby fish eat pellets within d < 14 and emits pellet_eat", () => {
+		const world = new World([], 1);
+		world.resize(800, 600, 10, 15);
+		world.fish[0].x = 400;
+		world.fish[0].y = 300;
+		world.fish[0].alarm = 0;
+
+		world.pellets.push({
+			id: 99,
+			x: 405,
+			y: 300,
+			vx: 0,
+			vy: 0,
+			age: 0,
+			ttl: 10,
+			eaten: false,
+		});
+
+		world.step(1 / 60);
+
+		expect(world.events.some((e) => e.kind === "pellet_eat")).toBe(true);
+		expect(world.pellets).toHaveLength(0);
+	});
+
+	it("expires pellets after their ttl and clears pellets on seed", () => {
+		const world = new World(HERO_SHARKS, 10);
+		world.resize(800, 600, 10, 15);
+		world.feed(100, 100, 3);
+		expect(world.pellets).toHaveLength(3);
+
+		for (const pellet of world.pellets) {
+			pellet.ttl = 0.05;
+		}
+		world.step(0.1);
+		expect(world.pellets).toHaveLength(0);
+
+		world.feed(100, 100, 4);
+		expect(world.pellets).toHaveLength(4);
+		world.seed();
+		expect(world.pellets).toHaveLength(0);
 	});
 });

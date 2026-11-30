@@ -1,7 +1,9 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
+export type RevealVariant = "rise" | "scale" | "fade";
+
 /**
- * Scroll-triggered compositor reveal (`opacity` + `translate3d`).
+ * Scroll-triggered compositor reveal (`opacity` + `transform`).
  * Starts visible for SSR/prerender and immediately hides only below-the-fold
  * blocks after hydration so crawlers and tests always see complete content.
  */
@@ -9,10 +11,12 @@ export function Reveal({
 	children,
 	className,
 	delayMs = 0,
+	variant = "rise",
 }: {
 	children: ReactNode;
 	className?: string;
 	delayMs?: number;
+	variant?: RevealVariant;
 }) {
 	const ref = useRef<HTMLDivElement>(null);
 	const [state, setState] = useState<"visible" | "hidden">("visible");
@@ -48,7 +52,7 @@ export function Reveal({
 					}
 				}
 			},
-			{ threshold: 0.08, rootMargin: "0px 0px -32px 0px" },
+			{ threshold: 0.02, rootMargin: "0px 0px -32px 0px" },
 		);
 
 		observer.observe(node);
@@ -59,6 +63,7 @@ export function Reveal({
 		<div
 			ref={ref}
 			data-state={state}
+			data-variant={variant}
 			style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
 			className={["reveal-block", className].filter(Boolean).join(" ")}
 		>

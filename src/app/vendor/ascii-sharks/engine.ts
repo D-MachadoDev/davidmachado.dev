@@ -4,6 +4,11 @@ import { World, type SharkSpec } from "./world";
 const STEP = 1 / 60;
 const MAX_STEPS = 4;
 
+export interface OceanCallbacks {
+  onFeed?: (x: number, y: number) => void;
+  onPelletEat?: (x: number, y: number) => void;
+}
+
 /**
  * Wires World + AsciiRenderer to a canvas: fixed-timestep loop, resize,
  * pointer input, pausing off-screen, and prefers-reduced-motion.
@@ -24,6 +29,7 @@ export class OceanEngine {
     private canvas: HTMLCanvasElement,
     sharks?: SharkSpec[],
     theme: AsciiTheme = "dark",
+    private callbacks?: OceanCallbacks,
   ) {
     this.world = new World(sharks);
     this.renderer = new AsciiRenderer(canvas, theme);
@@ -39,6 +45,7 @@ export class OceanEngine {
     this.intersectionObserver.observe(canvas);
 
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
+    window.addEventListener("resize", this.onWindowResize, { passive: true });
     window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     window.addEventListener("pointerdown", this.onPointerDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onPointerLeave);
@@ -58,19 +65,31 @@ export class OceanEngine {
     this.resizeObserver.disconnect();
     this.intersectionObserver.disconnect();
     this.reducedMotion.removeEventListener("change", this.onMotionPreference);
+    window.removeEventListener("resize", this.onWindowResize);
     window.removeEventListener("pointermove", this.onPointerMove);
     window.removeEventListener("pointerdown", this.onPointerDown);
     document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
     window.removeEventListener("blur", this.onPointerLeave);
   }
 
+  private onWindowResize = () => {
+    this.resize();
+  };
+
   private resize() {
     const rect = this.canvas.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1) return;
+    const width = rect.width || window.innerWidth;
+    const height = rect.height || window.innerHeight;
+    if (width < 1 || height < 1) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.renderer.resize(rect.width, rect.height, dpr);
-    this.world.resize(rect.width, rect.height, this.renderer.cellWidth, this.renderer.cellHeight);
-    if (this.reducedMotion.matches) this.drawStill();
+    this.renderer.resize(width, height, dpr);
+    this.world.resize(width, height, this.renderer.cellWidth, this.renderer.cellHeight);
+    if (this.reducedMotion.matches) {
+      this.drawStill();
+    } else if (this.visible) {
+      // Paint immediately on resize so browser canvas size resets never flash blank.
+      this.renderer.render(this.world, 0);
+    }
   }
 
   private schedule() {
@@ -91,6 +110,12 @@ export class OceanEngine {
       steps++;
     }
     if (steps === MAX_STEPS) this.acc = 0;
+    for (const ev of this.world.events) {
+      if (ev.kind === "pellet_eat") {
+        this.callbacks?.onPelletEat?.(ev.x, ev.y);
+        break;
+      }
+    }
     this.renderer.render(this.world, dt);
     this.raf = requestAnimationFrame(this.frame);
   };
@@ -129,8 +154,20 @@ export class OceanEngine {
   };
 
   private onPointerDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    const target = e.target as Element | null;
+    if (
+      target?.closest(
+        "a, button, input, textarea, select, [role='button'], [role='dialog'], header, .pond-breakout",
+      )
+    ) {
+      return;
+    }
     const { x, y, inside } = this.toLocal(e);
-    if (inside && !this.reducedMotion.matches) this.world.splash(x, y);
+    if (inside && !this.reducedMotion.matches) {
+      this.world.feed(x, y);
+      this.callbacks?.onFeed?.(x, y);
+    }
   };
 
   private onPointerLeave = () => {
