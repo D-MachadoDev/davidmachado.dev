@@ -1,6 +1,6 @@
 import { projects } from "./data/projects";
 import { t, type Language } from "./i18n";
-import type { Route } from "./router";
+import type { PathLanguage, Route } from "./router";
 
 const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.trim();
 export const SITE_URL = (
@@ -9,29 +9,62 @@ export const SITE_URL = (
 export const OG_IMAGE_PATH = "/og-image-v2.png";
 export const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;
 
+export interface SeoAlternates {
+	en: string;
+	es: string;
+	xDefault: string;
+}
+
+export interface SeoOptions {
+	pathLanguage?: PathLanguage;
+}
+
 export interface SeoMetadata {
 	title: string;
 	description: string;
 	canonical: string;
 	image: string;
 	locale: string;
+	htmlLang: Language;
+	alternates?: SeoAlternates;
 }
 
-export function routePath(route: Route): string {
+export function routePath(
+	route: Route,
+	pathLanguage: PathLanguage = null,
+): string {
+	let basePath: string;
 	switch (route.name) {
 		case "home":
-			return "/";
+			basePath = "/";
+			break;
 		case "projects":
-			return "/projects";
+			basePath = "/projects";
+			break;
 		case "gallery":
-			return "/gallery";
+			basePath = "/gallery";
+			break;
 		case "about":
-			return "/about";
+			basePath = "/about";
+			break;
 		case "project":
-			return `/projects/${encodeURIComponent(route.id)}`;
+			basePath = `/projects/${encodeURIComponent(route.id)}`;
+			break;
 		default:
 			return "/404";
 	}
+
+	if (pathLanguage === "es") {
+		return basePath === "/" ? "/es" : `/es${basePath}`;
+	}
+	return basePath;
+}
+
+export function getRouteAlternates(route: Route): SeoAlternates | undefined {
+	if (route.name === "notFound") return undefined;
+	const en = `${SITE_URL}${routePath(route)}`;
+	const es = `${SITE_URL}${routePath(route, "es")}`;
+	return { en, es, xDefault: en };
 }
 
 function localeFor(language: Language): string {
@@ -47,13 +80,21 @@ function notFoundMetadata(language: Language): SeoMetadata {
 		canonical: `${SITE_URL}/404`,
 		image: OG_IMAGE_URL,
 		locale: localeFor(language),
+		htmlLang: language,
 	};
 }
 
-export function getSeoMetadata(route: Route, language: Language): SeoMetadata {
-	const path = routePath(route);
+export function getSeoMetadata(
+	route: Route,
+	language: Language,
+	options?: SeoOptions,
+): SeoMetadata {
+	const pathLanguage = options?.pathLanguage ?? null;
+	const path = routePath(route, pathLanguage);
 
 	if (route.name === "notFound") return notFoundMetadata(language);
+
+	const alternates = getRouteAlternates(route);
 
 	if (route.name === "project") {
 		const project = projects.find((entry) => entry.id === route.id);
@@ -65,6 +106,8 @@ export function getSeoMetadata(route: Route, language: Language): SeoMetadata {
 			canonical: `${SITE_URL}${path}`,
 			image: OG_IMAGE_URL,
 			locale: localeFor(language),
+			htmlLang: language,
+			alternates,
 		};
 	}
 
@@ -92,6 +135,8 @@ export function getSeoMetadata(route: Route, language: Language): SeoMetadata {
 		canonical: `${SITE_URL}${path}`,
 		image: OG_IMAGE_URL,
 		locale: localeFor(language),
+		htmlLang: language,
+		alternates,
 	};
 }
 
@@ -104,6 +149,26 @@ export const staticRoutes: { path: string; route: Route }[] = [
 	})),
 	{ path: "/gallery", route: { name: "gallery" } },
 	{ path: "/about", route: { name: "about" } },
+];
+
+export const prerenderRoutes: {
+	path: string;
+	route: Route;
+	language: "en" | "es";
+	pathLanguage: PathLanguage;
+}[] = [
+	...staticRoutes.map(({ path, route }) => ({
+		path,
+		route,
+		language: "en" as const,
+		pathLanguage: null,
+	})),
+	...staticRoutes.map(({ route }) => ({
+		path: routePath(route, "es"),
+		route,
+		language: "es" as const,
+		pathLanguage: "es" as const,
+	})),
 ];
 
 function escapeHtml(value: string): string {
@@ -130,8 +195,10 @@ function replaceRequired(
 export function buildStructuredData(
 	route: Route,
 	language: Language,
+	options?: SeoOptions,
 ): Record<string, unknown> {
-	const meta = getSeoMetadata(route, language);
+	const pathLanguage = options?.pathLanguage ?? null;
+	const meta = getSeoMetadata(route, language, options);
 	const personRef = { "@id": `${SITE_URL}/#person` };
 
 	if (route.name === "project") {
@@ -152,8 +219,18 @@ export function buildStructuredData(
 				{
 					"@type": "BreadcrumbList",
 					itemListElement: [
-						{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-						{ "@type": "ListItem", position: 2, name: "Projects", item: `${SITE_URL}/projects` },
+						{
+							"@type": "ListItem",
+							position: 1,
+							name: language === "es" ? "Inicio" : "Home",
+							item: `${SITE_URL}${routePath({ name: "home" }, pathLanguage)}`,
+						},
+						{
+							"@type": "ListItem",
+							position: 2,
+							name: language === "es" ? "Proyectos" : "Projects",
+							item: `${SITE_URL}${routePath({ name: "projects" }, pathLanguage)}`,
+						},
 						{ "@type": "ListItem", position: 3, name: shortTitle, item: meta.canonical },
 					],
 				},
@@ -168,13 +245,14 @@ export function buildStructuredData(
 			name: meta.title,
 			description: meta.description,
 			url: meta.canonical,
+			inLanguage: language,
 			mainEntity: {
 				"@type": "ItemList",
 				itemListElement: projects.map((project, idx) => ({
 					"@type": "ListItem",
 					position: idx + 1,
 					name: project.title,
-					url: `${SITE_URL}/projects/${project.id}`,
+					url: `${SITE_URL}${routePath({ name: "project", id: project.id }, pathLanguage)}`,
 				})),
 			},
 		};
@@ -186,6 +264,7 @@ export function buildStructuredData(
 		name: meta.title,
 		description: meta.description,
 		url: meta.canonical,
+		inLanguage: language,
 		mainEntity: personRef,
 	};
 }
@@ -193,7 +272,7 @@ export function buildStructuredData(
 export function buildSitemapXml(
 	lastmod = new Date().toISOString().slice(0, 10),
 ): string {
-	const urls = staticRoutes
+	const urls = prerenderRoutes
 		.map(({ path, route }) => {
 			const priority =
 				route.name === "home"
@@ -204,12 +283,21 @@ export function buildSitemapXml(
 							? "0.8"
 							: "0.7";
 			const loc = `${SITE_URL}${path === "/" ? "/" : path}`;
+			const alternates = getRouteAlternates(route);
+			const alternateLines = alternates
+				? [
+						`    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(alternates.en)}" />`,
+						`    <xhtml:link rel="alternate" hreflang="es" href="${escapeHtml(alternates.es)}" />`,
+						`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(alternates.xDefault)}" />`,
+					]
+				: [];
 			return [
 				"  <url>",
 				`    <loc>${escapeHtml(loc)}</loc>`,
 				`    <lastmod>${lastmod}</lastmod>`,
 				"    <changefreq>weekly</changefreq>",
 				`    <priority>${priority}</priority>`,
+				...alternateLines,
 				"  </url>",
 			].join("\n");
 		})
@@ -217,7 +305,7 @@ export function buildSitemapXml(
 
 	return [
 		'<?xml version="1.0" encoding="UTF-8"?>',
-		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
 		urls,
 		"</urlset>",
 		"",
@@ -238,6 +326,12 @@ export function applySeoToHtml(
 	const canonical = escapeHtml(meta.canonical);
 	const image = escapeHtml(meta.image);
 	const locale = escapeHtml(meta.locale);
+	const htmlLang = escapeHtml(meta.htmlLang);
+
+	html = html.replace(
+		/<html([^>]*?)\slang="[^"]*"([^>]*)>/,
+		`<html$1 lang="${htmlLang}"$2>`,
+	);
 
 	html = replaceRequired(
 		html,
@@ -312,10 +406,27 @@ export function applySeoToHtml(
 		"twitter:image",
 	);
 
+	html = html.replace(/\s*<link rel="alternate" hreflang="[^"]*"[^>]*\/>/g, "");
+
+	const headAdditions: string[] = [];
+	if (meta.alternates) {
+		headAdditions.push(
+			`    <link rel="alternate" hreflang="en" href="${escapeHtml(meta.alternates.en)}" />`,
+			`    <link rel="alternate" hreflang="es" href="${escapeHtml(meta.alternates.es)}" />`,
+			`    <link rel="alternate" hreflang="x-default" href="${escapeHtml(meta.alternates.xDefault)}" />`,
+		);
+	}
+
 	if (options?.structuredData) {
 		const safeJson = JSON.stringify(options.structuredData).replaceAll("<", "\\u003c");
-		const ldTag = `    <script type="application/ld+json" data-route-seo="true">${safeJson}</script>\n  </head>`;
-		html = html.replace(/<\/head>/, ldTag);
+		headAdditions.push(
+			`    <script type="application/ld+json" data-route-seo="true">${safeJson}</script>`,
+		);
+	}
+
+	if (headAdditions.length > 0) {
+		const block = `${headAdditions.join("\n")}\n  </head>`;
+		html = html.replace(/<\/head>/, () => block);
 	}
 
 	if (options?.ssrHtml !== undefined) {
@@ -346,11 +457,28 @@ function setMeta(
 	document.head.append(meta);
 }
 
-export function updateDocumentSeo(route: Route, language: Language): void {
+function setAlternateLink(hreflang: string, href: string): void {
+	const selector = `link[rel="alternate"][hreflang="${hreflang}"]`;
+	let link = document.head.querySelector<HTMLLinkElement>(selector);
+	if (!link) {
+		link = document.createElement("link");
+		link.rel = "alternate";
+		link.hreflang = hreflang;
+		document.head.append(link);
+	}
+	link.href = href;
+}
+
+export function updateDocumentSeo(
+	route: Route,
+	language: Language,
+	options?: SeoOptions,
+): void {
 	if (typeof document === "undefined") return;
 
-	const meta = getSeoMetadata(route, language);
+	const meta = getSeoMetadata(route, language, options);
 	document.title = meta.title;
+	document.documentElement.lang = meta.htmlLang;
 
 	setMeta("name", "description", meta.description);
 	setMeta("property", "og:title", meta.title);
@@ -372,4 +500,10 @@ export function updateDocumentSeo(route: Route, language: Language): void {
 		document.head.append(canonical);
 	}
 	canonical.href = meta.canonical;
+
+	if (meta.alternates) {
+		setAlternateLink("en", meta.alternates.en);
+		setAlternateLink("es", meta.alternates.es);
+		setAlternateLink("x-default", meta.alternates.xDefault);
+	}
 }

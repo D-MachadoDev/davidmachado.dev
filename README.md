@@ -4,7 +4,7 @@ Personal portfolio of David Machado, a backend-focused software engineering stud
 Medellín, Colombia. The site presents three projects with inspectable evidence: public
 repositories, documented architecture decisions, and test suites.
 
-Live: https://davidmachado-dev.vercel.app/
+Live: https://davidmachado.dev/ (ES: https://davidmachado.dev/es)
 
 ## Stack
 
@@ -50,9 +50,6 @@ scripts/        prerender.mjs, plus the CV source used to generate the PDF
 
 ## Deploy
 
-The site is a static Vite build deployed on Vercel as the `davidmachado-dev` project.
-`npm run build` generates route-specific HTML files (`projects.html`,
-`projects/zentric.html`, and so on), and `vercel.json` rewrites clean URLs to those
-documents so crawlers receive page-specific titles, descriptions, and Open Graph tags.
-Set `VITE_SITE_URL` when the public origin differs from
-`https://davidmachado-dev.vercel.app`.
+The site is a static Vite build + SSR prerender deployed on Cloudflare Workers (`wrangler.jsonc`) for `davidmachado.dev`.
+`npm run build` generates full-HTML SSR documents for both English (`/`, `/projects`, ...) and Spanish (`/es`, `/es/projects`, ...) with `hreflang` alternates and a bilingual `sitemap.xml`.
+Set `VITE_SITE_URL` when the public origin differs from `https://davidmachado.dev`.

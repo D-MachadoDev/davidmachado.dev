@@ -13,7 +13,13 @@ import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProjectPage } from "./pages/ProjectPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
-import { RouterProvider, routeKey, useRouter } from "./router";
+import {
+  extractPathLanguage,
+  RouterProvider,
+  routeKey,
+  stripLanguagePrefix,
+  useRouter,
+} from "./router";
 import { updateDocumentSeo } from "./seo";
 import {
 	applyTheme,
@@ -38,7 +44,7 @@ function Site({
   themePreference: ThemePreference;
   onThemeChange: (preference: ThemePreference) => void;
 }) {
-  const { route } = useRouter();
+  const { route, path, pathLanguage, replacePath } = useRouter();
   const [commandOpen, setCommandOpen] = useState(false);
   const currentKey = routeKey(route);
   const initialKeyRef = useRef<string | null>(null);
@@ -49,11 +55,21 @@ function Site({
   const project =
     route.name === "project" ? projects.find((entry) => entry.id === route.id) : undefined;
 
+  const handleLanguageChange = useCallback(
+    (nextLanguage: Language) => {
+      onLanguageChange(nextLanguage);
+      if (pathLanguage === "es" && nextLanguage !== "es") {
+        replacePath(stripLanguagePrefix(path));
+      }
+    },
+    [onLanguageChange, path, pathLanguage, replacePath],
+  );
+
   useEffect(() => {
     persistLanguage(language);
     document.documentElement.lang = language;
-    updateDocumentSeo(route, language);
-  }, [language, route]);
+    updateDocumentSeo(route, language, { pathLanguage });
+  }, [language, pathLanguage, route]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -98,7 +114,7 @@ function Site({
 
       <Navbar
         language={language}
-        onLanguageChange={onLanguageChange}
+        onLanguageChange={handleLanguageChange}
         themePreference={themePreference}
         onThemeChange={onThemeChange}
         onOpenCommandPalette={() => setCommandOpen(true)}
@@ -123,7 +139,7 @@ function Site({
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
         language={language}
-        onLanguageChange={onLanguageChange}
+        onLanguageChange={handleLanguageChange}
         themePreference={themePreference}
         onThemeChange={onThemeChange}
       />
@@ -138,8 +154,11 @@ export default function App({
   initialPath?: string;
   initialLanguage?: Language;
 } = {}) {
+  const initialPathLanguage = extractPathLanguage(
+    initialPath ?? (typeof window === "undefined" ? "/" : window.location.pathname),
+  );
   const [language, setLanguage] = useState<Language>(
-    () => initialLanguage ?? detectLanguage(),
+    () => initialLanguage ?? initialPathLanguage ?? detectLanguage(),
   );
   const [themePreference, setThemePreference] =
     useState<ThemePreference>(readStoredTheme);

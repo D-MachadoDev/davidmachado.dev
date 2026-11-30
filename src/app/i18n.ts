@@ -347,7 +347,7 @@ export const translations = {
 		"meta.title":
 			"David Machado — Ingeniero de Software Backend (.NET y TypeScript)",
 		"meta.description":
-			"Ingeniero de software backend en Medellín, Colombia. .NET/C# y TypeScript, arquitectura hexagonal, PostgreSQL, Docker y pruebas automatizadas. Trabajo open source con repositorios públicos.",
+			"Desarrollador e ingeniero de software backend en Medellín, Colombia. .NET/C# y TypeScript, arquitectura hexagonal, PostgreSQL, Docker y pruebas automatizadas.",
 
 		"nav.work": "Proyectos",
 		"nav.about": "Sobre mí",

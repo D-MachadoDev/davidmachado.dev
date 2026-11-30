@@ -19,9 +19,46 @@ export type Route =
   | { name: "notFound" };
 
 const PROJECT_PATH = /^\/projects\/([^/]+)$/;
+const ES_PREFIX = /^\/es(?=\/|$)/;
+
+export type PathLanguage = "es" | null;
+
+export function extractPathLanguage(pathname: string): PathLanguage {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  return ES_PREFIX.test(normalized) ? "es" : null;
+}
+
+export function stripLanguagePrefix(pathname: string): string {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (!ES_PREFIX.test(normalized)) return normalized;
+  return normalized.slice(3) || "/";
+}
+
+export function withPathLanguage(href: string, pathLanguage: PathLanguage): string {
+  if (!href.startsWith("/") || href.startsWith("//") || pathLanguage !== "es") {
+    return href;
+  }
+
+  const match = /^([^?#]*)(.*)$/.exec(href);
+  const rawPathname = match?.[1] ?? href;
+  const suffix = match?.[2] ?? "";
+  const cleanPathname = stripLanguagePrefix(rawPathname);
+
+  if (
+    cleanPathname !== "/" &&
+    cleanPathname !== "/projects" &&
+    !PROJECT_PATH.test(cleanPathname) &&
+    cleanPathname !== "/gallery" &&
+    cleanPathname !== "/about"
+  ) {
+    return href;
+  }
+
+  return cleanPathname === "/" ? `/es${suffix}` : `/es${cleanPathname}${suffix}`;
+}
 
 export function parseRoute(pathname: string): Route {
-  const path = pathname.replace(/\/+$/, "") || "/";
+  const path = stripLanguagePrefix(pathname);
 
   if (path === "/") return { name: "home" };
   if (path === "/projects") return { name: "projects" };
@@ -47,7 +84,9 @@ export function routeKey(route: Route): string {
 interface RouterValue {
   route: Route;
   path: string;
+  pathLanguage: PathLanguage;
   navigate: (to: string) => void;
+  replacePath: (to: string) => void;
 }
 
 const RouterContext = createContext<RouterValue | null>(null);
@@ -71,6 +110,8 @@ export function RouterProvider({
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  const pathLanguage = extractPathLanguage(path);
+
   const navigate = useCallback((to: string) => {
     if (to === window.location.pathname + window.location.search) return;
 
@@ -79,9 +120,16 @@ export function RouterProvider({
     window.scrollTo(0, 0);
   }, []);
 
+  const replacePath = useCallback((to: string) => {
+    if (to === window.location.pathname + window.location.search) return;
+
+    window.history.replaceState({}, "", to);
+    setPath(to);
+  }, []);
+
   const value = useMemo<RouterValue>(
-    () => ({ route: parseRoute(path), path, navigate }),
-    [path, navigate],
+    () => ({ route: parseRoute(path), path, pathLanguage, navigate, replacePath }),
+    [path, pathLanguage, navigate, replacePath],
   );
 
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
@@ -100,8 +148,9 @@ type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
 };
 
 export function Link({ href, onClick, children, ...rest }: LinkProps) {
-  const { navigate } = useRouter();
+  const { navigate, pathLanguage } = useRouter();
   const internal = href.startsWith("/") && !href.startsWith("//");
+  const resolvedHref = internal ? withPathLanguage(href, pathLanguage) : href;
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
@@ -110,11 +159,11 @@ export function Link({ href, onClick, children, ...rest }: LinkProps) {
     if (event.currentTarget.target && event.currentTarget.target !== "_self") return;
     if (event.currentTarget.hasAttribute("download")) return;
     event.preventDefault();
-    navigate(href);
+    navigate(resolvedHref);
   };
 
   return (
-    <a href={href} onClick={handleClick} {...rest}>
+    <a href={resolvedHref} onClick={handleClick} {...rest}>
       {children}
     </a>
   );

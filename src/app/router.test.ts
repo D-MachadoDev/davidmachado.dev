@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parseRoute, routeKey } from "./router";
+import {
+  extractPathLanguage,
+  parseRoute,
+  routeKey,
+  stripLanguagePrefix,
+  withPathLanguage,
+} from "./router";
 
 describe("parseRoute", () => {
   it("maps the root to the pond", () => {
@@ -14,6 +20,29 @@ describe("parseRoute", () => {
 
   it("maps a project case study", () => {
     expect(parseRoute("/projects/zentric")).toEqual({ name: "project", id: "zentric" });
+  });
+
+  it("maps Spanish /es prefixed routes cleanly", () => {
+    expect(parseRoute("/es")).toEqual({ name: "home" });
+    expect(parseRoute("/es/")).toEqual({ name: "home" });
+    expect(parseRoute("/es/projects")).toEqual({ name: "projects" });
+    expect(parseRoute("/es/projects/zentric")).toEqual({ name: "project", id: "zentric" });
+    expect(parseRoute("/es/gallery")).toEqual({ name: "gallery" });
+    expect(parseRoute("/es/about")).toEqual({ name: "about" });
+    expect(parseRoute("/es/nope")).toEqual({ name: "notFound" });
+  });
+
+  it("preserves and strips language prefixes only for SPA routes", () => {
+    expect(extractPathLanguage("/es")).toBe("es");
+    expect(extractPathLanguage("/es/about")).toBe("es");
+    expect(extractPathLanguage("/projects")).toBeNull();
+    expect(stripLanguagePrefix("/es")).toBe("/");
+    expect(stripLanguagePrefix("/es/projects")).toBe("/projects");
+    expect(withPathLanguage("/", "es")).toBe("/es");
+    expect(withPathLanguage("/projects/zentric", "es")).toBe("/es/projects/zentric");
+    expect(withPathLanguage("/assets/cv/david-machado-cv.pdf", "es")).toBe(
+      "/assets/cv/david-machado-cv.pdf",
+    );
   });
 
   it("decodes a project id", () => {

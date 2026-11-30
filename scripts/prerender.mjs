@@ -16,7 +16,7 @@ const server = await createServer({
 });
 
 try {
-	const [{ default: App }, { applySeoToHtml, buildSitemapXml, buildStructuredData, getSeoMetadata, staticRoutes }] =
+	const [{ default: App }, { applySeoToHtml, buildSitemapXml, buildStructuredData, getSeoMetadata, prerenderRoutes }] =
 		await Promise.all([
 			server.ssrLoadModule("/src/app/App.tsx"),
 			server.ssrLoadModule("/src/app/seo.ts"),
@@ -24,14 +24,14 @@ try {
 	const template = await readFile(join(dist, "index.html"), "utf8");
 	const generated = [];
 
-	for (const { path, route } of staticRoutes) {
-		const meta = getSeoMetadata(route, "en");
+	for (const { path, route, language, pathLanguage } of prerenderRoutes) {
+		const meta = getSeoMetadata(route, language, { pathLanguage });
 		const ssrHtml = renderToString(
-			createElement(App, { initialPath: path, initialLanguage: "en" }),
+			createElement(App, { initialPath: path, initialLanguage: language }),
 		);
 		const html = applySeoToHtml(template, meta, {
 			ssrHtml,
-			structuredData: buildStructuredData(route, "en"),
+			structuredData: buildStructuredData(route, language, { pathLanguage }),
 		});
 		const output =
 			path === "/"

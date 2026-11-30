@@ -6,10 +6,11 @@
 
 ## Portfolio
 
-- Home: https://davidmachado.dev/
-- Selected work: https://davidmachado.dev/projects
-- Certifications gallery: https://davidmachado.dev/gallery
-- About: https://davidmachado.dev/about
+- Home (EN): https://davidmachado.dev/
+- Home (ES): https://davidmachado.dev/es
+- Selected work: https://davidmachado.dev/projects (ES: https://davidmachado.dev/es/projects)
+- Certifications gallery: https://davidmachado.dev/gallery (ES: https://davidmachado.dev/es/gallery)
+- About: https://davidmachado.dev/about (ES: https://davidmachado.dev/es/about)
 - CV (PDF): https://davidmachado.dev/assets/cv/david-machado-cv.pdf
 
 ## Public systems
