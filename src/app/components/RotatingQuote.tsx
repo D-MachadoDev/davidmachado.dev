@@ -3,12 +3,12 @@ import { HERO_QUOTES } from "../data/quotes";
 import type { Language } from "../i18n";
 import { playUiClick } from "../lib/sound";
 
-const ROTATION_MS = 8500;
+const ROTATION_MS = 15_000;
 
 /**
  * Quiet editorial quote block replacing status badges in Pond.
- * Cycles through philosophical and iconic anime lines using pure compositor transitions,
- * pausing while hovered and letting visitors click to step forward at any time.
+ * Uses a locked box height so changing quote lengths never shift the footer below,
+ * rotates calmly every 15s, pauses on hover, and advances on click.
  */
 export function RotatingQuote({ language }: { language: Language }) {
 	const [index, setIndex] = useState(0);
@@ -39,7 +39,7 @@ export function RotatingQuote({ language }: { language: Language }) {
 			aria-live="polite"
 			onMouseEnter={() => setPaused(true)}
 			onMouseLeave={() => setPaused(false)}
-			className="mt-8 max-w-lg border-l border-accent/45 pl-3.5"
+			className="mt-8 flex h-[116px] max-w-lg items-center border-l border-accent/45 pl-3.5 sm:h-[92px]"
 		>
 			<button
 				type="button"
