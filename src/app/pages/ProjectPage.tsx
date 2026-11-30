@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AccordionPeekShowcase } from "../components/AccordionPeekShowcase";
 import { ProjectCover } from "../components/ProjectCover";
 import { ProjectLogo } from "../components/ProjectLogo";
 import { Reveal } from "../components/Reveal";
@@ -27,6 +28,8 @@ export function ProjectPage({
   language: Language;
 }) {
   const index = projects.findIndex((entry) => entry.id === project.id);
+  const prev = projects[(index - 1 + projects.length) % projects.length];
+  const prevShortTitle = prev.title.split(" — ")[0];
   const next = projects[(index + 1) % projects.length];
   const nextShortTitle = next.title.split(" — ")[0];
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -296,11 +299,23 @@ export function ProjectPage({
         </div>
         </Reveal>
 
-        {project.featureShowcases && project.featureShowcases.length > 0 ? (
+        {project.showcase && project.showcase.length >= 2 && (
+          <Reveal delayMs={40}>
+            <section className="mt-16 border-t border-foreground/10 pt-12">
+              <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                06 / {t(language, "projects.liveSurfaces")}
+              </h2>
+              <AccordionPeekShowcase project={project} language={language} />
+            </section>
+          </Reveal>
+        )}
+
+        {project.featureShowcases && project.featureShowcases.length > 0 && (
           <Reveal delayMs={60}>
           <section className="mt-16 border-t border-foreground/10 pt-12">
             <h2 className="mb-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              06 / {t(language, "projects.liveViews")}
+              {project.showcase && project.showcase.length >= 2 ? "07" : "06"} /{" "}
+              {t(language, "projects.liveViews")}
             </h2>
             <ProjectFeatureShowcases
               features={project.featureShowcases}
@@ -309,37 +324,6 @@ export function ProjectPage({
             />
           </section>
           </Reveal>
-        ) : (
-          project.showcase &&
-          project.showcase.length > 0 && (
-            <Reveal delayMs={60}>
-            <section className="mt-16 border-t border-foreground/10 pt-12">
-              <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                06 / {t(language, "projects.liveViews")}
-              </h2>
-              <div className="mt-6 grid gap-8">
-                {project.showcase.map((view) => (
-                  <figure
-                    key={view.src}
-                    className="overflow-hidden rounded-lg border border-foreground/10 bg-[#08090c]"
-                  >
-                    <div className="relative p-3 sm:p-6">
-                      <img
-                        src={view.src}
-                        alt={view.alt[language]}
-                        loading="lazy"
-                        className="relative mx-auto block w-full max-w-5xl rounded-md border border-white/10 shadow-2xl"
-                      />
-                    </div>
-                    <figcaption className="border-t border-white/10 px-5 py-3 font-mono text-[11px] text-neutral-300">
-                      {view.caption[language]}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </section>
-            </Reveal>
-          )
         )}
 
         {(project.link || project.github) && (
@@ -396,66 +380,96 @@ export function ProjectPage({
           </Reveal>
         )}
 
-        <div className="mt-16 border-t border-foreground/10 pt-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-            {t(language, "projects.next")}
-          </p>
-          <Link
-            href={`/projects/${next.id}`}
-            data-project-accent={next.accent}
-            onMouseEnter={() => prefetchProjectGallery(next)}
-            onClick={() => playStardewNav()}
-            className="group relative mt-3 flex items-baseline justify-between gap-6"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-full left-0 z-40 mb-4 hidden w-[320px] origin-bottom-left rounded-xl border border-foreground/15 bg-card p-2.5 shadow-[0_24px_56px_-14px_rgba(0,0,0,0.5)] transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-2.5 scale-[0.97] opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 md:block"
+        <nav
+          aria-label="Project navigation"
+          className="mt-16 grid grid-cols-2 items-end gap-6 border-t border-foreground/10 pt-8"
+        >
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+              {t(language, "projects.previous")}
+            </p>
+            <Link
+              href={`/projects/${prev.id}`}
+              data-project-accent={prev.accent}
+              onMouseEnter={() => prefetchProjectGallery(prev)}
+              onClick={() => playStardewNav()}
+              className="group mt-2.5 inline-flex max-w-full items-baseline gap-2.5"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e]">
-                {next.showcase?.[0] ? (
-                  <ProjectThumbnailMosaic project={next} language={language} compact />
-                ) : (
-                  <div className="relative h-full w-full">
-                    <MeshStageBackdrop accent={next.accent} />
-                    <ProjectCover
-                      project={next}
-                      className="relative h-full w-full opacity-95 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                    <div className="absolute left-3 top-3 flex items-center gap-2">
-                      <ProjectLogo projectId={next.id} accent={next.accent} size="sm" />
-                      <span className="font-sans text-xs font-medium text-white drop-shadow">
-                        {nextShortTitle}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="px-1 pt-2.5 pb-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-sans text-sm font-medium tracking-tight text-foreground">
-                    {nextShortTitle}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                    {next.year}
-                  </span>
-                </div>
-                <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted">
-                  {next.summary[language]}
-                </p>
-              </div>
-            </div>
+              <span
+                aria-hidden="true"
+                className="font-mono text-base text-muted transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-foreground sm:text-lg"
+              >
+                ←
+              </span>
+              <span className="truncate font-sans text-xl tracking-tight transition-colors group-hover:text-muted sm:text-3xl">
+                {prevShortTitle}
+              </span>
+            </Link>
+          </div>
 
-            <span className="font-sans text-3xl tracking-tight underline-offset-8 decoration-foreground/25 transition-colors group-hover:text-muted group-hover:underline sm:text-5xl">
-              {nextShortTitle}
-            </span>
-            <span
-              aria-hidden="true"
-              className="font-mono text-xl text-muted transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-foreground"
+          <div className="flex min-w-0 flex-col items-end text-right">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+              {t(language, "projects.next")}
+            </p>
+            <Link
+              href={`/projects/${next.id}`}
+              data-project-accent={next.accent}
+              onMouseEnter={() => prefetchProjectGallery(next)}
+              onClick={() => playStardewNav()}
+              className="group relative mt-2.5 inline-flex max-w-full items-baseline gap-2.5"
             >
-              →
-            </span>
-          </Link>
-        </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-full right-0 z-40 mb-9 hidden w-[320px] origin-bottom-right rounded-xl border border-foreground/15 bg-card p-2.5 text-left shadow-[0_24px_56px_-14px_rgba(0,0,0,0.52)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-3 rotate-[1.5deg] scale-95 opacity-0 group-hover:translate-y-0 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:rotate-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 md:block"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e]">
+                  {next.showcase?.[0] ? (
+                    <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.035]">
+                      <ProjectThumbnailMosaic project={next} language={language} compact />
+                    </div>
+                  ) : (
+                    <div className="relative h-full w-full">
+                      <MeshStageBackdrop accent={next.accent} />
+                      <ProjectCover
+                        project={next}
+                        className="relative h-full w-full opacity-95 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                      <div className="absolute left-3 top-3 flex items-center gap-2">
+                        <ProjectLogo projectId={next.id} accent={next.accent} size="sm" />
+                        <span className="font-sans text-xs font-medium text-white drop-shadow">
+                          {nextShortTitle}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="px-1 pt-2.5 pb-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-sans text-sm font-medium tracking-tight text-foreground">
+                      {nextShortTitle}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                      {next.year}
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted">
+                    {next.summary[language]}
+                  </p>
+                </div>
+              </div>
+
+              <span className="truncate font-sans text-2xl tracking-tight underline-offset-8 decoration-foreground/25 transition-colors group-hover:text-muted group-hover:underline sm:text-4xl">
+                {nextShortTitle}
+              </span>
+              <span
+                aria-hidden="true"
+                className="font-mono text-lg text-muted transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-foreground sm:text-xl"
+              >
+                →
+              </span>
+            </Link>
+          </div>
+        </nav>
       </div>
     </main>
   );

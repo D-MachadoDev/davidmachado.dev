@@ -438,6 +438,22 @@ html[data-theme="light"] .nav-lamp__shade {
     animation: route-fade-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  html[data-transition="project-in"]::view-transition-old(root) {
+    animation: project-slice-old 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html[data-transition="project-in"]::view-transition-new(root) {
+    animation: project-slice-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html[data-transition="project-out"]::view-transition-old(root) {
+    animation: route-fade-out 240ms ease-out both;
+  }
+
+  html[data-transition="project-out"]::view-transition-new(root) {
+    animation: project-slice-back 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   @keyframes theme-reveal {
     from { clip-path: circle(0% at var(--theme-x, 92%) var(--theme-y, 6%)); }
     to { clip-path: circle(150% at var(--theme-x, 92%) var(--theme-y, 6%)); }
@@ -450,6 +466,29 @@ html[data-theme="light"] .nav-lamp__shade {
 
   @keyframes route-fade-in {
     from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes project-slice-old {
+    from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    to { opacity: 0.25; transform: translate3d(-40px, 0, 0) scale(0.985); }
+  }
+
+  @keyframes project-slice-in {
+    from {
+      clip-path: inset(0 0 0 100%);
+      transform: translate3d(44px, 0, 0);
+      opacity: 0.7;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes project-slice-back {
+    from { opacity: 0; transform: translate3d(-28px, 0, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 }

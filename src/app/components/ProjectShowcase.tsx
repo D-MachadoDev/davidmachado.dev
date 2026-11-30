@@ -8,22 +8,30 @@ import { t, type Language } from "../i18n";
 import { ProjectLogo } from "./ProjectLogo";
 import { Reveal } from "./Reveal";
 
-function StageImage({
+/**
+ * Decoupled media image wrapper for project surfaces:
+ * renders eager above-the-fold frames at full opacity immediately (zero SSR
+ * reload blink) and gently fades in below-the-fold lazy captures on arrival.
+ */
+export function StageImage({
 	src,
 	alt,
 	loading = "lazy",
 	priority,
+	wrapperClassName,
 	className,
 }: {
 	src: string;
 	alt: string;
 	loading?: "eager" | "lazy";
 	priority?: "high" | "auto";
+	wrapperClassName?: string;
 	className: string;
 }) {
 	const imgRef = useRef<HTMLImageElement | null>(null);
-	const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-	const loaded = loadedSrc === src;
+	const eager = loading === "eager";
+	const [loadedSrc, setLoadedSrc] = useState<string | null>(eager ? src : null);
+	const loaded = eager || loadedSrc === src;
 
 	useEffect(() => {
 		if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
@@ -32,7 +40,7 @@ function StageImage({
 	}, [src]);
 
 	return (
-		<div className="relative bg-[#0c1018]">
+		<div className={`relative bg-[#0c1018] ${wrapperClassName ?? ""}`}>
 			{!loaded && (
 				<div
 					aria-hidden="true"
@@ -198,7 +206,7 @@ function formatChromeLabel(url: string): string {
 	return cleaned;
 }
 
-function WindowChrome({
+export function WindowChrome({
 	url,
 	theme = "dark",
 }: {
@@ -334,11 +342,11 @@ export function CinematicHeroCollage({
 	];
 
 	return (
-		<div className="relative h-[300px] w-full overflow-hidden bg-[#07090e] sm:h-[440px] lg:h-[510px]">
+		<div className="relative h-[300px] w-full overflow-hidden bg-background sm:h-[440px] lg:h-[510px]">
 			<MeshStageBackdrop accent={project.accent} />
 
 			<div className="absolute inset-0 flex items-center justify-center">
-				<div className="grid w-[142%] shrink-0 -rotate-[11deg] scale-[1.03] grid-cols-3 items-start gap-3 sm:w-[126%] sm:gap-5 md:-rotate-[12deg]">
+				<div className="grid w-[156%] shrink-0 -rotate-[11deg] scale-[1.04] grid-cols-3 items-start gap-3 sm:w-[140%] sm:gap-5 md:-rotate-[12deg]">
 					{columns.map((col, colIdx) => {
 						const colOffset =
 							colIdx === 0
@@ -380,7 +388,7 @@ export function CinematicHeroCollage({
 				className="pointer-events-none absolute inset-0 z-10"
 				style={{
 					background:
-						"linear-gradient(180deg, rgba(7,9,14,0.68) 0%, rgba(7,9,14,0.28) 28%, rgba(7,9,14,0.06) 50%, color-mix(in srgb, var(--background) 85%, transparent) 84%, var(--background) 100%)",
+						"linear-gradient(180deg, rgba(7,9,14,0.72) 0%, rgba(7,9,14,0.22) 26%, transparent 48%, color-mix(in srgb, var(--background) 88%, transparent) 84%, var(--background) 98%)",
 				}}
 			/>
 

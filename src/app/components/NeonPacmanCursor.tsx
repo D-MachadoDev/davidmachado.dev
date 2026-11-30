@@ -38,13 +38,16 @@ export interface PacmanFollowerState {
 	pellets: NeonPellet[];
 	sparks: NeonSpark[];
 	atePowerPellet: boolean;
+	suppressed: boolean;
+	overInteractive: boolean;
 }
 
-const PACMAN_RADIUS = 11;
-const FOLLOW_OFFSET = 30;
+const PACMAN_RADIUS = 9.5;
+const FOLLOW_OFFSET = 46;
 const MAX_PELLETS = 10;
 const PELLET_SPACING = 38;
-const IDLE_FADE_DELAY = 2.4;
+const IDLE_FADE_DELAY = 0.85;
+const NAVBAR_SAFE_ZONE_Y = 72;
 
 export const DEFAULT_PACMAN_DARK: RgbTuple = [250, 204, 21]; // Classic arcade neon yellow
 export const DEFAULT_PACMAN_LIGHT: RgbTuple = [234, 179, 8];
@@ -79,6 +82,8 @@ export function createPacmanFollowerState(
 		pellets: [],
 		sparks: [],
 		atePowerPellet: false,
+		suppressed: false,
+		overInteractive: false,
 	};
 }
 
@@ -148,8 +153,13 @@ export function stepPacmanFollower(state: PacmanFollowerState, dt: number): void
 
 	state.chomp += safeDt * (6 + Math.min(speed * 0.032, 13));
 
-	const visibilityTarget = state.idleTime > IDLE_FADE_DELAY ? 0 : 0.94;
-	state.opacity += (visibilityTarget - state.opacity) * Math.min(1, safeDt * 6);
+	const visibilityTarget =
+		state.suppressed || state.idleTime > IDLE_FADE_DELAY
+			? 0
+			: state.overInteractive
+				? 0.42
+				: 0.9;
+	state.opacity += (visibilityTarget - state.opacity) * Math.min(1, safeDt * 8.5);
 
 	if (Math.hypot(state.targetX - state.lastPelletX, state.targetY - state.lastPelletY) >= PELLET_SPACING) {
 		const isPower = state.pellets.length % 5 === 4;
@@ -266,6 +276,11 @@ export function NeonPacmanCursor({
 			state.targetX = event.clientX;
 			state.targetY = event.clientY;
 			state.idleTime = 0;
+
+			const hovered = document.elementFromPoint(event.clientX, event.clientY);
+			state.suppressed =
+				event.clientY <= NAVBAR_SAFE_ZONE_Y || Boolean(hovered?.closest("header"));
+			state.overInteractive = Boolean(hovered?.closest("a, button, [role='button']"));
 			state.targetRgb = resolveAccentAt(event.clientX, event.clientY);
 		};
 

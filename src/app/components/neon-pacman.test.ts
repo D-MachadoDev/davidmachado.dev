@@ -37,5 +37,13 @@ describe("NeonPacmanCursor physics", () => {
 			stepPacmanFollower(state, 0.05);
 		}
 		expect(state.opacity).toBeLessThan(0.05);
+
+		state.suppressed = true;
+		state.idleTime = 0;
+		state.opacity = 0.8;
+		for (let i = 0; i < 30; i += 1) {
+			stepPacmanFollower(state, 0.05);
+		}
+		expect(state.opacity).toBeLessThan(0.05);
 	});
 });

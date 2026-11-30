@@ -69,6 +69,15 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const navigate = useCallback((to: string) => {
     if (to === window.location.pathname + window.location.search) return;
 
+    const fromRoute = parseRoute(window.location.pathname);
+    const toRoute = parseRoute(to);
+    const transitionKind =
+      toRoute.name === "project"
+        ? "project-in"
+        : fromRoute.name === "project" && toRoute.name === "projects"
+          ? "project-out"
+          : "route";
+
     const commit = () => {
       window.history.pushState({}, "", to);
       setPath(to);
@@ -90,7 +99,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     }
 
     const root = document.documentElement;
-    root.dataset.transition = "route";
+    root.dataset.transition = transitionKind;
     const transition = startTransition.call(document, () => {
       flushSync(commit);
     });

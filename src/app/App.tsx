@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CommandPalette } from "./components/CommandPalette";
 import { Footer } from "./components/Footer";
@@ -40,6 +40,12 @@ function Site({
 }) {
   const { route } = useRouter();
   const [commandOpen, setCommandOpen] = useState(false);
+  const currentKey = routeKey(route);
+  const initialKeyRef = useRef<string | null>(null);
+  if (initialKeyRef.current === null) {
+    initialKeyRef.current = currentKey;
+  }
+  const shouldAnimatePage = currentKey !== initialKeyRef.current;
   const project =
     route.name === "project" ? projects.find((entry) => entry.id === route.id) : undefined;
 
@@ -98,7 +104,10 @@ function Site({
         onOpenCommandPalette={() => setCommandOpen(true)}
       />
 
-      <div key={routeKey(route)} className="page-enter flex-1">
+      <div
+        key={currentKey}
+        className={shouldAnimatePage ? "page-enter flex-1" : "flex-1"}
+      >
         {page}
       </div>
 
