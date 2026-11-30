@@ -142,6 +142,15 @@ export function MeshStageBackdrop({ accent }: { accent: string }) {
 	);
 }
 
+function formatChromeLabel(url: string): string {
+	const cleaned = url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+	if (cleaned.startsWith("temp-auth.react-directoriomvp.pages.dev")) {
+		const route = cleaned.slice("temp-auth.react-directoriomvp.pages.dev".length);
+		return route ? `negozio · ${route}` : "negozio.app";
+	}
+	return cleaned;
+}
+
 function WindowChrome({
 	url,
 	theme = "dark",
@@ -150,27 +159,28 @@ function WindowChrome({
 	theme?: "dark" | "light";
 }) {
 	const isLight = theme === "light";
+	const label = formatChromeLabel(url);
 	return (
 		<div
 			className={
 				isLight
-					? "flex items-center gap-2 border-b border-black/10 bg-neutral-100/95 px-3 py-1.5"
-					: "flex items-center gap-2 border-b border-white/10 bg-[#14171f] px-3 py-1.5"
+					? "flex items-center gap-1.5 border-b border-black/10 bg-neutral-100/95 px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5"
+					: "flex items-center gap-1.5 border-b border-white/10 bg-[#14171f] px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5"
 			}
 		>
-			<div className="flex items-center gap-1.5" aria-hidden="true">
-				<span className="h-2 w-2 rounded-full bg-[#ff5f56]/90" />
-				<span className="h-2 w-2 rounded-full bg-[#ffbd2e]/90" />
-				<span className="h-2 w-2 rounded-full bg-[#27c93f]/90" />
+			<div className="flex shrink-0 items-center gap-1 sm:gap-1.5" aria-hidden="true">
+				<span className="h-1.5 w-1.5 rounded-full bg-[#ff5f56]/90 sm:h-2 sm:w-2" />
+				<span className="h-1.5 w-1.5 rounded-full bg-[#ffbd2e]/90 sm:h-2 sm:w-2" />
+				<span className="h-1.5 w-1.5 rounded-full bg-[#27c93f]/90 sm:h-2 sm:w-2" />
 			</div>
 			<span
 				className={
 					isLight
-						? "ml-2 truncate font-mono text-[9px] text-neutral-500"
-						: "ml-2 truncate font-mono text-[9px] text-neutral-400"
+						? "ml-1.5 max-w-full truncate font-mono text-[8px] leading-none text-neutral-500 sm:ml-2 sm:text-[9px]"
+						: "ml-1.5 max-w-full truncate font-mono text-[8px] leading-none text-neutral-400 sm:ml-2 sm:text-[9px]"
 				}
 			>
-				{url}
+				{label}
 			</span>
 		</div>
 	);
@@ -197,27 +207,32 @@ export function ProjectThumbnailMosaic({
 		<div className="relative h-full w-full overflow-hidden bg-[#07090e]">
 			<MeshStageBackdrop accent={project.accent} />
 
-			<div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2.5 sm:left-6 sm:top-6">
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-x-0 top-0 z-15 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
+			/>
+
+			<div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
 				<ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
-				<span className="font-sans text-lg font-medium tracking-tight text-white drop-shadow-sm sm:text-xl">
+				<span className="font-sans text-base font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
 					{shortTitle}
 				</span>
 			</div>
 
-			<div className="pointer-events-none absolute right-4 top-4 z-20 hidden items-center gap-2 sm:inline-flex">
+			<div className="pointer-events-none absolute right-3.5 top-4 z-20 flex items-center gap-2 sm:right-4 sm:top-5">
 				{project.link && (
-					<span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-950/75 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-300 backdrop-blur-md">
+					<span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-950/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-300 backdrop-blur-md sm:px-2.5 sm:py-1">
 						<span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
 						{t(language, "projects.liveBadge")}
 					</span>
 				)}
-				<span className="rounded-full border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-md">
+				<span className="hidden rounded-full border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-md sm:inline-flex">
 					{project.architectureBadge}
 				</span>
 			</div>
 
 			<div className="relative h-full w-full">
-				<div className="absolute left-[10%] top-[18%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[14%] sm:top-[20%]">
+				<div className="absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[12%] sm:top-[20%]">
 					<WindowChrome
 						url={primary.url ?? `${project.id}.app`}
 						theme={primary.theme ?? "dark"}
@@ -231,7 +246,7 @@ export function ProjectThumbnailMosaic({
 				</div>
 
 				{secondary && (
-					<div className="absolute bottom-3.5 right-3.5 w-[56%] overflow-hidden rounded-xl border border-white/25 bg-[#0e1118] shadow-[0_32px_80px_-12px_rgba(0,0,0,0.98)] transition-transform duration-700 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-5 sm:right-5">
+					<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-700 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-5 sm:right-5 sm:w-[54%] sm:rounded-xl">
 						<WindowChrome
 							url={secondary.url ?? `${project.id}.app`}
 							theme={secondary.theme ?? "light"}
@@ -264,42 +279,50 @@ export function CinematicHeroCollage({
 	const shortTitle = project.title.split(" — ")[0];
 	if (views.length < 3) return null;
 
-	const tiles = [
-		views[0],
-		views[2] ?? views[1],
-		views[1],
-		views[3] ?? views[0],
-		views[4] ?? views[2] ?? views[0],
-		views[5] ?? views[1],
+	const columns = [
+		[views[0], views[3] ?? views[0]],
+		[views[2] ?? views[1], views[4] ?? views[1]],
+		[views[1], views[5] ?? views[2] ?? views[0]],
 	];
 
 	return (
-		<div className="relative h-[340px] w-full overflow-hidden bg-[#07090e] sm:h-[460px] lg:h-[540px]">
+		<div className="relative h-[300px] w-full overflow-hidden bg-[#07090e] sm:h-[440px] lg:h-[510px]">
 			<MeshStageBackdrop accent={project.accent} />
 
 			<div className="absolute inset-0 flex items-center justify-center">
-				<div className="grid w-[138%] shrink-0 -rotate-[12deg] scale-[1.05] grid-cols-3 gap-4 sm:w-[126%] sm:gap-6 md:-rotate-[13deg]">
-					{tiles.map((view, idx) => (
-						<div
-							key={`${view.src}-${idx}`}
-							className={
-								idx % 2 === 1
-									? "translate-y-6 overflow-hidden rounded-lg border border-white/15 bg-[#10131b] shadow-[0_30px_70px_-18px_rgba(0,0,0,0.95)]"
-									: "-translate-y-3 overflow-hidden rounded-lg border border-white/15 bg-[#10131b] shadow-[0_30px_70px_-18px_rgba(0,0,0,0.95)]"
-							}
-						>
-							<WindowChrome
-								url={view.url ?? `${project.id}.app`}
-								theme={view.theme ?? "dark"}
-							/>
-							<img
-								src={view.src}
-								alt={view.alt[language]}
-								loading={idx < 3 ? "eager" : "lazy"}
-								className="block aspect-[16/10] w-full object-cover object-top"
-							/>
-						</div>
-					))}
+				<div className="grid w-[142%] shrink-0 -rotate-[11deg] scale-[1.03] grid-cols-3 items-start gap-3 sm:w-[126%] sm:gap-5 md:-rotate-[12deg]">
+					{columns.map((col, colIdx) => {
+						const colOffset =
+							colIdx === 0
+								? "-translate-y-4 sm:-translate-y-6"
+								: colIdx === 1
+									? "translate-y-4 sm:translate-y-6"
+									: "-translate-y-1 sm:-translate-y-2";
+						return (
+							<div
+								key={`hero-col-${colIdx}`}
+								className={`flex flex-col gap-3 sm:gap-5 ${colOffset}`}
+							>
+								{col.map((view, rowIdx) => (
+									<div
+										key={`${view.src}-${colIdx}-${rowIdx}`}
+										className="overflow-hidden rounded-lg border border-white/15 bg-[#10131b] shadow-[0_26px_65px_-16px_rgba(0,0,0,0.92)]"
+									>
+										<WindowChrome
+											url={view.url ?? `${project.id}.app`}
+											theme={view.theme ?? "dark"}
+										/>
+										<img
+											src={view.src}
+											alt={view.alt[language]}
+											loading={colIdx + rowIdx < 2 ? "eager" : "lazy"}
+											className="block aspect-[16/10] w-full object-cover object-top"
+										/>
+									</div>
+								))}
+							</div>
+						);
+					})}
 				</div>
 			</div>
 
@@ -308,21 +331,21 @@ export function CinematicHeroCollage({
 				className="pointer-events-none absolute inset-0 z-10"
 				style={{
 					background:
-						"linear-gradient(180deg, rgba(7,9,14,0.34) 0%, rgba(7,9,14,0.08) 42%, color-mix(in srgb, var(--background) 85%, transparent) 84%, var(--background) 100%)",
+						"linear-gradient(180deg, rgba(7,9,14,0.68) 0%, rgba(7,9,14,0.28) 28%, rgba(7,9,14,0.06) 50%, color-mix(in srgb, var(--background) 85%, transparent) 84%, var(--background) 100%)",
 				}}
 			/>
 
-			<div className="pointer-events-none absolute left-5 top-20 z-20 flex items-center gap-3 sm:left-8 sm:top-24">
+			<div className="pointer-events-none absolute left-4 top-[4.5rem] z-20 flex items-center gap-2.5 sm:left-8 sm:top-24 sm:gap-3">
 				<ProjectLogo projectId={project.id} accent={project.accent} size="md" />
-				<span className="font-sans text-xl font-medium tracking-tight text-white drop-shadow sm:text-2xl">
+				<span className="font-sans text-lg font-medium tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] sm:text-2xl">
 					{shortTitle}
 				</span>
 			</div>
 
-			<div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 pb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/75 sm:px-8">
-				<span>{project.architectureBadge}</span>
-				<div className="pointer-events-auto flex items-center gap-3">
-					<span className="hidden sm:inline">
+			<div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 pb-3.5 font-mono text-[9px] uppercase tracking-[0.14em] text-foreground/80 sm:px-8 sm:pb-4 sm:text-[10px] sm:tracking-[0.16em]">
+				<span className="min-w-0 truncate">{project.architectureBadge}</span>
+				<div className="pointer-events-auto flex shrink-0 items-center gap-3">
+					<span className="hidden whitespace-nowrap sm:inline">
 						{views.length} {t(language, "projects.liveSurfaces")}
 					</span>
 					{project.link && (
@@ -330,10 +353,10 @@ export function CinematicHeroCollage({
 							href={project.link}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="group/demo tactile inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-background/90 px-3 py-1 font-mono text-[10px] lowercase tracking-normal text-foreground shadow-sm backdrop-blur-md hover:-translate-y-0.5 hover:border-emerald-400"
+							className="group/demo tactile inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/40 bg-background/90 px-3 py-1.5 font-mono text-[10px] lowercase tracking-normal text-foreground shadow-sm backdrop-blur-md hover:-translate-y-0.5 hover:border-emerald-400"
 						>
-							<span className="h-1.5 w-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
-							{t(language, "projects.demo")}{" "}
+							<span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+							<span>{t(language, "projects.demo")}</span>
 							<span
 								aria-hidden="true"
 								className="transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"

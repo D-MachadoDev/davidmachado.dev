@@ -1,4 +1,4 @@
-import { type CSSProperties, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import { ProjectCover } from "../components/ProjectCover";
 import { ProjectLogo } from "../components/ProjectLogo";
 import {
@@ -26,10 +26,10 @@ function ProjectCard({
   return (
     <article
       style={{ "--stagger-index": index } as CSSProperties}
-      className="card-stagger group flex w-full shrink-0 flex-col sm:w-[min(35vw,33rem)]"
+      className="card-stagger group flex w-full shrink-0 flex-col sm:w-[min(44vw,42rem)]"
     >
       <Link href={`/projects/${project.id}`} className="tactile block">
-        <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-[border-color,box-shadow] duration-300 group-hover:border-foreground/25 group-hover:shadow-[0_22px_50px_-18px_rgba(0,0,0,0.45)] sm:aspect-auto sm:h-[min(48vh,25.5rem)]">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-[border-color,box-shadow] duration-300 group-hover:border-foreground/25 group-hover:shadow-[0_22px_50px_-18px_rgba(0,0,0,0.45)] sm:aspect-auto sm:h-[min(54vh,28.5rem)]">
           {project.showcase?.[0] ? (
             <ProjectThumbnailMosaic project={project} language={language} />
           ) : (
@@ -82,13 +82,13 @@ function ProjectCard({
           </p>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono text-[11px]">
+        <div className="flex flex-wrap items-center gap-2.5 pt-0.5 font-mono text-[11px]">
           {project.link ? (
             <a
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="group/demo tactile inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-500/35 bg-foreground px-3.5 py-1.5 lowercase text-background shadow-[0_6px_18px_-6px_rgba(16,185,129,0.38)] hover:-translate-y-0.5 hover:border-emerald-400/70 hover:shadow-[0_10px_24px_-6px_rgba(16,185,129,0.5)]"
+              className="group/demo tactile inline-flex min-h-[38px] max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-emerald-500/35 bg-foreground px-3.5 py-1.5 lowercase text-background shadow-[0_6px_18px_-6px_rgba(16,185,129,0.38)] hover:-translate-y-0.5 hover:border-emerald-400/70 hover:shadow-[0_10px_24px_-6px_rgba(16,185,129,0.5)] sm:min-h-0"
             >
               <span className="flex h-2 w-2 shrink-0 items-center justify-center rounded-full bg-emerald-400/30">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
@@ -107,7 +107,7 @@ function ProjectCard({
           ) : project.inConstruction && project.timeline ? (
             <Link
               href={`/projects/${project.id}`}
-              className="tactile inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-[#181206] px-3 py-1.5 lowercase text-amber-300 shadow-sm hover:-translate-y-0.5 hover:border-amber-400/70"
+              className="tactile inline-flex min-h-[38px] items-center gap-2 whitespace-nowrap rounded-full border border-amber-500/35 bg-[#181206] px-3 py-1.5 lowercase text-amber-300 shadow-sm hover:-translate-y-0.5 hover:border-amber-400/70 sm:min-h-0"
             >
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400 motion-safe:animate-pulse" />
               <span>{project.timeline[language]}</span>
@@ -116,7 +116,7 @@ function ProjectCard({
 
           <Link
             href={`/projects/${project.id}`}
-            className="tactile inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3.5 py-1.5 lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04]"
+            className="tactile inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/15 px-3.5 py-1.5 lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
           >
             {t(language, "projects.viewCase")} <span aria-hidden="true">→</span>
           </Link>
@@ -126,7 +126,7 @@ function ProjectCard({
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="tactile inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 lowercase text-muted hover:text-foreground"
+              className="tactile inline-flex min-h-[38px] items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 lowercase text-muted hover:text-foreground sm:min-h-0"
             >
               {t(language, "projects.code")} <span aria-hidden="true">↗</span>
             </a>
@@ -137,73 +137,23 @@ function ProjectCard({
   );
 }
 
-type ProjectFilter = "all" | "live" | "open_source";
-
 export function ProjectsPage({ language }: { language: Language }) {
   const stripRef = useWheelHorizontalScroll<HTMLDivElement>();
-  const [filter, setFilter] = useState<ProjectFilter>("all");
-
-  const visibleProjects = useMemo(() => {
-    if (filter === "live") return projects.filter((project) => Boolean(project.link));
-    if (filter === "open_source")
-      return projects.filter((project) => project.status === "open_source");
-    return projects;
-  }, [filter]);
-
-  const counts = useMemo(
-    () => ({
-      all: projects.length,
-      live: projects.filter((project) => Boolean(project.link)).length,
-      open_source: projects.filter((project) => project.status === "open_source").length,
-    }),
-    [],
-  );
-
-  const filterButtons: { id: ProjectFilter; label: string; count: number }[] = [
-    { id: "all", label: t(language, "projects.filterAll"), count: counts.all },
-    { id: "live", label: t(language, "projects.filterLive"), count: counts.live },
-    { id: "open_source", label: t(language, "projects.filterOpenSource"), count: counts.open_source },
-  ];
 
   return (
-    <main id="main-content" className="min-h-[100dvh] pt-24 sm:pt-28">
+    <main id="main-content" className="min-h-[100dvh] pt-20 sm:pt-28">
       <h1 className="sr-only">
         {t(language, "projects.heading")} {t(language, "projects.headingAccent")}
       </h1>
 
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {t(language, "projects.badge")}{" "}
-              <span className="text-foreground/80">
-                / {String(visibleProjects.length).padStart(2, "0")}
-              </span>
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-              {filterButtons.map((btn) => {
-                const active = filter === btn.id;
-                return (
-                  <button
-                    key={btn.id}
-                    type="button"
-                    onClick={() => {
-                      setFilter(btn.id);
-                      stripRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-                    }}
-                    aria-pressed={active}
-                    className={`tactile rounded-full px-2.5 py-1 lowercase ${
-                      active
-                        ? "bg-foreground text-background shadow-sm"
-                        : "border border-foreground/12 text-muted hover:border-foreground/35 hover:text-foreground"
-                    }`}
-                  >
-                    {btn.label} ({btn.count})
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        <div className="flex items-center justify-between gap-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+            {t(language, "projects.badge")}{" "}
+            <span className="text-foreground/80">
+              / {String(projects.length).padStart(2, "0")}
+            </span>
+          </p>
           <p className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted sm:flex">
             {t(language, "projects.scroll")} <span aria-hidden="true">→</span>
           </p>
@@ -213,9 +163,9 @@ export function ProjectsPage({ language }: { language: Language }) {
       <section
         ref={stripRef}
         aria-label={t(language, "projects.badge")}
-        className="no-scrollbar mt-8 flex flex-col gap-10 px-5 pb-12 sm:mt-10 sm:flex-row sm:gap-6 sm:overflow-x-auto sm:overscroll-x-contain sm:px-8 sm:pb-10"
+        className="no-scrollbar mt-6 flex flex-col gap-10 px-5 pb-12 sm:mt-8 sm:flex-row sm:gap-6 sm:overflow-x-auto sm:overscroll-x-contain sm:px-8 sm:pb-10"
       >
-        {visibleProjects.map((project, index) => (
+        {projects.map((project, index) => (
           <ProjectCard key={project.id} project={project} language={language} index={index} />
         ))}
 
@@ -223,8 +173,8 @@ export function ProjectsPage({ language }: { language: Language }) {
           href={GITHUB_URL}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ "--stagger-index": visibleProjects.length } as CSSProperties}
-          className="card-stagger tactile group relative flex aspect-[3/2] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] p-6 hover:-translate-y-0.5 hover:border-white/25 sm:aspect-auto sm:h-[min(48vh,25.5rem)] sm:w-[min(28vw,25rem)]"
+          style={{ "--stagger-index": projects.length } as CSSProperties}
+          className="card-stagger tactile group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] p-6 hover:-translate-y-0.5 hover:border-white/25 sm:aspect-auto sm:h-[min(54vh,28.5rem)] sm:w-[min(32vw,30rem)]"
         >
           <MeshStageBackdrop accent="#3B82F6" />
           <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">

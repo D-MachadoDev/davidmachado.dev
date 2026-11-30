@@ -100,13 +100,13 @@ export function ProjectPage({
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/demo tactile inline-flex max-w-full items-center gap-2.5 rounded-full border border-emerald-500/35 bg-foreground px-4.5 py-2.5 font-mono text-[11px] lowercase text-background shadow-[0_8px_22px_-8px_rgba(16,185,129,0.4)] hover:-translate-y-0.5 hover:border-emerald-400/70 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.55)]"
+                    className="group/demo tactile inline-flex min-h-[42px] max-w-full items-center gap-2.5 whitespace-nowrap rounded-full border border-emerald-500/35 bg-foreground px-4.5 py-2.5 font-mono text-[11px] lowercase text-background shadow-[0_8px_22px_-8px_rgba(16,185,129,0.4)] hover:-translate-y-0.5 hover:border-emerald-400/70 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.55)] sm:min-h-0"
                   >
                     <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full bg-emerald-400/30">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                     </span>
                     <span className="shrink-0 font-medium">{t(language, "projects.demo")}</span>
-                    <span className="truncate text-[10px] opacity-70">
+                    <span className="max-w-[11rem] truncate text-[10px] opacity-70 sm:max-w-none">
                       · {formatDemoHost(project.link)}
                     </span>
                     <span
@@ -122,7 +122,7 @@ export function ProjectPage({
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tactile inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04]"
+                    className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
                   </a>
@@ -130,7 +130,7 @@ export function ProjectPage({
                 {project.status === "private" && !project.link && (
                   <a
                     href={CONTACT_MAILTO}
-                    className="tactile inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04]"
+                    className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.requestWalkthrough")} <span aria-hidden="true">↗</span>
                   </a>
