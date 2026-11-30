@@ -13,21 +13,11 @@ const STACK_CAROUSEL_ITEMS = [
 	{ id: "vitest", label: "xUnit / Vitest", detail: "592+ Automated Tests" },
 ];
 
-export function TechCarousel({ label }: { label?: string }) {
+export function TechCarousel() {
 	const repeated = [...STACK_CAROUSEL_ITEMS, ...STACK_CAROUSEL_ITEMS];
 
 	return (
-		<div className="mt-7 max-w-xl">
-			{label && (
-				<p className="mb-2.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted/85">
-					<span className="text-accent" aria-hidden="true">
-						&lt;/&gt;
-					</span>
-					<span className="font-editorial text-sm normal-case tracking-normal text-foreground/90">
-						{label}
-					</span>
-				</p>
-			)}
+		<section className="mt-6 max-w-xl" aria-label="Tech stack">
 			<div
 				className="tech-marquee-viewport relative overflow-hidden"
 				style={{
@@ -45,12 +35,12 @@ export function TechCarousel({ label }: { label?: string }) {
 								key={`${item.id}-${index}`}
 								aria-hidden={duplicate || undefined}
 								title={`${item.label} — ${item.detail}`}
-								className="group/tech inline-flex shrink-0 items-center gap-2 rounded-full border border-foreground/12 bg-card/80 px-3 py-1.5 font-mono text-[11px] text-foreground/85 backdrop-blur-sm transition-colors duration-200 hover:border-foreground/30 hover:text-foreground"
+								className="group/tech inline-flex shrink-0 items-center gap-2 rounded-full border border-foreground/12 bg-card/80 px-3 py-1.5 font-mono text-[11px] text-foreground/85 backdrop-blur-sm transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/45 hover:text-foreground"
 							>
 								<TechBadgeIcon
 									id={item.id}
 									label={item.label}
-									className="h-3.5 w-3.5 opacity-85 transition-opacity group-hover/tech:opacity-100"
+									className="h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/tech:scale-110 group-hover/tech:opacity-100"
 								/>
 								<span>{item.label}</span>
 							</span>
@@ -58,6 +48,6 @@ export function TechCarousel({ label }: { label?: string }) {
 					})}
 				</div>
 			</div>
-		</div>
+		</section>
 	);
 }

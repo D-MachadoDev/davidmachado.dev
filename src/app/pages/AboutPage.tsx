@@ -1,4 +1,5 @@
 import { CopyEmailButton } from "../components/CopyEmailButton";
+import { CountUp } from "../components/CountUp";
 import { Reveal } from "../components/Reveal";
 import { TechBadgeIcon, resolveTechSpecs } from "../components/TechIcons";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
@@ -117,7 +118,7 @@ export function AboutPage({ language }: { language: Language }) {
             {stats.map((stat) => (
               <div key={stat.label}>
                 <p className="font-mono text-3xl tabular-nums text-foreground sm:text-4xl">
-                  {stat.value.toLocaleString()}
+                  <CountUp value={stat.value} />
                 </p>
                 <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   {stat.label}

@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { CommandPalette } from "./components/CommandPalette";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
+import { NeonPacmanCursor } from "./components/NeonPacmanCursor";
 import { projects } from "./data/projects";
 import { detectLanguage, persistLanguage, t, type Language } from "./i18n";
 import { AboutPage } from "./pages/AboutPage";
@@ -100,6 +101,8 @@ function Site({
         {page}
       </div>
 
+      <NeonPacmanCursor enabled={route.name !== "home"} theme={theme} />
+
       {route.name !== "home" && route.name !== "projects" && <Footer language={language} />}
 
       <CommandPalette
@@ -158,6 +161,7 @@ export default function App() {
     }
 
     const root = document.documentElement;
+    delete root.dataset.transition;
     root.style.setProperty("--theme-x", "calc(100% - 5.5rem)");
     root.style.setProperty("--theme-y", "2.25rem");
     start.call(document, () => {

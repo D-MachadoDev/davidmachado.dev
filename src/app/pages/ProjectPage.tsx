@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ProjectCover } from "../components/ProjectCover";
 import { ProjectLogo } from "../components/ProjectLogo";
 import { Reveal } from "../components/Reveal";
@@ -6,10 +7,12 @@ import {
   formatDemoHost,
   MeshStageBackdrop,
   ProjectFeatureShowcases,
+  ProjectThumbnailMosaic,
 } from "../components/ProjectShowcase";
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { playUiClick } from "../lib/sound";
 import { Link } from "../router";
 
 const linkClass =
@@ -24,6 +27,23 @@ export function ProjectPage({
 }) {
   const index = projects.findIndex((entry) => entry.id === project.id);
   const next = projects[(index + 1) % projects.length];
+  const nextShortTitle = next.title.split(" — ")[0];
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(scrollable > 20 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
+
   const statusLabel = project.inConstruction
     ? t(language, "projects.statusBuilding")
     : project.status === "open_source"
@@ -34,6 +54,11 @@ export function ProjectPage({
 
   return (
     <main id="main-content" className="pb-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[75] h-[2px] origin-left bg-accent/85 transition-transform duration-100"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
       <section aria-label={project.title} className="relative w-full overflow-hidden">
         {project.showcase && project.showcase.length >= 3 ? (
           <CinematicHeroCollage project={project} language={language} />
@@ -374,14 +399,53 @@ export function ProjectPage({
           </p>
           <Link
             href={`/projects/${next.id}`}
-            className="group mt-3 flex items-baseline justify-between gap-6"
+            onClick={() => playUiClick()}
+            className="group relative mt-3 flex items-baseline justify-between gap-6"
           >
-            <span className="font-sans text-3xl tracking-tight transition-colors group-hover:text-muted sm:text-5xl">
-              {next.title.split(" — ")[0]}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-full left-0 z-40 mb-4 hidden w-[320px] origin-bottom-left rounded-xl border border-foreground/15 bg-card p-2.5 shadow-[0_24px_56px_-14px_rgba(0,0,0,0.5)] transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-2.5 scale-[0.97] opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 md:block"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e]">
+                {next.showcase?.[0] ? (
+                  <ProjectThumbnailMosaic project={next} language={language} />
+                ) : (
+                  <div className="relative h-full w-full">
+                    <MeshStageBackdrop accent={next.accent} />
+                    <ProjectCover
+                      project={next}
+                      className="relative h-full w-full opacity-95 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute left-3 top-3 flex items-center gap-2">
+                      <ProjectLogo projectId={next.id} accent={next.accent} size="sm" />
+                      <span className="font-sans text-xs font-medium text-white drop-shadow">
+                        {nextShortTitle}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="px-1 pt-2.5 pb-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-sans text-sm font-medium tracking-tight text-foreground">
+                    {nextShortTitle}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                    {next.year}
+                  </span>
+                </div>
+                <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted">
+                  {next.summary[language]}
+                </p>
+              </div>
+            </div>
+
+            <span className="font-sans text-3xl tracking-tight underline-offset-8 decoration-foreground/25 transition-colors group-hover:text-muted group-hover:underline sm:text-5xl">
+              {nextShortTitle}
             </span>
             <span
               aria-hidden="true"
-              className="font-mono text-xl text-muted transition-transform group-hover:translate-x-1"
+              className="font-mono text-xl text-muted transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-foreground"
             >
               →
             </span>

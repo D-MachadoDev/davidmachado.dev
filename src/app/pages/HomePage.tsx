@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
@@ -46,21 +46,25 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
       <div className="relative z-20 mx-auto flex min-h-[100dvh] max-w-[1600px] flex-col px-5 pb-7 pt-24 sm:px-8">
         <div className="flex flex-1 flex-col justify-center">
           <div className="max-w-3xl">
-            <p className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+            <p
+              style={{ "--stagger-index": 0 } as CSSProperties}
+              className="hero-stagger flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted"
+            >
               <span className="inline-block size-1.5 rounded-full bg-emerald-400" />
               {t(language, "hero.available")}
               <span className="hidden sm:inline">· {t(language, "contact.location")}</span>
             </p>
 
-            <h1 className="mt-6 font-sans text-[clamp(56px,7.4vw,108px)] font-medium leading-[0.9] tracking-[-0.055em] text-foreground">
+            <h1
+              style={{ "--stagger-index": 1 } as CSSProperties}
+              className="hero-blur-in mt-6 font-sans text-[clamp(56px,7.4vw,108px)] font-medium leading-[0.9] tracking-[-0.055em] text-foreground"
+            >
               David
               <br />
-              <span className="font-editorial text-[1.06em] font-normal tracking-[-0.02em]">
-                Machado
-              </span>
+              Machado
             </h1>
 
-            <div className="mt-6 min-h-6">
+            <div style={{ "--stagger-index": 2 } as CSSProperties} className="hero-stagger mt-6 min-h-6">
               <p
                 key={index}
                 aria-hidden="true"
@@ -71,7 +75,10 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
             </div>
             <p className="sr-only">{subtitles.join(". ")}</p>
 
-            <p className="mt-6 max-w-xl text-pretty text-[15px] leading-relaxed text-muted sm:text-base">
+            <p
+              style={{ "--stagger-index": 3 } as CSSProperties}
+              className="hero-stagger mt-6 max-w-xl text-pretty text-[15px] leading-relaxed text-muted sm:text-base"
+            >
               {t(language, "hero.descPre")}
               <span className="text-foreground">{t(language, "hero.descCloud")}</span>
               {t(language, "hero.descMiddle")}
@@ -81,15 +88,23 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               {t(language, "hero.descPost")}
             </p>
 
-            <TechCarousel label={t(language, "hero.techStack")} />
+            <div style={{ "--stagger-index": 4 } as CSSProperties} className="hero-stagger">
+              <TechCarousel />
+            </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-[12px]">
+            <div
+              style={{ "--stagger-index": 5 } as CSSProperties}
+              className="hero-stagger mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-[12px]"
+            >
               <Link
                 href="/projects"
-                className="group inline-flex items-center gap-2 border-b border-foreground/20 pb-0.5 text-foreground transition-colors hover:border-foreground"
+                className="group tactile-lift nav-underline inline-flex items-center gap-2 border-b border-foreground/20 pb-0.5 text-foreground transition-colors hover:border-foreground"
               >
                 {t(language, "hero.ctaWork")}
-                <span aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5">
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                >
                   ↗
                 </span>
               </Link>
@@ -97,20 +112,26 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 href={GMAIL_COMPOSE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground"
+                className="group tactile-lift nav-underline inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground"
               >
                 {t(language, "hero.ctaContact")}
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                >
                   →
                 </span>
               </a>
             </div>
 
             {LIVE_PROJECTS.length > 0 && (
-              <div className="mt-8 flex flex-wrap items-center gap-2">
+              <div
+                style={{ "--stagger-index": 6 } as CSSProperties}
+                className="hero-stagger mt-8 flex flex-wrap items-center gap-2"
+              >
                 <Link
                   href="/projects"
-                  className="tactile inline-flex items-center gap-2 rounded-full border border-foreground/12 bg-background/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground/85 backdrop-blur-sm hover:-translate-y-0.5 hover:border-emerald-400/50 hover:text-foreground"
+                  className="tactile-lift glow-hover inline-flex items-center gap-2 rounded-full border border-foreground/12 bg-background/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground/85 backdrop-blur-sm hover:border-emerald-400/50 hover:text-foreground"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                   <span>

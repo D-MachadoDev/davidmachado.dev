@@ -208,7 +208,7 @@ export function Navbar({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group inline-flex items-baseline gap-1.5 font-mono text-[12px] lowercase transition-colors ${
+                className={`group nav-underline inline-flex items-baseline gap-1.5 font-mono text-[12px] lowercase transition-colors ${
                   active ? "text-foreground" : "text-muted hover:text-foreground"
                 }`}
               >
@@ -271,7 +271,7 @@ export function Navbar({
             href={GMAIL_COMPOSE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground lg:inline"
+            className="nav-underline hidden font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground lg:inline-flex lg:items-center lg:gap-1"
           >
             {t(language, "nav.sayHi")} <span aria-hidden="true">↗</span>
           </a>

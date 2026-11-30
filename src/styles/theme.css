@@ -430,9 +430,27 @@ html[data-theme="light"] .nav-lamp__shade {
     animation: theme-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  html[data-transition="route"]::view-transition-old(root) {
+    animation: route-fade-out 180ms ease-out both;
+  }
+
+  html[data-transition="route"]::view-transition-new(root) {
+    animation: route-fade-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   @keyframes theme-reveal {
     from { clip-path: circle(0% at var(--theme-x, 92%) var(--theme-y, 6%)); }
     to { clip-path: circle(150% at var(--theme-x, 92%) var(--theme-y, 6%)); }
+  }
+
+  @keyframes route-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes route-fade-in {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 }
 

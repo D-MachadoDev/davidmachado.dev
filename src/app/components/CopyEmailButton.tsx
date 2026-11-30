@@ -34,11 +34,26 @@ export function CopyEmailButton({
 			onClick={handleCopy}
 			className={
 				className ??
-				"font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
+				"tactile inline-flex items-center gap-1 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
 			}
 			aria-live="polite"
 		>
-			{copied ? t(language, "action.copied") : t(language, "action.copyEmail")}
+			{copied ? (
+				<span className="copy-check-in inline-flex items-center gap-1 text-emerald-500 dark:text-emerald-400">
+					<svg viewBox="0 0 12 12" fill="none" className="h-3 w-3" aria-hidden="true">
+						<path
+							d="M2.5 6.2 4.9 8.6 9.6 3.5"
+							stroke="currentColor"
+							strokeWidth="1.6"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+						/>
+					</svg>
+					<span>{t(language, "action.copied")}</span>
+				</span>
+			) : (
+				t(language, "action.copyEmail")
+			)}
 		</button>
 	);
 }
