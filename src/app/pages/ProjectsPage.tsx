@@ -2,7 +2,6 @@ import { type CSSProperties, useEffect, useState } from "react";
 import { ProjectCover } from "../components/ProjectCover";
 import { ProjectLogo } from "../components/ProjectLogo";
 import {
-  formatDemoHost,
   MeshStageBackdrop,
   ProjectThumbnailMosaic,
 } from "../components/ProjectShowcase";
@@ -11,16 +10,16 @@ import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
-import { playUiClick } from "../lib/sound";
+import { prefetchProjectGallery } from "../lib/prefetch-images";
+import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { useWheelHorizontalScroll } from "../lib/use-wheel-horizontal-scroll";
 import { Link } from "../router";
 
 function StatusBadge({ project, language }: { project: Project; language: Language }) {
   if (project.inConstruction && project.timeline) {
     return (
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono text-[10px] lowercase text-amber-800 dark:text-amber-300">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 motion-safe:animate-pulse dark:bg-amber-400" />
-        <span>{project.timeline[language]}</span>
+      <span className="inline-flex items-center whitespace-nowrap font-mono text-[10px] lowercase text-amber-700 dark:text-amber-300/90">
+        {project.timeline[language]}
       </span>
     );
   }
@@ -31,27 +30,31 @@ function StatusBadge({ project, language }: { project: Project; language: Langua
         href={project.link}
         target="_blank"
         rel="noopener noreferrer"
-        className="group/demo tactile inline-flex min-h-[36px] max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 font-mono text-[10px] lowercase text-emerald-800 hover:-translate-y-0.5 hover:border-emerald-500/60 hover:bg-emerald-500/15 dark:text-emerald-300 sm:min-h-0"
+        onClick={() => playStardewSelect()}
+        className="group/demo tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-md bg-foreground px-3.5 py-1.5 font-mono text-[11px] font-medium lowercase text-background shadow-xs hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
       >
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 motion-safe:animate-pulse dark:bg-emerald-400" />
-        <span className="font-medium">{t(language, "projects.demo")}</span>
-        <span className="hidden max-w-[9.5rem] truncate text-[9px] opacity-75 lg:inline">
-          · {formatDemoHost(project.link)}
-        </span>
-        <span
+        <span>{t(language, "projects.demo")}</span>
+        <svg
+          viewBox="0 0 12 12"
+          fill="none"
           aria-hidden="true"
-          className="transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
+          className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
         >
-          ↗
-        </span>
+          <path
+            d="M3.25 8.75 8.75 3.25M4.5 3.25h4.25v4.25"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </a>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/15 bg-foreground/[0.04] px-2.5 py-1 font-mono text-[10px] lowercase text-muted">
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted/70" />
-      <span>{t(language, "projects.statusPrivateChip")}</span>
+    <span className="inline-flex items-center whitespace-nowrap font-mono text-[10px] lowercase text-muted/80">
+      {t(language, "projects.statusPrivateChip")}
     </span>
   );
 }
@@ -70,9 +73,12 @@ function ProjectCard({
   return (
     <article
       style={{ "--stagger-index": index } as CSSProperties}
+      data-project-accent={project.accent}
+      onMouseEnter={() => prefetchProjectGallery(project)}
+      onFocus={() => prefetchProjectGallery(project)}
       className="card-stagger group flex w-full shrink-0 flex-col sm:w-[min(78vw,34rem)] md:w-[min(45vw,42rem)]"
     >
-      <Link href={`/projects/${project.id}`} className="tactile block">
+      <Link href={`/projects/${project.id}`} onClick={() => playStardewNav()} className="tactile block">
         <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-[border-color,box-shadow] duration-300 group-hover:border-foreground/25 group-hover:shadow-[0_22px_50px_-18px_rgba(0,0,0,0.45)] sm:aspect-auto sm:h-[min(54vh,28.5rem)]">
           {project.showcase?.[0] ? (
             <ProjectThumbnailMosaic project={project} language={language} />
@@ -93,18 +99,6 @@ function ProjectCard({
                   {shortTitle}
                 </span>
               </div>
-              <div className="pointer-events-none absolute right-4 top-4 z-20 flex items-center gap-2">
-                {project.inConstruction ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-[#181206]/90 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-amber-300 backdrop-blur-md">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400 motion-safe:animate-pulse" />
-                    {t(language, "projects.buildingBadge")}
-                  </span>
-                ) : (
-                  <span className="hidden rounded-full border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-md sm:inline-flex">
-                    {project.architectureBadge}
-                  </span>
-                )}
-              </div>
             </div>
           )}
           <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -116,7 +110,7 @@ function ProjectCard({
       </Link>
 
       <div className="mt-4 flex flex-1 flex-col justify-between gap-3.5">
-        <Link href={`/projects/${project.id}`} className="block min-w-0">
+        <Link href={`/projects/${project.id}`} onClick={() => playStardewNav()} className="block min-w-0">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="font-editorial text-[26px] leading-[1.05] text-foreground transition-colors duration-200 group-hover:text-foreground/80">
               {shortTitle}
@@ -140,7 +134,8 @@ function ProjectCard({
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tactile inline-flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full border border-foreground/12 px-2.5 py-1 font-mono text-[10px] lowercase text-muted hover:border-foreground/35 hover:text-foreground sm:min-h-0"
+                onClick={() => playStardewSelect()}
+                className="tactile inline-flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-md border border-foreground/15 px-3 py-1.5 font-mono text-[11px] lowercase text-muted hover:border-foreground/35 hover:text-foreground sm:min-h-0"
               >
                 {t(language, "projects.code")} <span aria-hidden="true">↗</span>
               </a>
@@ -154,7 +149,7 @@ function ProjectCard({
 
 export function ProjectsPage({ language }: { language: Language }) {
   const stripRef = useWheelHorizontalScroll<HTMLDivElement>();
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrollState, setScrollState] = useState({ progress: 0, canLeft: false, canRight: true });
 
   useEffect(() => {
     const el = stripRef.current;
@@ -162,7 +157,15 @@ export function ProjectsPage({ language }: { language: Language }) {
 
     const updateProgress = () => {
       const max = el.scrollWidth - el.clientWidth;
-      setScrollProgress(max > 8 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 0);
+      if (max <= 8) {
+        setScrollState({ progress: 0, canLeft: false, canRight: false });
+        return;
+      }
+      setScrollState({
+        progress: Math.min(1, Math.max(0, el.scrollLeft / max)),
+        canLeft: el.scrollLeft > 12,
+        canRight: el.scrollLeft < max - 12,
+      });
     };
 
     updateProgress();
@@ -199,45 +202,74 @@ export function ProjectsPage({ language }: { language: Language }) {
           </div>
 
           <div className="hidden items-center gap-3 sm:flex">
-            <div className="h-px w-20 overflow-hidden bg-foreground/12">
+            <span className="font-mono text-[10px] text-muted/70">
+              {t(language, "projects.scroll")}
+            </span>
+            <div className="h-[2px] w-24 overflow-hidden rounded-full bg-foreground/12">
               <div
                 className="h-full bg-accent transition-transform duration-150"
-                style={{ transform: `scaleX(${Math.max(0.16, scrollProgress)})`, transformOrigin: "left" }}
+                style={{
+                  transform: `scaleX(${Math.max(0.16, scrollState.progress)})`,
+                  transformOrigin: "left",
+                }}
               />
-            </div>
-            <div className="flex items-center gap-1 font-mono text-[11px] text-muted">
-              <button
-                type="button"
-                onClick={() => {
-                  playUiClick();
-                  scrollByCards(-1);
-                }}
-                aria-label="Scroll projects left"
-                className="tactile inline-flex h-7 w-7 items-center justify-center rounded-full border border-foreground/12 hover:border-foreground/35 hover:text-foreground"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  playUiClick();
-                  scrollByCards(1);
-                }}
-                aria-label="Scroll projects right"
-                className="tactile inline-flex h-7 w-7 items-center justify-center rounded-full border border-foreground/12 hover:border-foreground/35 hover:text-foreground"
-              >
-                →
-              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <section
-        ref={stripRef}
-        aria-label={t(language, "projects.badge")}
-        className="no-scrollbar mt-6 flex flex-col gap-10 px-5 pb-12 sm:mt-8 sm:flex-row sm:gap-6 sm:overflow-x-auto sm:overscroll-x-contain sm:px-8 sm:pb-10"
-      >
+      <div className="relative mt-6 sm:mt-8">
+        <button
+          type="button"
+          onClick={() => {
+            playStardewSelect();
+            scrollByCards(-1);
+          }}
+          disabled={!scrollState.canLeft}
+          aria-label="Scroll projects left"
+          className={`tactile absolute left-4 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/88 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
+            scrollState.canLeft ? "opacity-90" : "pointer-events-none opacity-0"
+          }`}
+        >
+          <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
+            <path
+              d="M10 3.5 5.5 8 10 12.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            playStardewSelect();
+            scrollByCards(1);
+          }}
+          disabled={!scrollState.canRight}
+          aria-label="Scroll projects right"
+          className={`tactile absolute right-4 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/88 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
+            scrollState.canRight ? "opacity-90" : "pointer-events-none opacity-0"
+          }`}
+        >
+          <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
+            <path
+              d="M6 3.5 10.5 8 6 12.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <section
+          ref={stripRef}
+          aria-label={t(language, "projects.badge")}
+          className="no-scrollbar flex flex-col gap-10 px-5 pb-12 sm:flex-row sm:gap-6 sm:overflow-x-auto sm:overscroll-x-contain sm:px-8 sm:pb-10"
+        >
         {projects.map((project, index) => (
           <ProjectCard key={project.id} project={project} language={language} index={index} />
         ))}
@@ -299,7 +331,8 @@ export function ProjectsPage({ language }: { language: Language }) {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

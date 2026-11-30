@@ -4,6 +4,8 @@ export const SOUND_STORAGE_KEY = "davidmachado.sound";
 
 const MAX_GAIN = 0.06;
 const NIBBLE_THROTTLE_MS = 140;
+const MUNCH_THROTTLE_MS = 260;
+const UI_THROTTLE_MS = 75;
 
 type Listener = () => void;
 
@@ -13,6 +15,8 @@ let audioCtx: AudioContext | null = null;
 let audioCtor: typeof AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let lastNibbleAt = -Infinity;
+let lastMunchAt = -Infinity;
+let lastUiAt = -Infinity;
 
 function getBrowserStorage(): Storage | null {
 	if (typeof window === "undefined") return null;
@@ -166,12 +170,79 @@ function playTone(options: {
 }
 
 export function playUiClick(): void {
+	const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+	if (now >= lastUiAt && now - lastUiAt < UI_THROTTLE_MS) return;
+	lastUiAt = now;
+	// Warm cozy Stardew-style wooden marimba tap
+	playTone({
+		type: "triangle",
+		fromHz: 520,
+		toHz: 390,
+		durationSec: 0.042,
+		gain: 0.024,
+	});
+}
+
+export function playStardewSelect(): void {
+	const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+	if (now >= lastUiAt && now - lastUiAt < UI_THROTTLE_MS) return;
+	lastUiAt = now;
 	playTone({
 		type: "sine",
-		fromHz: 720,
-		toHz: 460,
-		durationSec: 0.032,
-		gain: 0.03,
+		fromHz: 587.33,
+		toHz: 620,
+		durationSec: 0.055,
+		gain: 0.026,
+	});
+}
+
+export function playStardewNav(): void {
+	const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+	if (now >= lastUiAt && now - lastUiAt < UI_THROTTLE_MS) return;
+	lastUiAt = now;
+	playTone({
+		type: "triangle",
+		fromHz: 523.25,
+		toHz: 528,
+		durationSec: 0.055,
+		gain: 0.022,
+		delaySec: 0,
+	});
+	playTone({
+		type: "sine",
+		fromHz: 783.99,
+		toHz: 790,
+		durationSec: 0.075,
+		gain: 0.024,
+		delaySec: 0.045,
+	});
+}
+
+export function playStardewChime(): void {
+	const notes = [523.25, 659.25, 783.99];
+	for (let i = 0; i < notes.length; i += 1) {
+		playTone({
+			type: "sine",
+			fromHz: notes[i],
+			toHz: notes[i] * 1.005,
+			durationSec: 0.09,
+			gain: 0.026,
+			delaySec: i * 0.048,
+		});
+	}
+}
+
+export function playPacmanMunch(): void {
+	const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+	if (now >= lastMunchAt && now - lastMunchAt < MUNCH_THROTTLE_MS) return;
+	if (!canPlay()) return;
+	lastMunchAt = now;
+	playTone({
+		type: "sine",
+		fromHz: 440,
+		toHz: 587.33,
+		durationSec: 0.045,
+		gain: 0.016,
 	});
 }
 

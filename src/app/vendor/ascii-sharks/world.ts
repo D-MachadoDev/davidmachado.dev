@@ -18,16 +18,25 @@ import { pickSpecies, SPECIES } from "./species";
 
 export const SHARK_NODES = 20;
 
-export type SharkKind = "classic" | "hammerhead" | "zebra" | "tiger" | "greathammer" | "mako" | "thresher" | "nurse";
+export type SharkKind =
+  | "classic"
+  | "hammerhead"
+  | "zebra"
+  | "tiger"
+  | "greathammer"
+  | "mako"
+  | "thresher"
+  | "nurse"
+  | "turtle";
 
-/** Which sharks to put in the water; size is relative to the biggest. */
+/** Which marine creatures cruise the water; size is relative to the biggest. */
 export type SharkSpec = { kind: SharkKind; size: number };
 
-// The landing hero: four distinct species with generous breathing room so
-// schools flow organically without crowding the viewport.
+// The landing hero: three distinct sharks plus a calm sea turtle coexisting in the reef.
 export const HERO_SHARKS: SharkSpec[] = [
   { kind: "classic", size: 0.96 },
   { kind: "hammerhead", size: 0.78 },
+  { kind: "turtle", size: 0.62 },
   { kind: "thresher", size: 0.64 },
   { kind: "zebra", size: 0.52 },
 ];
@@ -562,12 +571,13 @@ export class World {
       dx += Math.cos(sh.heading + sh.wander) * 0.45;
       dy += Math.sin(sh.heading + sh.wander) * 0.45;
 
-      // Hunt.
-      if (time >= sh.retargetAt) {
+      // Turtles swim peacefully with sharks and graze pellets instead of hunting schools.
+      const isTurtle = sh.kind === "turtle";
+      if (!isTurtle && time >= sh.retargetAt) {
         sh.target = this.findPrey(sh);
         sh.retargetAt = time + 0.45;
       }
-      const t = sh.target;
+      const t = isTurtle ? null : sh.target;
       let hunting = false;
       let closing = 0;
       if (t && t.alive && sh.hunger > 0.3) {

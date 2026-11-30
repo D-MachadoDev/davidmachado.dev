@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t, type Language } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/mailto";
-import { playUiClick } from "../lib/sound";
+import { playStardewChime, playUiClick } from "../lib/sound";
 
 export function CopyEmailButton({
 	language,
@@ -19,11 +19,12 @@ export function CopyEmailButton({
 	}, [copied]);
 
 	const handleCopy = async () => {
-		playUiClick();
 		try {
 			await navigator.clipboard.writeText(CONTACT_EMAIL);
 			setCopied(true);
+			playStardewChime();
 		} catch {
+			playUiClick();
 			// Clipboard API may be blocked in restricted contexts; ignore silently.
 		}
 	};

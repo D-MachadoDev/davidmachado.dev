@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createPacmanFollowerState, stepPacmanFollower } from "./NeonPacmanCursor";
+import {
+	createPacmanFollowerState,
+	parseHexRgb,
+	stepPacmanFollower,
+} from "./NeonPacmanCursor";
 
 describe("NeonPacmanCursor physics", () => {
 	it("stays inactive until cursor enters", () => {
@@ -9,7 +13,7 @@ describe("NeonPacmanCursor physics", () => {
 		expect(state.pellets).toHaveLength(0);
 	});
 
-	it("follows cursor toward an offset, spawns pellets, and eats them cleanly", () => {
+	it("follows cursor toward an offset, morphs color toward project accent, and fades on idle", () => {
 		const state = createPacmanFollowerState();
 		state.active = true;
 		state.x = 100;
@@ -18,29 +22,20 @@ describe("NeonPacmanCursor physics", () => {
 		state.lastPelletY = 100;
 		state.targetX = 240;
 		state.targetY = 100;
+		state.targetRgb = parseHexRgb("#3B82F6");
 
-		for (let i = 0; i < 40; i += 1) {
+		for (let i = 0; i < 45; i += 1) {
 			stepPacmanFollower(state, 0.016);
 		}
 
 		expect(state.x).toBeGreaterThan(180);
 		expect(state.x).toBeLessThan(240);
 		expect(state.opacity).toBeGreaterThan(0.5);
-	});
-
-	it("fades smoothly after prolonged idle", () => {
-		const state = createPacmanFollowerState();
-		state.active = true;
-		state.x = 120;
-		state.y = 120;
-		state.targetX = 120;
-		state.targetY = 120;
-		state.opacity = 0.9;
+		expect(state.colorRgb[2]).toBeGreaterThan(200);
 
 		for (let i = 0; i < 90; i += 1) {
 			stepPacmanFollower(state, 0.05);
 		}
-
 		expect(state.opacity).toBeLessThan(0.05);
 	});
 });

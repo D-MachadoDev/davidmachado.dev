@@ -6,6 +6,7 @@ import { Navbar } from "./components/Navbar";
 import { NeonPacmanCursor } from "./components/NeonPacmanCursor";
 import { projects } from "./data/projects";
 import { detectLanguage, persistLanguage, t, type Language } from "./i18n";
+import { prefetchProjectCovers } from "./lib/prefetch-images";
 import { AboutPage } from "./pages/AboutPage";
 import { GalleryPage } from "./pages/GalleryPage";
 import { HomePage } from "./pages/HomePage";
@@ -101,7 +102,11 @@ function Site({
         {page}
       </div>
 
-      <NeonPacmanCursor enabled={route.name !== "home"} theme={theme} />
+      <NeonPacmanCursor
+        enabled={route.name !== "home"}
+        theme={theme}
+        routeAccent={project?.accent}
+      />
 
       {route.name !== "home" && route.name !== "projects" && <Footer language={language} />}
 
@@ -131,6 +136,21 @@ export default function App() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(() => prefetchProjectCovers(projects), {
+        timeout: 1800,
+      });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => prefetchProjectCovers(projects), 750);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;

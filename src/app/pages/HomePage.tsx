@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useState } from "react";
+import { BuiltWithLine } from "../components/BuiltWithLine";
 import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
@@ -57,11 +58,13 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
 
             <h1
               style={{ "--stagger-index": 1 } as CSSProperties}
-              className="hero-blur-in mt-6 font-sans text-[clamp(56px,7.4vw,108px)] font-medium leading-[0.9] tracking-[-0.055em] text-foreground"
+              className="hero-blur-in mt-6 font-sans text-[clamp(56px,7.4vw,108px)] font-medium leading-[0.88] tracking-[-0.055em] text-foreground"
             >
               David
               <br />
-              Machado
+              <span className="font-editorial text-[1.06em] font-normal tracking-[-0.02em]">
+                Machado
+              </span>
             </h1>
 
             <div style={{ "--stagger-index": 2 } as CSSProperties} className="hero-stagger mt-6 min-h-6">
@@ -184,8 +187,8 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               cv <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted/80">
-            <span>{t(language, "contact.builtWith")}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <BuiltWithLine language={language} />
             <MedellinClock className="text-[10px] text-muted/80" />
           </div>
         </div>

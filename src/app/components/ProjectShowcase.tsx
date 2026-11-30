@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import type {
 	Project,
 	ProjectFeatureHighlightCard,
@@ -6,6 +7,52 @@ import type {
 import { t, type Language } from "../i18n";
 import { ProjectLogo } from "./ProjectLogo";
 import { Reveal } from "./Reveal";
+
+function StageImage({
+	src,
+	alt,
+	loading = "lazy",
+	priority,
+	className,
+}: {
+	src: string;
+	alt: string;
+	loading?: "eager" | "lazy";
+	priority?: "high" | "auto";
+	className: string;
+}) {
+	const imgRef = useRef<HTMLImageElement | null>(null);
+	const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+	const loaded = loadedSrc === src;
+
+	useEffect(() => {
+		if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+			setLoadedSrc(src);
+		}
+	}, [src]);
+
+	return (
+		<div className="relative bg-[#0c1018]">
+			{!loaded && (
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.04] via-white/[0.08] to-white/[0.03]"
+				/>
+			)}
+			<img
+				ref={imgRef}
+				src={src}
+				alt={alt}
+				loading={loading}
+				decoding="async"
+				fetchPriority={priority}
+				onLoad={() => setLoadedSrc(src)}
+				onError={() => setLoadedSrc(src)}
+				className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+			/>
+		</div>
+	);
+}
 
 interface AuraPalette {
 	base: string;
@@ -194,12 +241,14 @@ function WindowChrome({
 export function ProjectThumbnailMosaic({
 	project,
 	language,
+	compact = false,
 }: {
 	project: Project;
 	language: Language;
+	compact?: boolean;
 }) {
 	const primary = project.showcase?.[0];
-	const secondary = project.showcase?.[1];
+	const secondary = compact ? undefined : project.showcase?.[1];
 	const shortTitle = project.title.split(" — ")[0];
 	if (!primary) return null;
 
@@ -207,40 +256,39 @@ export function ProjectThumbnailMosaic({
 		<div className="relative h-full w-full overflow-hidden bg-[#07090e]">
 			<MeshStageBackdrop accent={project.accent} />
 
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute inset-x-0 top-0 z-15 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
-			/>
+			{!compact && (
+				<>
+					<div
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-x-0 top-0 z-15 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
+					/>
 
-			<div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
-				<ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
-				<span className="font-sans text-base font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
-					{shortTitle}
-				</span>
-			</div>
-
-			<div className="pointer-events-none absolute right-3.5 top-4 z-20 flex items-center gap-2 sm:right-4 sm:top-5">
-				{project.link && (
-					<span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-950/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-300 backdrop-blur-md sm:px-2.5 sm:py-1">
-						<span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-						{t(language, "projects.liveBadge")}
-					</span>
-				)}
-				<span className="hidden rounded-full border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-md sm:inline-flex">
-					{project.architectureBadge}
-				</span>
-			</div>
+					<div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
+						<ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
+						<span className="font-sans text-base font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
+							{shortTitle}
+						</span>
+					</div>
+				</>
+			)}
 
 			<div className="relative h-full w-full">
-				<div className="absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[12%] sm:top-[20%]">
+				<div
+					className={
+						compact
+							? "absolute inset-x-3 bottom-0 top-3 overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-2xl"
+							: "absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[12%] sm:top-[20%]"
+					}
+				>
 					<WindowChrome
 						url={primary.url ?? `${project.id}.app`}
 						theme={primary.theme ?? "dark"}
 					/>
-					<img
+					<StageImage
 						src={primary.src}
 						alt={primary.alt[language]}
 						loading="eager"
+						priority="high"
 						className="block aspect-[16/10] w-full object-cover object-top"
 					/>
 				</div>
@@ -251,7 +299,7 @@ export function ProjectThumbnailMosaic({
 							url={secondary.url ?? `${project.id}.app`}
 							theme={secondary.theme ?? "light"}
 						/>
-						<img
+						<StageImage
 							src={secondary.src}
 							alt={secondary.alt[language]}
 							loading="eager"
@@ -312,10 +360,11 @@ export function CinematicHeroCollage({
 											url={view.url ?? `${project.id}.app`}
 											theme={view.theme ?? "dark"}
 										/>
-										<img
+										<StageImage
 											src={view.src}
 											alt={view.alt[language]}
 											loading={colIdx + rowIdx < 2 ? "eager" : "lazy"}
+											priority={colIdx === 0 && rowIdx === 0 ? "high" : "auto"}
 											className="block aspect-[16/10] w-full object-cover object-top"
 										/>
 									</div>
@@ -353,13 +402,12 @@ export function CinematicHeroCollage({
 							href={project.link}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="group/demo tactile inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/40 bg-background/90 px-3 py-1.5 font-mono text-[10px] lowercase tracking-normal text-foreground shadow-sm backdrop-blur-md hover:-translate-y-0.5 hover:border-emerald-400"
+							className="group/demo tactile inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-foreground px-3 py-1.5 font-mono text-[10px] font-medium lowercase tracking-normal text-background shadow-sm hover:-translate-y-0.5 hover:opacity-90"
 						>
-							<span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
 							<span>{t(language, "projects.demo")}</span>
 							<span
 								aria-hidden="true"
-								className="transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
+								className="inline-block leading-none transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
 							>
 								↗
 							</span>
@@ -392,7 +440,7 @@ function StackedLayeredStage({
 							url={back.url ?? "app"}
 							theme={back.theme ?? "dark"}
 						/>
-						<img
+						<StageImage
 							src={back.src}
 							alt={back.alt[language]}
 							loading="lazy"
@@ -407,7 +455,7 @@ function StackedLayeredStage({
 							url={middle.url ?? "app"}
 							theme={middle.theme ?? "light"}
 						/>
-						<img
+						<StageImage
 							src={middle.src}
 							alt={middle.alt[language]}
 							loading="lazy"
@@ -422,7 +470,7 @@ function StackedLayeredStage({
 							url={front.url ?? "app"}
 							theme={front.theme ?? "dark"}
 						/>
-						<img
+						<StageImage
 							src={front.src}
 							alt={front.alt[language]}
 							loading="lazy"
@@ -492,7 +540,7 @@ function PerspectiveFeatureStage({
 						url={main.url ?? "app"}
 						theme={main.theme ?? "dark"}
 					/>
-					<img
+					<StageImage
 						src={main.src}
 						alt={main.alt[language]}
 						loading="lazy"
@@ -537,7 +585,7 @@ function CloseupArchitectureStage({
 						url={main.url ?? "app"}
 						theme={main.theme ?? "light"}
 					/>
-					<img
+					<StageImage
 						src={main.src}
 						alt={main.alt[language]}
 						loading="lazy"
@@ -552,7 +600,7 @@ function CloseupArchitectureStage({
 								url={secondary.url ?? "app"}
 								theme={secondary.theme ?? "light"}
 							/>
-							<img
+							<StageImage
 								src={secondary.src}
 								alt={secondary.alt[language]}
 								loading="lazy"

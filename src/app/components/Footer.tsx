@@ -1,6 +1,7 @@
 import { t, type Language } from "../i18n";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { BuiltWithLine } from "./BuiltWithLine";
 import { CopyEmailButton } from "./CopyEmailButton";
 import { MedellinClock } from "./MedellinClock";
 
@@ -52,7 +53,9 @@ export function Footer({ language }: { language: Language }) {
         <div className="font-mono text-[11px] text-muted md:text-right">
           <MedellinClock prefix={t(language, "contact.location")} />
           <p className="mt-2">{t(language, "contact.copyright")}</p>
-          <p className="mt-2 text-[10px] text-muted/80">{t(language, "contact.builtWith")}</p>
+          <p className="mt-2">
+            <BuiltWithLine language={language} />
+          </p>
         </div>
       </div>
     </footer>

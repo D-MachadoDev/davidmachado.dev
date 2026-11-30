@@ -7,8 +7,12 @@ import {
 	playBreakoutPaddle,
 	playBreakoutPowerup,
 	playBreakoutWin,
+	playPacmanMunch,
 	playPondFeed,
 	playPondNibble,
+	playStardewChime,
+	playStardewNav,
+	playStardewSelect,
 	playUiClick,
 	prefersReducedMotion,
 	readStoredSoundMuted,
@@ -266,5 +270,34 @@ describe("sound synthesis & preferences", () => {
 			playUiClick();
 			playBreakoutPowerup();
 		}).not.toThrow();
+	});
+
+	it("synthesizes cozy Stardew chimes cleanly and throttles playPacmanMunch >= 260ms", () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date("2026-01-01T00:05:00.000Z"));
+		const env = createFakeAudioEnv();
+		vi.stubGlobal("window", env.fakeWindow);
+		setSoundMuted(false);
+
+		playStardewNav();
+		expect(env.createdOscillators).toHaveLength(2);
+
+		vi.advanceTimersByTime(100);
+		playStardewSelect();
+		expect(env.createdOscillators).toHaveLength(3);
+
+		playStardewChime();
+		expect(env.createdOscillators).toHaveLength(6);
+
+		playPacmanMunch();
+		expect(env.createdOscillators).toHaveLength(7);
+
+		vi.advanceTimersByTime(150);
+		playPacmanMunch();
+		expect(env.createdOscillators).toHaveLength(7);
+
+		vi.advanceTimersByTime(150);
+		playPacmanMunch();
+		expect(env.createdOscillators).toHaveLength(8);
 	});
 });

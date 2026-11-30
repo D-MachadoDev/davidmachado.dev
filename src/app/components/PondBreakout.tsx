@@ -141,6 +141,16 @@ const LEVELS: string[][] = [
     "........................",
     ".###....###....###....##",
   ],
+  // 5: sea turtle with wide oval shell and paddling flippers
+  [
+    "....o...............o...",
+    "...ooo....#####....ooo..",
+    "....oooo#########oooo...",
+    "......oo#########oo.....",
+    ".......###########......",
+    ".....oo...#####...oo....",
+    "..........oooo..........",
+  ],
 ];
 
 const FIGURE_KEYS = [
@@ -149,6 +159,7 @@ const FIGURE_KEYS = [
   "game.figure.manta",
   "game.figure.kraken",
   "game.figure.tide",
+  "game.figure.turtle",
 ] as const;
 
 const POWER_KINDS: readonly PowerKind[] = ["multi", "wide", "drone"];
@@ -512,19 +523,16 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
             trail: [],
           });
         }
-        pushPopup(g.paddleX + g.paddleW / 2, PADDLE_Y - 6, "2×");
       } else if (kind === "wide") {
         g.wideLeft = WIDE_DURATION;
         g.paddleW = PADDLE_W_WIDE;
         g.paddleX = clamp(g.paddleX - (PADDLE_W_WIDE - PADDLE_W_BASE) / 2, 0, W - g.paddleW);
-        pushPopup(g.paddleX + g.paddleW / 2, PADDLE_Y - 6, "WIDE");
       } else {
         if (g.droneLeft <= 0) {
           g.droneX = g.paddleX + g.paddleW / 2;
         }
         g.droneLeft = DRONE_DURATION;
         g.droneCooldown = 0.08;
-        pushPopup(g.droneX, DRONE_Y - 5, "DRONE");
       }
       playBreakoutPowerup();
       publish();
@@ -864,25 +872,47 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     return `${t(language, "game.level")} ${hud.stage + 1}`;
   })();
 
-  const activePowers: string[] = [];
-  if (hud.ballCount > 1) activePowers.push(t(language, "game.power.multi"));
-  if (hud.wide) activePowers.push(t(language, "game.power.wide"));
-  if (hud.drone) activePowers.push(t(language, "game.power.drone"));
+  const powerPips: { key: string; label: string; colorClass: string }[] = [];
+  if (hud.ballCount > 1) {
+    powerPips.push({ key: "multi", label: t(language, "game.power.multi"), colorClass: "bg-sky-400" });
+  }
+  if (hud.wide) {
+    powerPips.push({ key: "wide", label: t(language, "game.power.wide"), colorClass: "bg-emerald-400" });
+  }
+  if (hud.drone) {
+    powerPips.push({ key: "drone", label: t(language, "game.power.drone"), colorClass: "bg-amber-400" });
+  }
 
   return (
     <div className="pond-breakout w-[256px] rounded-lg border border-foreground/10 bg-background/88 p-3 font-mono text-[10px] lowercase shadow-xs backdrop-blur-md">
-      <div className="flex items-baseline justify-between gap-3 border-b border-border/50 pb-1.5 text-muted">
+      <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-1.5 text-muted">
         <button
           type="button"
           onClick={cycleFigure}
-          className="tactile cursor-pointer text-left text-foreground transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="tactile cursor-pointer truncate text-left text-foreground transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {t(language, FIGURE_KEYS[hud.stage % FIGURE_KEYS.length])}
         </button>
-        <span className="sr-only">{`${t(language, "game.score")}: ${hud.score}`}</span>
-        <span aria-hidden="true" className="tabular-nums tracking-[0.2em]">
-          {String(hud.score).padStart(3, "0")}
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          {powerPips.length > 0 && (
+            <>
+              <span className="sr-only">{powerPips.map((p) => p.label).join(", ")}</span>
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                {powerPips.map((pip) => (
+                  <span
+                    key={pip.key}
+                    title={pip.label}
+                    className={`h-1.5 w-1.5 rounded-full ${pip.colorClass}`}
+                  />
+                ))}
+              </span>
+            </>
+          )}
+          <span className="sr-only">{`${t(language, "game.score")}: ${hud.score}`}</span>
+          <span aria-hidden="true" className="tabular-nums tracking-[0.2em]">
+            {String(hud.score).padStart(3, "0")}
+          </span>
+        </div>
       </div>
       <canvas
         ref={canvasRef}
@@ -895,18 +925,6 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         onKeyUp={onKeyUp}
         className="mt-2 w-full cursor-crosshair outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
-      {activePowers.length > 0 && (
-        <div className="mt-1.5 flex flex-wrap gap-1" aria-live="polite">
-          {activePowers.map((label) => (
-            <span
-              key={label}
-              className="rounded border border-accent/35 bg-accent/10 px-1.5 py-0.5 text-[9px] leading-none text-accent"
-            >
-              {label}
-            </span>
-          ))}
-        </div>
-      )}
       <div className="mt-1.5 flex items-baseline justify-between gap-3 text-muted">
         <span className={hud.mode === "won" ? "text-accent" : undefined}>{status}</span>
         <span aria-hidden="true" className="text-foreground/70">

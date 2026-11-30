@@ -1,6 +1,7 @@
 import { Reveal } from "../components/Reveal";
 import { certifications } from "../data/certifications";
 import { t, type Language } from "../i18n";
+import { playStardewSelect } from "../lib/sound";
 
 export function GalleryPage({ language }: { language: Language }) {
   return (
@@ -62,6 +63,7 @@ export function GalleryPage({ language }: { language: Language }) {
                     href={cert.credentialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => playStardewSelect()}
                     className="font-mono text-[10px] lowercase text-muted underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground"
                   >
                     {t(language, "gallery.credential")} <span aria-hidden="true">↗</span>

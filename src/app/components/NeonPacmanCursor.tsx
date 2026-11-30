@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { playPacmanMunch } from "../lib/sound";
 import type { Theme } from "../theme";
 
 export interface NeonPellet {
@@ -18,47 +19,66 @@ export interface NeonSpark {
 	maxLife: number;
 }
 
+export type RgbTuple = [number, number, number];
+
 export interface PacmanFollowerState {
 	active: boolean;
 	targetX: number;
 	targetY: number;
 	x: number;
 	y: number;
-	vx: number;
-	vy: number;
 	angle: number;
 	chomp: number;
 	opacity: number;
 	idleTime: number;
 	lastPelletX: number;
 	lastPelletY: number;
+	colorRgb: RgbTuple;
+	targetRgb: RgbTuple;
 	pellets: NeonPellet[];
 	sparks: NeonSpark[];
+	atePowerPellet: boolean;
 }
 
-const PACMAN_RADIUS = 10;
-const FOLLOW_OFFSET = 28;
+const PACMAN_RADIUS = 11;
+const FOLLOW_OFFSET = 30;
 const MAX_PELLETS = 10;
-const PELLET_SPACING = 34;
+const PELLET_SPACING = 38;
 const IDLE_FADE_DELAY = 2.4;
 
-export function createPacmanFollowerState(): PacmanFollowerState {
+export const DEFAULT_PACMAN_DARK: RgbTuple = [250, 204, 21]; // Classic arcade neon yellow
+export const DEFAULT_PACMAN_LIGHT: RgbTuple = [234, 179, 8];
+
+export function parseHexRgb(hex: string, fallback: RgbTuple = DEFAULT_PACMAN_DARK): RgbTuple {
+	const cleaned = hex.trim().replace(/^#/, "");
+	if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return fallback;
+	return [
+		Number.parseInt(cleaned.slice(0, 2), 16),
+		Number.parseInt(cleaned.slice(2, 4), 16),
+		Number.parseInt(cleaned.slice(4, 6), 16),
+	];
+}
+
+export function createPacmanFollowerState(
+	initialRgb: RgbTuple = DEFAULT_PACMAN_DARK,
+): PacmanFollowerState {
 	return {
 		active: false,
 		targetX: -200,
 		targetY: -200,
 		x: -200,
 		y: -200,
-		vx: 1,
-		vy: 0,
 		angle: 0,
 		chomp: 0,
 		opacity: 0,
 		idleTime: 0,
 		lastPelletX: -200,
 		lastPelletY: -200,
+		colorRgb: [...initialRgb],
+		targetRgb: [...initialRgb],
 		pellets: [],
 		sparks: [],
+		atePowerPellet: false,
 	};
 }
 
@@ -88,16 +108,22 @@ function spawnSparkBurst(state: PacmanFollowerState, x: number, y: number, count
 }
 
 export function stepPacmanFollower(state: PacmanFollowerState, dt: number): void {
+	state.atePowerPellet = false;
 	if (!state.active) return;
 
 	const safeDt = Math.min(Math.max(dt, 0.001), 0.05);
 	state.idleTime += safeDt;
 
+	// Smoothly interpolate Pac-Man color toward active project accent
+	const colorBlend = Math.min(1, safeDt * 9);
+	state.colorRgb[0] += (state.targetRgb[0] - state.colorRgb[0]) * colorBlend;
+	state.colorRgb[1] += (state.targetRgb[1] - state.colorRgb[1]) * colorBlend;
+	state.colorRgb[2] += (state.targetRgb[2] - state.colorRgb[2]) * colorBlend;
+
 	const dx = state.targetX - state.x;
 	const dy = state.targetY - state.y;
 	const dist = Math.hypot(dx, dy);
 
-	// Trail just behind the pointer so Pac-Man never hides links or hovered copy.
 	let goalX = state.x;
 	let goalY = state.y;
 	if (dist > 1) {
@@ -112,9 +138,7 @@ export function stepPacmanFollower(state: PacmanFollowerState, dt: number): void
 	state.x += (goalX - state.x) * stiffness;
 	state.y += (goalY - state.y) * stiffness;
 
-	const stepDx = state.x - prevX;
-	const stepDy = state.y - prevY;
-	const speed = Math.hypot(stepDx, stepDy) / safeDt;
+	const speed = Math.hypot(state.x - prevX, state.y - prevY) / safeDt;
 
 	if (dist > 6) {
 		const desiredAngle = Math.atan2(dy, dx);
@@ -122,18 +146,19 @@ export function stepPacmanFollower(state: PacmanFollowerState, dt: number): void
 		state.angle = normalizeAngle(state.angle + deltaAngle * Math.min(1, safeDt * 18));
 	}
 
-	state.chomp += safeDt * (5.5 + Math.min(speed * 0.028, 12));
+	state.chomp += safeDt * (6 + Math.min(speed * 0.032, 13));
 
-	const visibilityTarget = state.idleTime > IDLE_FADE_DELAY ? 0 : 0.9;
+	const visibilityTarget = state.idleTime > IDLE_FADE_DELAY ? 0 : 0.94;
 	state.opacity += (visibilityTarget - state.opacity) * Math.min(1, safeDt * 6);
 
 	if (Math.hypot(state.targetX - state.lastPelletX, state.targetY - state.lastPelletY) >= PELLET_SPACING) {
+		const isPower = state.pellets.length % 5 === 4;
 		state.pellets.push({
 			x: state.targetX,
 			y: state.targetY,
-			radius: state.pellets.length % 5 === 4 ? 3 : 1.9,
+			radius: isPower ? 3.2 : 1.9,
 			life: 1,
-			power: state.pellets.length % 5 === 4,
+			power: isPower,
 		});
 		state.lastPelletX = state.targetX;
 		state.lastPelletY = state.targetY;
@@ -148,6 +173,9 @@ export function stepPacmanFollower(state: PacmanFollowerState, dt: number): void
 		const eatDist = Math.hypot(pellet.x - state.x, pellet.y - state.y);
 		if (eatDist <= PACMAN_RADIUS + 4) {
 			spawnSparkBurst(state, pellet.x, pellet.y, pellet.power ? 6 : 3);
+			if (pellet.power) {
+				state.atePowerPellet = true;
+			}
 			state.pellets.splice(i, 1);
 			continue;
 		}
@@ -171,13 +199,17 @@ export function stepPacmanFollower(state: PacmanFollowerState, dt: number): void
 export function NeonPacmanCursor({
 	enabled,
 	theme,
+	routeAccent,
 }: {
 	enabled: boolean;
 	theme: Theme;
+	routeAccent?: string;
 }) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 	const themeRef = useRef(theme);
 	themeRef.current = theme;
+	const routeAccentRef = useRef(routeAccent);
+	routeAccentRef.current = routeAccent;
 
 	useEffect(() => {
 		if (!enabled) return;
@@ -190,7 +222,13 @@ export function NeonPacmanCursor({
 		const ctx = canvas.getContext("2d");
 		if (!ctx) return;
 
-		const state = createPacmanFollowerState();
+		const defaultRgb = (): RgbTuple =>
+			themeRef.current === "dark" ? DEFAULT_PACMAN_DARK : DEFAULT_PACMAN_LIGHT;
+
+		const state = createPacmanFollowerState(
+			routeAccentRef.current ? parseHexRgb(routeAccentRef.current, defaultRgb()) : defaultRgb(),
+		);
+
 		let width = 0;
 		let height = 0;
 		let raf = 0;
@@ -206,6 +244,17 @@ export function NeonPacmanCursor({
 		};
 		resize();
 
+		const resolveAccentAt = (clientX: number, clientY: number): RgbTuple => {
+			if (routeAccentRef.current) {
+				return parseHexRgb(routeAccentRef.current, defaultRgb());
+			}
+			const hovered = document.elementFromPoint(clientX, clientY);
+			const accentHex = hovered
+				?.closest<HTMLElement>("[data-project-accent]")
+				?.dataset.projectAccent;
+			return accentHex ? parseHexRgb(accentHex, defaultRgb()) : defaultRgb();
+		};
+
 		const onPointerMove = (event: PointerEvent) => {
 			if (!state.active) {
 				state.active = true;
@@ -217,6 +266,7 @@ export function NeonPacmanCursor({
 			state.targetX = event.clientX;
 			state.targetY = event.clientY;
 			state.idleTime = 0;
+			state.targetRgb = resolveAccentAt(event.clientX, event.clientY);
 		};
 
 		const onPointerDown = (event: PointerEvent) => {
@@ -233,11 +283,18 @@ export function NeonPacmanCursor({
 			ctx.clearRect(0, 0, width, height);
 			if (!state.active || state.opacity <= 0.01) return;
 
+			if (routeAccentRef.current) {
+				state.targetRgb = parseHexRgb(routeAccentRef.current, defaultRgb());
+			}
+
 			const isDark = themeRef.current === "dark";
-			const strokeNeon = isDark ? "#38BDF8" : "#2563EB";
-			const fillCore = isDark ? "rgba(14, 165, 233, 0.24)" : "rgba(37, 99, 235, 0.14)";
-			const pelletColor = isDark ? "#FACC15" : "#D97706";
-			const sparkColor = isDark ? "#67E8F9" : "#3B82F6";
+			const r = Math.round(state.colorRgb[0]);
+			const g = Math.round(state.colorRgb[1]);
+			const b = Math.round(state.colorRgb[2]);
+			const neonFill = `rgb(${r}, ${g}, ${b})`;
+			const glowColor = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.85 : 0.55})`;
+			const crispOutline = isDark ? "rgba(255, 255, 255, 0.55)" : "rgba(15, 23, 42, 0.72)";
+			const eyeFill = isDark ? "#07090e" : "#0f172a";
 
 			ctx.save();
 			ctx.globalAlpha = state.opacity;
@@ -245,35 +302,35 @@ export function NeonPacmanCursor({
 			// Pellets behind cursor
 			for (const pellet of state.pellets) {
 				ctx.save();
-				ctx.globalAlpha = state.opacity * Math.min(1, pellet.life) * (pellet.power ? 0.95 : 0.7);
-				ctx.fillStyle = pellet.power ? pelletColor : strokeNeon;
-				ctx.shadowColor = pellet.power ? pelletColor : strokeNeon;
-				ctx.shadowBlur = pellet.power ? 10 : 6;
+				ctx.globalAlpha = state.opacity * Math.min(1, pellet.life) * (pellet.power ? 0.95 : 0.72);
+				ctx.fillStyle = neonFill;
+				ctx.shadowColor = glowColor;
+				ctx.shadowBlur = pellet.power ? 11 : 6;
 				ctx.beginPath();
 				ctx.arc(pellet.x, pellet.y, pellet.radius, 0, Math.PI * 2);
 				ctx.fill();
 				ctx.restore();
 			}
 
-			// Sparks
+			// Micro neon sparks
 			for (const spark of state.sparks) {
 				ctx.save();
 				ctx.globalAlpha = state.opacity * (spark.life / spark.maxLife) * 0.85;
-				ctx.fillStyle = sparkColor;
+				ctx.fillStyle = neonFill;
 				ctx.fillRect(spark.x - 1, spark.y - 1, 2.2, 2.2);
 				ctx.restore();
 			}
 
-			// Neon Pac-Man wireframe + translucent core
-			const mouthHalf = 0.14 + 0.5 * Math.abs(Math.sin(state.chomp));
+			// Classic neon Pac-Man silhouette (vibrant filled wedge, upper cheek eye, glowing rim)
+			const mouthHalf = 0.14 + 0.54 * Math.abs(Math.sin(state.chomp));
 			ctx.translate(state.x, state.y);
 			ctx.rotate(state.angle);
 
-			ctx.shadowColor = strokeNeon;
-			ctx.shadowBlur = isDark ? 14 : 9;
-			ctx.lineWidth = 1.65;
-			ctx.strokeStyle = strokeNeon;
-			ctx.fillStyle = fillCore;
+			ctx.shadowColor = glowColor;
+			ctx.shadowBlur = isDark ? 16 : 9;
+			ctx.fillStyle = neonFill;
+			ctx.strokeStyle = crispOutline;
+			ctx.lineWidth = isDark ? 1.1 : 1.35;
 
 			ctx.beginPath();
 			ctx.moveTo(0, 0);
@@ -282,11 +339,13 @@ export function NeonPacmanCursor({
 			ctx.fill();
 			ctx.stroke();
 
-			// Crisp eye dot
+			// Keep eye oriented cleanly on top regardless of left/right heading
+			const facingLeft = Math.abs(state.angle) > Math.PI / 2;
+			const eyeY = facingLeft ? PACMAN_RADIUS * 0.44 : -PACMAN_RADIUS * 0.44;
 			ctx.shadowBlur = 0;
-			ctx.fillStyle = pelletColor;
+			ctx.fillStyle = eyeFill;
 			ctx.beginPath();
-			ctx.arc(2.4, -PACMAN_RADIUS * 0.44, 1.35, 0, Math.PI * 2);
+			ctx.arc(1.8, eyeY, 1.8, 0, Math.PI * 2);
 			ctx.fill();
 
 			ctx.restore();
@@ -303,6 +362,9 @@ export function NeonPacmanCursor({
 			const dt = (time - lastTime) / 1000;
 			lastTime = time;
 			stepPacmanFollower(state, dt);
+			if (state.atePowerPellet) {
+				playPacmanMunch();
+			}
 			draw();
 		};
 
@@ -324,7 +386,7 @@ export function NeonPacmanCursor({
 	if (!enabled) return null;
 
 	return (
-		<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[45]">
+		<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[65]">
 			<canvas ref={canvasRef} className="h-full w-full" />
 		</div>
 	);

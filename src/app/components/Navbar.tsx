@@ -1,7 +1,7 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { languageOrder, t, type Language, type TranslationKey } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
-import { playUiClick, toggleSoundMuted, useSoundMuted } from "../lib/sound";
+import { playStardewNav, playStardewSelect, playUiClick, toggleSoundMuted, useSoundMuted } from "../lib/sound";
 import { Link, useRouter, type Route } from "../router";
 import type { ThemePreference } from "../theme";
 import { ThemeToggle } from "./ThemeToggle";
@@ -102,7 +102,7 @@ function LanguagePicker({
           <button
             type="button"
             onClick={() => {
-              playUiClick();
+              playStardewSelect();
               onChange(code);
             }}
             aria-pressed={code === language}
@@ -207,6 +207,7 @@ export function Navbar({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => playStardewNav()}
                 aria-current={active ? "page" : undefined}
                 className={`group nav-underline inline-flex items-baseline gap-1.5 font-mono text-[12px] lowercase transition-colors ${
                   active ? "text-foreground" : "text-muted hover:text-foreground"

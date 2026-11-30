@@ -357,6 +357,29 @@ const SHAPES: Record<SharkKind, SharkShape> = {
     gills: [0.14, 0.22],
     tint: [1.1, 0.96, 0.76],
   },
+  // Sea turtle: broad armored oval shell, wide sweeping front paddle flippers,
+  // zero dorsal fin, peaceful olive-emerald carapace tint.
+  turtle: {
+    halfWidth: (s) => {
+      if (s < 0.09) return 0.068 * Math.pow(Math.sin(((s / 0.09) * Math.PI) / 2), 0.7);
+      if (s < 0.16) return 0.05 + 0.02 * smoothstep(0.09, 0.16, s);
+      if (s < 0.76) {
+        const k = (s - 0.16) / 0.6;
+        return 0.055 + 0.125 * Math.sin(k * Math.PI);
+      }
+      const tailK = (s - 0.76) / 0.24;
+      return 0.05 * Math.pow(1 - tailK, 1.3);
+    },
+    pectoral: [0.22, 0.36, 0.52, 0.26],
+    falcate: false,
+    pelvic: [0.66, 0.76, 0.88, 0.14],
+    caudal: 0,
+    dorsal: [0, 0],
+    secondDorsal: [0, 0],
+    eye: [0.04, 0.08],
+    gills: [0, 0],
+    tint: [0.74, 1.12, 0.84],
+  },
 };
 
 const KINDS = Object.keys(SHAPES) as SharkKind[];

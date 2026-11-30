@@ -12,7 +12,8 @@ import {
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
-import { playUiClick } from "../lib/sound";
+import { prefetchProjectGallery } from "../lib/prefetch-images";
+import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { Link } from "../router";
 
 const linkClass =
@@ -31,6 +32,7 @@ export function ProjectPage({
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
+    prefetchProjectGallery(project);
     const updateProgress = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(scrollable > 20 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
@@ -42,7 +44,7 @@ export function ProjectPage({
       window.removeEventListener("scroll", updateProgress);
       window.removeEventListener("resize", updateProgress);
     };
-  }, []);
+  }, [project]);
 
   const statusLabel = project.inConstruction
     ? t(language, "projects.statusBuilding")
@@ -94,7 +96,11 @@ export function ProjectPage({
       </section>
 
       <div className="mx-auto max-w-[1200px] px-5 pt-6 sm:px-8 sm:pt-8">
-        <Link href="/projects" className={`${linkClass} tactile`}>
+        <Link
+          href="/projects"
+          onClick={() => playStardewNav()}
+          className={`${linkClass} tactile`}
+        >
           <span aria-hidden="true">←</span> {t(language, "projects.back")}
         </Link>
 
@@ -125,18 +131,13 @@ export function ProjectPage({
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/demo tactile inline-flex min-h-[42px] max-w-full items-center gap-2.5 whitespace-nowrap rounded-full border border-emerald-500/35 bg-foreground px-4.5 py-2.5 font-mono text-[11px] lowercase text-background shadow-[0_8px_22px_-8px_rgba(16,185,129,0.4)] hover:-translate-y-0.5 hover:border-emerald-400/70 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.55)] sm:min-h-0"
+                    onClick={() => playStardewSelect()}
+                    className="group/demo tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md bg-foreground px-4 py-2 font-mono text-[11px] font-medium lowercase text-background shadow-sm hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
                   >
-                    <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full bg-emerald-400/30">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-                    </span>
-                    <span className="shrink-0 font-medium">{t(language, "projects.demo")}</span>
-                    <span className="max-w-[11rem] truncate text-[10px] opacity-70 sm:max-w-none">
-                      · {formatDemoHost(project.link)}
-                    </span>
+                    <span>{t(language, "projects.demo")}</span>
                     <span
                       aria-hidden="true"
-                      className="shrink-0 transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
+                      className="inline-block leading-none transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
                     >
                       ↗
                     </span>
@@ -147,7 +148,8 @@ export function ProjectPage({
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
+                    onClick={() => playStardewSelect()}
+                    className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md border border-foreground/15 px-4 py-2 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
                   </a>
@@ -365,10 +367,10 @@ export function ProjectPage({
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/demo tactile inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-white px-4.5 py-2.5 lowercase text-[#090b10] shadow-[0_10px_28px_-8px_rgba(16,185,129,0.5)] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-6px_rgba(16,185,129,0.65)]"
+                    onClick={() => playStardewSelect()}
+                    className="group/demo tactile inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 font-medium lowercase text-[#090b10] shadow-[0_10px_28px_-8px_rgba(255,255,255,0.35)] hover:-translate-y-0.5 hover:bg-neutral-100"
                   >
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
-                    <span className="font-medium">{t(language, "projects.demo")}</span>
+                    <span>{t(language, "projects.demo")}</span>
                     <span
                       aria-hidden="true"
                       className="transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
@@ -382,7 +384,8 @@ export function ProjectPage({
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tactile inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 py-2.5 lowercase text-white backdrop-blur-md hover:-translate-y-0.5 hover:border-white/55"
+                    onClick={() => playStardewSelect()}
+                    className="tactile inline-flex items-center gap-2 rounded-md border border-white/25 bg-black/35 px-4 py-2 lowercase text-white backdrop-blur-md hover:-translate-y-0.5 hover:border-white/55"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
                   </a>
@@ -399,7 +402,9 @@ export function ProjectPage({
           </p>
           <Link
             href={`/projects/${next.id}`}
-            onClick={() => playUiClick()}
+            data-project-accent={next.accent}
+            onMouseEnter={() => prefetchProjectGallery(next)}
+            onClick={() => playStardewNav()}
             className="group relative mt-3 flex items-baseline justify-between gap-6"
           >
             <div
@@ -408,7 +413,7 @@ export function ProjectPage({
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e]">
                 {next.showcase?.[0] ? (
-                  <ProjectThumbnailMosaic project={next} language={language} />
+                  <ProjectThumbnailMosaic project={next} language={language} compact />
                 ) : (
                   <div className="relative h-full w-full">
                     <MeshStageBackdrop accent={next.accent} />
