@@ -4,7 +4,7 @@ import type { Route } from "./router";
 
 const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.trim();
 export const SITE_URL = (
-	configuredSiteUrl || "https://davidmachado-dev.vercel.app"
+	configuredSiteUrl || "https://davidmachado.dev"
 ).replace(/\/+$/, "");
 export const OG_IMAGE_PATH = "/og-image-v2.png";
 export const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;

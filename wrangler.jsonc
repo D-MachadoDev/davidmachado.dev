@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "davidmachado-dev",
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "davidmachado.dev",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.davidmachado.dev",
+      "custom_domain": true
+    }
+  ]
+}

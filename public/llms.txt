@@ -2,26 +2,32 @@
 
 > Software engineering student in Medellín, Colombia. Focused on backend systems:
 > transactional APIs, relational schemas, and domain logic covered by automated tests.
-> Stack: .NET 10 / C#, TypeScript, PostgreSQL, SQLite, Docker.
+> Stack: .NET 10 / C#, TypeScript, React, PostgreSQL, SQL Server, Docker.
 
 ## Portfolio
 
-- Home: https://davidmachado-dev.vercel.app/
-- Selected work: https://davidmachado-dev.vercel.app/projects
-- Certifications gallery: https://davidmachado-dev.vercel.app/gallery
-- About: https://davidmachado-dev.vercel.app/about
+- Home: https://davidmachado.dev/
+- Selected work: https://davidmachado.dev/projects
+- Certifications gallery: https://davidmachado.dev/gallery
+- About: https://davidmachado.dev/about
+- CV (PDF): https://davidmachado.dev/assets/cv/david-machado-cv.pdf
 
 ## Public systems
 
-- Zentric - Marketplace Core API: .NET 10, Hexagonal Architecture, DDD, CQRS,
-  PostgreSQL, Docker, 592 xUnit tests.
-  https://github.com/D-MachadoDev/Zentric
-- LeaseFlow - Lease Billing Engine: TypeScript, Express, SQLite, Vitest; models leases,
-  partial payments, and receipt reconciliation.
-  https://github.com/D-MachadoDev/leaseflow
+- Zentric - Multi-Vendor Marketplace: .NET 10, Hexagonal Architecture, DDD, CQRS,
+  PostgreSQL, React 19, TypeScript, Docker, Nginx, GitHub Actions, 592 xUnit tests.
+  Live: https://zentric.me/buyer | Repo: https://github.com/D-MachadoDev/Zentric
+- Faroo - Rental Control & Reconciliation: .NET 10, React 19, TypeScript,
+  PostgreSQL, Hangfire, AWS S3, Clean Architecture, versioned SQL migrations, Docker.
+  Live: https://faroo.tech | Repo: https://github.com/D-MachadoDev/faroo
+- Negozio - Local Booking & Business Directory: React 19, TypeScript, Cloudflare Pages
+  Functions, D1 (SQLite), R2, Queues, Google OAuth HS256 JWT, Baileys WhatsApp gateway.
+  Live: https://temp-auth.react-directoriomvp.pages.dev/ (private organization repository)
 
-## Private case study
+## Private case studies
 
+- ChefNutri - Gourmet Nutrition Planner: product design and hybrid AI architecture
+  keeping nutrition and shopping-list math deterministic.
 - Retail Analytics - Data Pipeline & BI: incremental ETL, star schema, Power BI
   dashboards. Walkthrough available on request.
 
@@ -38,4 +44,4 @@ These credentials are being studied for and have not been issued yet:
 - Email: davidmachado.dev07@gmail.com
 - GitHub: https://github.com/D-MachadoDev
 - LinkedIn: https://www.linkedin.com/in/david-machado-94b3921a2/
-- Portfolio: https://davidmachado-dev.vercel.app/
+- Portfolio: https://davidmachado.dev/

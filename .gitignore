@@ -44,4 +44,6 @@ Thumbs.db
 # Cache
 .cache/
 .eslintcache
+.playwright-cli/
+.wrangler/
 EOF

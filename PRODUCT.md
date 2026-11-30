@@ -9,14 +9,14 @@ internships or junior roles. Visitors arrive from LinkedIn, GitHub, and direct l
 often on mobile, and need a fast, credible read of his engineering work.
 
 ## Product purpose
-Make professional evidence inspectable: three projects with public repositories or a
-stated private case study, the architecture decisions behind them, and the test surface
+Make professional evidence inspectable: four projects with public repositories or
+stated private case studies, the architecture decisions behind them, and the test surface
 that backs the claims. Convert interest into an email conversation.
 
 ## Differentiation
 An entry-level profile with production-shaped artifacts: a .NET 10 marketplace core with
-592 automated tests and a TypeScript lease billing engine, both open source. The site is
-trilingual (en/es/pt) and shows evidence instead of marketing claims.
+592 automated tests and a Clean Architecture rental control platform (.NET 10 + React/TypeScript),
+both open source. The site is trilingual (en/es/pt) and shows evidence instead of marketing claims.
 
 ## Durable constraints
 - Dark-first visual system with accessible contrast.
@@ -28,8 +28,8 @@ trilingual (en/es/pt) and shows evidence instead of marketing claims.
 
 ## Stack
 React 18, TypeScript, Vite 6, Tailwind CSS 4. Built as a static site with
-route-specific HTML metadata and deployed on Vercel at
-https://davidmachado-dev.vercel.app/.
+route-specific HTML metadata and deployed on Cloudflare Workers at
+https://davidmachado.dev/.
 
 ## Assets
 - CV PDF at `/assets/cv/david-machado-cv.pdf` (source: `scripts/cv-template.html`)

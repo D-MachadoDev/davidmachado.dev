@@ -2,5 +2,9 @@ import { createRoot } from "react-dom/client"; // EntryPoint React 18+, expone c
 import App from "./app/App"; // export dafault sin {}
 import "./styles/index.css"; // css Global en el bundle(dist)
 
-createRoot(document.getElementById("root")!).render(<App />);
+const rootElement = document.getElementById("root");
+if (!rootElement) {
+	throw new Error("Root element #root not found");
+}
+createRoot(rootElement).render(<App />);
   
