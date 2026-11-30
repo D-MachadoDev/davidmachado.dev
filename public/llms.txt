@@ -24,8 +24,12 @@
   Functions, D1 (SQLite), R2, Queues, Google OAuth HS256 JWT, Baileys WhatsApp gateway.
   Live: https://temp-auth.react-directoriomvp.pages.dev/ (private organization repository)
 
-## Private case studies
+## Private case studies & active builds
 
+- Traza AI - B2B Document & Dispute Reconciliation (In Construction · Q1 2027 pilot):
+  3-way matching across supplier invoices, delivery slips, and WhatsApp/PDF claims using
+  schema-constrained AI extraction with source citations paired with a deterministic
+  .NET 10 + PostgreSQL accounting validation engine.
 - ChefNutri - Gourmet Nutrition Planner: product design and hybrid AI architecture
   keeping nutrition and shopping-list math deterministic.
 - Retail Analytics - Data Pipeline & BI: incremental ETL, star schema, Power BI

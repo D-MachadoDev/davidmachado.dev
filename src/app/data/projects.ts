@@ -50,8 +50,34 @@ export interface Project {
 	year: string;
 	accent: string;
 	status: ProjectStatus;
+	inConstruction?: boolean;
+	timeline?: Record<Language, string>;
 	architectureBadge: string;
 }
+
+const constructionTimelineLabel: Record<Language, string> = {
+	en: "In construction · Q1 2027 pilot",
+	es: "En construcción · Piloto Q1 2027",
+	pt: "Em construção · Piloto Q1 2027",
+};
+
+const hitlLabel: Record<Language, string> = {
+	en: "exception & proof review",
+	es: "revisión con evidencia citada",
+	pt: "revisão com evidência citada",
+};
+
+const ledgerLabel: Record<Language, string> = {
+	en: ".NET 10 + PostgreSQL engine",
+	es: "motor .NET 10 + PostgreSQL",
+	pt: "motor .NET 10 + PostgreSQL",
+};
+
+const extractionLabel: Record<Language, string> = {
+	en: "structured schema + citations",
+	es: "esquema JSON + citas de origen",
+	pt: "esquema JSON + citações",
+};
 
 const testLabel: Record<Language, string> = {
 	en: "automated tests",
@@ -553,14 +579,29 @@ export const projects: Project[] = [
 				url: "faroo.tech/explorar",
 				theme: "light",
 				alt: {
-					en: "Faroo public rental directory in Bogota and Medellin with Ley 820 contracts",
-					es: "Directorio público de arriendos Faroo en Bogotá y Medellín bajo Ley 820",
-					pt: "Diretório público de aluguéis Faroo sob a Lei 820",
+					en: "Faroo live public rental directory featuring houses and apartments in Medellín and Envigado",
+					es: "Directorio público de arriendos Faroo con casas y apartamentos en Medellín y Envigado",
+					pt: "Diretório público de aluguéis Faroo em Medellín e Envigado sob a Lei 820",
 				},
 				caption: {
-					en: "Public Rental Directory — Bogota & Medellin listings",
-					es: "Vitrina Pública de Arriendos — Bogotá y Medellín",
-					pt: "Vitrine Pública de Imóveis",
+					en: "Public Rental Directory — Medellín & Envigado Homes",
+					es: "Vitrina Pública de Arriendos — Medellín y Envigado",
+					pt: "Vitrine Pública de Imóveis — Medellín",
+				},
+			},
+			{
+				src: "/images/faroo/faroo-explorar-grid.webp",
+				url: "faroo.tech/explorar#catalogo",
+				theme: "light",
+				alt: {
+					en: "Faroo rental cards grid displaying COP prices, square meters, amenities, and direct WhatsApp links in Medellín",
+					es: "Tarjetas de inmuebles en Medellín en Faroo con canon mensual, m², amenidades y contacto por WhatsApp",
+					pt: "Cards de imóveis em Medellín no Faroo com aluguel em COP e contato direto via WhatsApp",
+				},
+				caption: {
+					en: "Verified Medellín Property Cards & Direct WhatsApp Links",
+					es: "Inmuebles en Medellín con Contacto Directo WhatsApp",
+					pt: "Imóveis em Medellín com Contato Direto",
 				},
 			},
 			{
@@ -645,13 +686,24 @@ export const projects: Project[] = [
 				},
 				views: [
 					{
+						src: "/images/faroo/faroo-explorar-grid.webp",
+						url: "faroo.tech/explorar#catalogo",
+						theme: "light",
+						alt: {
+							en: "Faroo Medellín homes and apartments catalog grid",
+							es: "Catálogo de casas y apartamentos en Medellín en Faroo",
+							pt: "Catálogo de casas e apartamentos em Medellín no Faroo",
+						},
+						caption: { en: "", es: "", pt: "" },
+					},
+					{
 						src: "/images/faroo/faroo-explorar.webp",
 						url: "faroo.tech/explorar",
 						theme: "light",
 						alt: {
-							en: "Faroo public rental explorer",
-							es: "Catálogo público de arriendos en Faroo",
-							pt: "Catálogo público do Faroo",
+							en: "Faroo public rental explorer in Medellín",
+							es: "Explorador público de arriendos en Medellín en Faroo",
+							pt: "Explorador público do Faroo",
 						},
 						caption: { en: "", es: "", pt: "" },
 					},
@@ -881,28 +933,28 @@ export const projects: Project[] = [
 		link: "https://temp-auth.react-directoriomvp.pages.dev/",
 		showcase: [
 			{
-				src: "/images/negozio/negozio-home.webp",
-				url: "temp-auth.react-directoriomvp.pages.dev",
+				src: "/images/negozio/negozio-dashboard.webp",
+				url: "temp-auth.react-directoriomvp.pages.dev/b/dashboard",
 				theme: "light",
 				alt: {
-					en: "Negozio live local business directory hero and instant search bar in Medellín",
-					es: "Portada en vivo de Negozio con buscador instantáneo de negocios locales en Medellín",
-					pt: "Página inicial ao vivo do Negozio com busca instantânea de negócios locais",
+					en: "Negozio business owner dashboard showing daily bookings KPIs, completed revenue in COP, recent walk-in and booked records, and upcoming appointments",
+					es: "Panel administrativo del negocio en Negozio con KPIs de reservas, ingresos del día en COP, servicios recientes y próximos clientes",
+					pt: "Painel administrativo do negócio no Negozio com KPIs de agendamentos, faturamento diário em COP, atendimentos recentes e próximos clientes",
 				},
 				caption: {
-					en: "Public Directory & Search Discovery — Live on Cloudflare Pages",
-					es: "Directorio Público y Búsqueda Instantánea — En vivo en Cloudflare Pages",
-					pt: "Diretório Público e Busca Instantânea — Ao vivo no Cloudflare Pages",
+					en: "Owner Console — Live KPIs, Revenue & Upcoming Clients",
+					es: "Panel del Negocio — Métricas, Ingresos y Próximos Clientes",
+					pt: "Painel do Negócio — Métricas, Receita e Próximos Clientes",
 				},
 			},
 			{
 				src: "/images/negozio/negozio-slots.webp",
-				url: "directorio.negozioapp.com/negocio/one-by-one",
+				url: "temp-auth.react-directoriomvp.pages.dev/negocio/lumina-studio",
 				theme: "light",
 				alt: {
-					en: "Negozio interactive 7-day slot booking calendar and service selector for a barbershop in Medellín",
-					es: "Calendario interactivo de reservas a 7 días y catálogo de servicios en Negozio",
-					pt: "Calendário interativo de agendamento para 7 dias e serviços no Negozio",
+					en: "Negozio interactive 7-day slot booking calendar and service selector for Lúmina Studio in Medellín",
+					es: "Calendario interactivo de reservas a 7 días y catálogo de servicios para Lúmina Studio en Negozio",
+					pt: "Calendário interativo de agendamento para 7 dias e serviços para Lúmina Studio no Negozio",
 				},
 				caption: {
 					en: "Real-Time 7-Day Availability & Slot Reservation",
@@ -911,13 +963,43 @@ export const projects: Project[] = [
 				},
 			},
 			{
-				src: "/images/negozio/negozio-search.webp",
-				url: "directorio.negozioapp.com/buscar",
+				src: "/images/negozio/negozio-bookings.webp",
+				url: "temp-auth.react-directoriomvp.pages.dev/b/bookings",
 				theme: "light",
 				alt: {
-					en: "Negozio directory search results with city and category filters",
-					es: "Resultados de búsqueda en Negozio con filtros por ciudad y categoría",
-					pt: "Resultados de busca no Negozio com filtros por cidade e categoria",
+					en: "Negozio owner booking agenda with 7-day selector, client filter, next appointment highlight, and cancellation actions",
+					es: "Agenda de reservas para el negocio en Negozio con selector de 7 días, buscador y gestión de citas",
+					pt: "Agenda de agendamentos do negócio no Negozio com seletor de 7 dias, busca e gestão de horários",
+				},
+				caption: {
+					en: "Owner Agenda — 7-Day Booking Schedule & Status Control",
+					es: "Agenda del Negocio — Control Diario de Reservas",
+					pt: "Agenda do Negócio — Controle Diário de Reservas",
+				},
+			},
+			{
+				src: "/images/negozio/negozio-services.webp",
+				url: "temp-auth.react-directoriomvp.pages.dev/b/services",
+				theme: "light",
+				alt: {
+					en: "Negozio owner service catalog manager with active toggles, pricing in COP, duration badges, and quick edits",
+					es: "Gestión de catálogo de servicios en Negozio con precios en COP, duración y activación instantánea",
+					pt: "Gestão de catálogo de serviços no Negozio com preços em COP, duração e ativação instantânea",
+				},
+				caption: {
+					en: "Owner Catalog — Service Duration, Pricing & Availability Toggles",
+					es: "Catálogo del Negocio — Precios, Duración y Estado",
+					pt: "Catálogo do Negócio — Preços, Duração e Status",
+				},
+			},
+			{
+				src: "/images/negozio/negozio-search.webp",
+				url: "temp-auth.react-directoriomvp.pages.dev/buscar",
+				theme: "light",
+				alt: {
+					en: "Negozio directory search results with verified local businesses, city and category filters",
+					es: "Resultados de búsqueda en Negozio con negocios verificados y filtros por ciudad y categoría",
+					pt: "Resultados de busca no Negozio com negócios verificados e filtros por cidade e categoria",
 				},
 				caption: {
 					en: "Multi-Filter Search & Direct WhatsApp / Instagram Links",
@@ -927,7 +1009,7 @@ export const projects: Project[] = [
 			},
 			{
 				src: "/images/negozio/negozio-categories.webp",
-				url: "directorio.negozioapp.com/#categorias",
+				url: "temp-auth.react-directoriomvp.pages.dev/#categorias",
 				theme: "light",
 				alt: {
 					en: "Negozio category explorer and verified featured businesses",
@@ -942,7 +1024,7 @@ export const projects: Project[] = [
 			},
 			{
 				src: "/images/negozio/negozio-auth.webp",
-				url: "directorio.negozioapp.com/account/auth",
+				url: "temp-auth.react-directoriomvp.pages.dev/account/auth",
 				theme: "light",
 				alt: {
 					en: "Negozio business owner portal login powered by Google OAuth and Web Crypto JWT",
@@ -953,21 +1035,6 @@ export const projects: Project[] = [
 					en: "Owner Onboarding & Google OAuth (HS256 JWT)",
 					es: "Acceso de Negocios con Google OAuth (JWT HS256)",
 					pt: "Acesso de Negócios com Google OAuth (JWT HS256)",
-				},
-			},
-			{
-				src: "/images/negozio/negozio-cta.webp",
-				url: "directorio.negozioapp.com/#para-negocios",
-				theme: "light",
-				alt: {
-					en: "Negozio business onboarding section and Medellín local directory footer",
-					es: "Sección de registro gratuito para negocios y pie de directorio en Negozio",
-					pt: "Seção de cadastro para negócios e rodapé do diretório Negozio",
-				},
-				caption: {
-					en: "Self-Service Business Onboarding & Directory Hub",
-					es: "Registro Rápido para Negocios Locales",
-					pt: "Cadastro Rápido para Negócios Locais",
 				},
 			},
 		],
@@ -992,8 +1059,19 @@ export const projects: Project[] = [
 				},
 				views: [
 					{
+						src: "/images/negozio/negozio-search.webp",
+						url: "temp-auth.react-directoriomvp.pages.dev/buscar",
+						theme: "light",
+						alt: {
+							en: "Negozio search and filter grid with verified businesses",
+							es: "Buscador con filtros de ciudad y categoría y negocios verificados",
+							pt: "Busca com filtros de cidade e categoria e negócios verificados",
+						},
+						caption: { en: "", es: "", pt: "" },
+					},
+					{
 						src: "/images/negozio/negozio-categories.webp",
-						url: "directorio.negozioapp.com/#categorias",
+						url: "temp-auth.react-directoriomvp.pages.dev/#categorias",
 						theme: "light",
 						alt: {
 							en: "Negozio categories and featured businesses",
@@ -1003,19 +1081,8 @@ export const projects: Project[] = [
 						caption: { en: "", es: "", pt: "" },
 					},
 					{
-						src: "/images/negozio/negozio-search.webp",
-						url: "directorio.negozioapp.com/buscar",
-						theme: "light",
-						alt: {
-							en: "Negozio search and filter grid",
-							es: "Buscador con filtros de ciudad y categoría",
-							pt: "Busca com filtros de cidade e categoria",
-						},
-						caption: { en: "", es: "", pt: "" },
-					},
-					{
 						src: "/images/negozio/negozio-home.webp",
-						url: "directorio.negozioapp.com",
+						url: "temp-auth.react-directoriomvp.pages.dev",
 						theme: "light",
 						alt: {
 							en: "Negozio directory home hero",
@@ -1047,12 +1114,12 @@ export const projects: Project[] = [
 				views: [
 					{
 						src: "/images/negozio/negozio-slots.webp",
-						url: "directorio.negozioapp.com/negocio/one-by-one",
+						url: "temp-auth.react-directoriomvp.pages.dev/negocio/lumina-studio",
 						theme: "light",
 						alt: {
-							en: "Negozio interactive 7-day slot booking view",
-							es: "Vista interactiva de reserva de turnos en Negozio",
-							pt: "Tela interativa de agendamento no Negozio",
+							en: "Negozio interactive 7-day slot booking view for Lúmina Studio",
+							es: "Vista interactiva de reserva de turnos para Lúmina Studio en Negozio",
+							pt: "Tela interativa de agendamento para Lúmina Studio no Negozio",
 						},
 						caption: { en: "", es: "", pt: "" },
 					},
@@ -1095,40 +1162,62 @@ export const projects: Project[] = [
 				id: "serverless-notifications",
 				layout: "closeup",
 				eyebrow: {
-					en: "Queues, Auth & WhatsApp Gateway",
-					es: "Colas, Auth y Pasarela WhatsApp",
-					pt: "Filas, Auth e Gateway WhatsApp",
+					en: "Owner Console & Async Queues",
+					es: "Panel del Negocio y Colas Asíncronas",
+					pt: "Painel do Negócio e Filas Assíncronas",
 				},
 				title: {
-					en: "Async Queue notifications & Google OAuth owner console",
-					es: "Notificaciones por Cloudflare Queues y panel con Google OAuth",
-					pt: "Notificações via Cloudflare Queues e painel com Google OAuth",
+					en: "Full business workspace for bookings, walk-ins, services & WhatsApp alerts",
+					es: "Consola completa para reservas, ventas en punto, catálogo y alertas WhatsApp",
+					pt: "Console completo para reservas, atendimentos avulsos, catálogo e alertas WhatsApp",
 				},
 				description: {
-					en: "Every confirmed booking emits a message to NOTIFICATIONS_QUEUE; a dedicated Worker writes idempotent in-app notifications in D1 and notifies the owner via a Node Baileys WhatsApp bridge.",
-					es: "Cada reserva confirmada publica un evento en NOTIFICATIONS_QUEUE; un Worker dedicado guarda la notificación idempotente en D1 y despacha aviso por WhatsApp vía Baileys.",
-					pt: "Cada reserva confirmada envia um evento para NOTIFICATIONS_QUEUE; um Worker dedicado grava a notificação idempotente no D1 e dispara alerta no WhatsApp via Baileys.",
+					en: "Business owners manage daily KPIs, confirm or complete appointments, toggle service catalogs, and receive idempotent notifications via NOTIFICATIONS_QUEUE and the Node Baileys WhatsApp bridge.",
+					es: "Los dueños gestionan métricas diarias, completan o cancelan citas, administran catálogo de servicios y reciben alertas idempotentes vía NOTIFICATIONS_QUEUE y el gateway Node Baileys.",
+					pt: "Proprietários acompanham KPIs diários, concluem ou cancelam agendamentos, gerenciam serviços e recebem alertas idempotentes via NOTIFICATIONS_QUEUE e gateway Node Baileys.",
 				},
 				views: [
 					{
+						src: "/images/negozio/negozio-dashboard.webp",
+						url: "temp-auth.react-directoriomvp.pages.dev/b/dashboard",
+						theme: "light",
+						alt: {
+							en: "Negozio business owner dashboard with daily KPIs and recent completed services",
+							es: "Panel administrativo de Negozio con KPIs del día y servicios completados",
+							pt: "Painel administrativo do Negozio com KPIs do dia e serviços concluídos",
+						},
+						caption: { en: "", es: "", pt: "" },
+					},
+					{
+						src: "/images/negozio/negozio-bookings.webp",
+						url: "temp-auth.react-directoriomvp.pages.dev/b/bookings",
+						theme: "light",
+						alt: {
+							en: "Negozio owner booking schedule management",
+							es: "Gestión de agenda de reservas en el panel del negocio",
+							pt: "Gestão da agenda de reservas no painel do negócio",
+						},
+						caption: { en: "", es: "", pt: "" },
+					},
+					{
+						src: "/images/negozio/negozio-services.webp",
+						url: "temp-auth.react-directoriomvp.pages.dev/b/services",
+						theme: "light",
+						alt: {
+							en: "Negozio service catalog management panel",
+							es: "Panel de gestión de catálogo de servicios en Negozio",
+							pt: "Painel de gestão do catálogo de serviços no Negozio",
+						},
+						caption: { en: "", es: "", pt: "" },
+					},
+					{
 						src: "/images/negozio/negozio-auth.webp",
-						url: "directorio.negozioapp.com/account/auth",
+						url: "temp-auth.react-directoriomvp.pages.dev/account/auth",
 						theme: "light",
 						alt: {
 							en: "Negozio Google OAuth login for business owners",
 							es: "Inicio de sesión con Google OAuth para propietarios en Negozio",
 							pt: "Login com Google OAuth para proprietários no Negozio",
-						},
-						caption: { en: "", es: "", pt: "" },
-					},
-					{
-						src: "/images/negozio/negozio-cta.webp",
-						url: "directorio.negozioapp.com/#para-negocios",
-						theme: "light",
-						alt: {
-							en: "Negozio business onboarding CTA",
-							es: "Invitación de registro para negocios en Negozio",
-							pt: "Chamada de cadastro para negócios no Negozio",
 						},
 						caption: { en: "", es: "", pt: "" },
 					},
@@ -1172,6 +1261,57 @@ export const projects: Project[] = [
 		accent: "#4F46E5",
 		status: "private",
 		architectureBadge: "Serverless · D1 + R2 + Queues",
+	},
+	{
+		id: "traza-ai",
+		title: "Traza AI — B2B Document & Dispute Reconciliation",
+		category: "AI Systems & FinOps",
+		role: "Backend & Applied AI Engineer",
+		inConstruction: true,
+		timeline: constructionTimelineLabel,
+		summary: {
+			en: "In construction (Q1 2027 pilot): B2B AI reconciliation engine solving mismatched supplier invoices, delivery slips, and WhatsApp/PDF claims without letting an LLM touch accounting math.",
+			es: "En construcción (piloto Q1 2027): motor B2B con IA que concilia facturas, remisiones de entrega y reclamos por WhatsApp/PDF sin dejar que el modelo altere cálculos contables.",
+			pt: "Em construção (piloto Q1 2027): motor B2B com IA que concilia faturas, romaneios e contestações via WhatsApp/PDF sem permitir que o LLM toque nos cálculos contábeis.",
+		},
+		description: {
+			en: "Most SMB distributors and B2B finance teams lose hours every week matching scanned supplier invoices, handwritten delivery receipts (remisiones), tax withholdings (IVA / retefuente), and WhatsApp dispute messages against ERP purchase orders. Generic AI wrappers fail because they either hallucinate line totals directly into ledgers or hide why a charge failed audit. Traza AI isolates AI strictly to schema-validated Vision/LLM extraction with character-level source citations, while a deterministic .NET 10 + PostgreSQL engine verifies quantities, SKU tolerances, tax rules, and duplicate hashes before routing uncertain lines to a side-by-side human review queue.",
+			es: "La mayoría de distribuidoras y equipos administrativos B2B pierden horas cada semana cruzando facturas escaneadas, remisiones físicas, retenciones (IVA y retefuente) y reclamos por WhatsApp o correo contra órdenes de compra. Los wrappers genéricos de IA fallan en producción porque alucinan totales o no justifican cada diferencia en auditoría. Traza AI confina la IA a extracción estructurada con citas verificables del documento fuente, mientras un motor determinista en .NET 10 + PostgreSQL valida cantidades, tolerancias por SKU, impuestos y duplicados antes de enviar excepciones a revisión humana.",
+			pt: "Equipes financeiras B2B perdem horas conciliando faturas escaneadas, comprovantes de entrega, impostos e contestações no WhatsApp com pedidos de compra. Wrappers genéricos de IA falham porque alucinam totais ou perdem a trilha de auditoria. Traza AI restringe a IA à extração estruturada com citações da fonte, enquanto um motor determinístico em .NET 10 + PostgreSQL valida quantidades, tolerâncias por SKU, impostos e duplicidades antes de enviar exceções para revisão humana.",
+		},
+		architectureHighlights: {
+			en: [
+				"Solved B2B bottleneck: 3-way matching across purchase orders, scanned delivery slips, and PDF invoices",
+				"Zero LLM arithmetic: AI emits strict JSON candidates + source bounding coordinates; .NET 10 runs all ledger math",
+				"Idempotent document ingestion via SHA-256 content hashes and transactional PostgreSQL audit trails",
+				"Human-in-the-loop discrepancy inbox flagging short shipments, unit-price drift, and missing tax retention",
+				"Milestone roadmap: Extraction schemas & 3-way matcher core (Q4 2026) -> Pilot with Medellín distributors (Q1 2027)",
+			],
+			es: [
+				"Problema real B2B: cruce automático a 3 puntas entre orden de compra, remisión firmada y factura PDF",
+				"Cero aritmética en LLM: la IA solo extrae JSON con coordenadas fuente; .NET 10 ejecuta cada validación contable",
+				"Ingesta idempotente con hash SHA-256 por documento y bitácora transaccional en PostgreSQL",
+				"Bandeja de discrepancias con evidencia lado a lado para faltantes, cambios de tarifa y retenciones",
+				"Hoja de ruta con tiempo: esquemas de extracción y motor a 3 puntas (Q4 2026) -> Piloto B2B (Q1 2027)",
+			],
+			pt: [
+				"Problema real B2B: conciliação automática em 3 pontas entre pedido, comprovante de entrega e fatura PDF",
+				"Zero aritmética em LLM: IA extrai JSON com coordenadas da fonte; .NET 10 executa toda a validação contábil",
+				"Ingestão idempotente via hash SHA-256 e trilha transacional auditável no PostgreSQL",
+				"Caixa de exceções com evidência lado a lado para divergências de quantidade, preço e impostos",
+				"Cronograma: esquema de extração e motor 3-way (Q4 2026) -> Piloto com distribuidores B2B (Q1 2027)",
+			],
+		},
+		evidence: [
+			{ value: "JSON + Citations", label: extractionLabel },
+			{ value: "Deterministic", label: ledgerLabel },
+			{ value: "HITL Queue", label: hitlLabel },
+		],
+		tags: [".NET 10", "PostgreSQL", "Applied AI", "Structured Output", "FinOps", "In Construction"],
+		year: "2026–2027",
+		accent: "#06B6D4",
+		status: "private",
+		architectureBadge: "In Construction · B2B Applied AI",
 	},
 	{
 		id: "chefnutri",
