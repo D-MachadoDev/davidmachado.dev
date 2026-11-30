@@ -62,6 +62,20 @@ export const SPECIES: Species[] = [
     align: 4.2, cohesion: 0.35, jitter: 22, mill: 0, verticalDrag: 2.6,
     glyph: ">", leftGlyph: "<",
   },
+  {
+    name: "barracuda",
+    cruise: 56, maxSpeed: 98, minSpeed: 28, weight: 1,
+    schoolSize: [3, 6], spacing: [2.9, 1.2],
+    align: 4.5, cohesion: 0.4, jitter: 18, mill: 0, verticalDrag: 2.4,
+    glyph: "»", leftGlyph: "«",
+  },
+  {
+    name: "lanternfish",
+    cruise: 24, maxSpeed: 48, minSpeed: 12, weight: 2,
+    schoolSize: [14, 24], spacing: [1.7, 1.2],
+    align: 1.2, cohesion: 1.5, jitter: 55, mill: 45, verticalDrag: 0.8,
+    glyph: "~",
+  },
 ];
 
 const TOTAL_WEIGHT = SPECIES.reduce((sum, s) => sum + s.weight, 0);

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { languageOrder, t, type Language, type TranslationKey } from "../i18n";
 import { CONTACT_MAILTO } from "../lib/mailto";
 import { Link, useRouter, type Route } from "../router";
-import type { Theme, ThemePreference } from "../theme";
-import { ThemeLamp, ThemeToggle } from "./ThemeToggle";
+import type { ThemePreference } from "../theme";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface NavItem {
   href: string;
@@ -59,15 +59,15 @@ function LanguagePicker({
 export function Navbar({
   language,
   onLanguageChange,
-  theme,
   themePreference,
   onThemeChange,
+  onOpenCommandPalette,
 }: {
   language: Language;
   onLanguageChange: (language: Language) => void;
-  theme: Theme;
   themePreference: ThemePreference;
   onThemeChange: (preference: ThemePreference) => void;
+  onOpenCommandPalette?: () => void;
 }) {
   const { route } = useRouter();
   const [open, setOpen] = useState(false);
@@ -119,8 +119,7 @@ export function Navbar({
   }, [open, close]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background via-background/85 to-transparent" />
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-foreground/[0.06] bg-background/85 backdrop-blur-md">
       <div className="relative mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
@@ -158,26 +157,30 @@ export function Navbar({
           })}
         </nav>
 
-        <div className="relative flex items-center gap-4">
-          <span className="relative hidden w-[92px] shrink-0 xl:block">
-            <ThemeLamp
-              lit={theme === "dark"}
-              label={t(language, "nav.lamp")}
-              onToggle={() => onThemeChange(theme === "dark" ? "light" : "dark")}
-              className="-mt-8"
-            />
-          </span>
+        <div className="relative flex items-center gap-3.5 sm:gap-4">
           <LanguagePicker
             language={language}
             onChange={onLanguageChange}
             className="hidden items-center sm:flex"
           />
+          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 sm:block" />
           <ThemeToggle
             language={language}
             preference={themePreference}
             onChange={onThemeChange}
             className="hidden items-center sm:flex"
           />
+          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 lg:block" />
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              title="Command palette (Ctrl+K)"
+              className="hidden items-center gap-1 rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] text-muted transition-colors hover:border-foreground/35 hover:text-foreground sm:inline-flex"
+            >
+              <span>⌘K</span>
+            </button>
+          )}
           <a
             href={CONTACT_MAILTO}
             className="hidden font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground lg:inline"

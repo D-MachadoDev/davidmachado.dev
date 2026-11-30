@@ -23,16 +23,13 @@ export type SharkKind = "classic" | "hammerhead" | "zebra" | "tiger" | "greatham
 /** Which sharks to put in the water; size is relative to the biggest. */
 export type SharkSpec = { kind: SharkKind; size: number };
 
-// The landing hero: five sharks, one of each species, ordered by size so the
-// biggest reads as the closest. The renderer already draws eight silhouettes;
-// repeating the same one wasted them and made the water look like one animal
-// passing by over and over.
+// The landing hero: four distinct species with generous breathing room so
+// schools flow organically without crowding the viewport.
 export const HERO_SHARKS: SharkSpec[] = [
-  { kind: "classic", size: 1 },
-  { kind: "hammerhead", size: 0.84 },
-  { kind: "tiger", size: 0.74 },
-  { kind: "thresher", size: 0.68 },
-  { kind: "zebra", size: 0.58 },
+  { kind: "classic", size: 0.96 },
+  { kind: "hammerhead", size: 0.78 },
+  { kind: "thresher", size: 0.64 },
+  { kind: "zebra", size: 0.52 },
 ];
 
 const DEFAULT_SHARKS = HERO_SHARKS;
@@ -150,7 +147,7 @@ export class World {
     for (let i = 0; i < sharkCount; i++) {
       const { kind, size } = this.sharkSpecs[i];
       const length = baseLength * size;
-      const orbitRadius = minSide * rand(0.28, 0.4);
+      const orbitRadius = minSide * rand(0.32, 0.44);
       const a = (i / sharkCount) * TAU + rand(-0.4, 0.4);
       const orbitDir: 1 | -1 = i % 2 === 0 ? 1 : -1;
       const x = W / 2 + Math.cos(a) * orbitRadius * (W / minSide) * 0.9;
@@ -183,7 +180,7 @@ export class World {
     // Smaller (farther) sharks draw first so the big one swims over them.
     this.sharks.sort((a, b) => a.length - b.length);
 
-    const total = this.fishCount ?? clamp(Math.round((W * H) / 4400), 85, 340);
+    const total = this.fishCount ?? clamp(Math.round((W * H) / 6800), 55, 210);
     this.fish = [];
     while (this.fish.length < total) {
       const species = pickSpecies();

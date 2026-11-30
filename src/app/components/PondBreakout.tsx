@@ -16,7 +16,9 @@ import type { Theme } from "../theme";
 const W = 192;
 const H = 120;
 const COLS = 24;
-const ROWS = 11;
+// The field never goes deeper than 7 rows: with TOP 14 and CELL 8 the lowest
+// brick ends at y 70, leaving 40 px of air above the paddle at y 110.
+const ROWS = 7;
 const CELL = 8;
 const TOP = 14;
 const PADDLE_W = 28;
@@ -33,41 +35,46 @@ interface Brick {
   hp: number;
 }
 
+interface Spark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+}
+
+interface ScorePopup {
+  x: number;
+  y: number;
+  text: string;
+  life: number;
+  maxLife: number;
+}
+
 const LEVELS: string[][] = [
-  // a fish, tail first
+  // a streamlined fish swimming right with clear tail fin
   [
-    "........................",
-    "........................",
-    "..........oooooooo......",
-    "...oo.oooooooooooooo....",
-    "..ooo.ooooooooooooooo...",
-    "..ooo.ooooooooooooooo...",
-    "...oo.oooooooooooooo....",
-    "..........oooooooo......",
-    "........................",
-    "........................",
-    "........................",
+    ".........ooooooo........",
+    ".o.....ooooooooooo......",
+    ".oo..ooooooooooooooo....",
+    ".oooooooooooooooooooo...",
+    ".oo..ooooooooooooooo....",
+    ".o.....ooooooooooo......",
+    ".........ooooooo........",
   ],
-  // a shark, and it takes two hits to sink
+  // a recognizable shark silhouette: forked tail, tall dorsal fin, sleek snout
   [
-    "........................",
-    "..............###.......",
-    "............#####.......",
-    "..........########......",
-    "....##...###########....",
-    "..#####.#############...",
+    "...........##...........",
+    "..........####..........",
+    ".#.......#######........",
+    "###....############.....",
     ".####################...",
-    "..##################....",
-    "....##############......",
-    "..........#####.........",
-    "........................",
+    "###...#######..####.....",
+    ".#......###.............",
   ],
-  // the tide comes in flat and merciless
+  // clean staggered waves
   [
-    "...###....###....###....",
-    "........................",
-    ".###....###....###....##",
-    "........................",
     "...###....###....###....",
     "........................",
     ".###....###....###....##",
@@ -132,6 +139,8 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     bricks: buildBricks(startStage),
     speed: 66,
     trail: [] as { x: number; y: number }[],
+    sparks: [] as Spark[],
+    popups: [] as ScorePopup[],
     pressed: { left: false, right: false },
   });
 
@@ -146,6 +155,8 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       g.ball = { x: g.paddleX + PADDLE_W / 2, y: PADDLE_Y - BALL_R - 1, vx: 0, vy: 0 };
       g.bricks = buildBricks(stage);
       g.trail = [];
+      g.sparks = [];
+      g.popups = [];
       g.speed = 66 + stage * 8;
       g.mode = "ready";
       publish();
@@ -250,10 +261,70 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         BALL_R * 2,
         BALL_R * 2,
       );
+
+      if (g.sparks.length > 0 || g.popups.length > 0) {
+        const gold = theme === "dark" ? "#FBBF24" : "#D97706";
+        ctx.fillStyle = gold;
+        for (const spark of g.sparks) {
+          ctx.globalAlpha = Math.max(0, spark.life / spark.maxLife) * 0.85;
+          ctx.fillRect(Math.round(spark.x), Math.round(spark.y), 1.5, 1.5);
+        }
+        ctx.font = "600 6px monospace";
+        ctx.textAlign = "center";
+        for (const popup of g.popups) {
+          ctx.globalAlpha = Math.max(0, popup.life / popup.maxLife) * 0.9;
+          ctx.fillText(popup.text, Math.round(popup.x), Math.round(popup.y));
+        }
+        ctx.globalAlpha = 1;
+      }
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const spawnHitFx = (cx: number, cy: number, points: number, broken: boolean) => {
+      if (reducedMotion) return;
+      const g = game.current;
+      const count = broken ? 7 : 3;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+        const velocity = (broken ? 26 : 16) + Math.random() * 18;
+        g.sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 6,
+          life: 0.38,
+          maxLife: 0.38,
+        });
+      }
+      if (g.sparks.length > 28) g.sparks.splice(0, g.sparks.length - 28);
+      g.popups.push({
+        x: clamp(cx, 10, W - 10),
+        y: Math.max(8, cy - 2),
+        text: `+${points}`,
+        life: 0.5,
+        maxLife: 0.5,
+      });
+      if (g.popups.length > 6) g.popups.shift();
     };
 
     const update = (dt: number) => {
       const g = game.current;
+
+      for (let i = g.sparks.length - 1; i >= 0; i -= 1) {
+        const spark = g.sparks[i];
+        spark.x += spark.vx * dt;
+        spark.y += spark.vy * dt;
+        spark.vy += 40 * dt;
+        spark.life -= dt;
+        if (spark.life <= 0) g.sparks.splice(i, 1);
+      }
+      for (let i = g.popups.length - 1; i >= 0; i -= 1) {
+        const popup = g.popups[i];
+        popup.y -= 14 * dt;
+        popup.life -= dt;
+        if (popup.life <= 0) g.popups.splice(i, 1);
+      }
 
       if (g.mode !== "playing" && g.mode !== "ready") return;
 
@@ -323,13 +394,17 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
           else g.ball.vy = -g.ball.vy;
 
           brick.hp -= 1;
-          g.score += brick.hp > 0 ? 5 : 10;
+          const broken = brick.hp <= 0;
+          const points = broken ? 10 : 5;
+          g.score += points;
           g.speed = Math.min(g.speed * 1.012, 132);
           const magnitude = Math.hypot(g.ball.vx, g.ball.vy) || 1;
           g.ball.vx = (g.ball.vx / magnitude) * g.speed;
           g.ball.vy = (g.ball.vy / magnitude) * g.speed;
 
-          if (brick.hp <= 0) {
+          spawnHitFx(brick.x + CELL / 2, brick.y + CELL / 2, points, broken);
+
+          if (broken) {
             g.bricks.splice(index, 1);
             index -= 1;
           }
@@ -462,7 +537,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
   })();
 
   return (
-    <div className="pond-breakout w-[248px] font-mono text-[10px] lowercase">
+    <div className="pond-breakout w-[256px] rounded-lg border border-foreground/10 bg-background/88 p-3 font-mono text-[10px] lowercase shadow-xs backdrop-blur-md">
       <div className="flex items-baseline justify-between gap-3 border-b border-border/50 pb-1.5 text-muted">
         <span className="text-foreground">
           {t(language, FIGURE_KEYS[hud.stage % FIGURE_KEYS.length])}
