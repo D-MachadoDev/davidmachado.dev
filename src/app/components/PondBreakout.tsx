@@ -141,16 +141,6 @@ const LEVELS: string[][] = [
     "........................",
     ".###....###....###....##",
   ],
-  // 5: dome jellyfish with trailing tentacles
-  [
-    ".......##########.......",
-    ".....##############.....",
-    "....################....",
-    "....oo############oo....",
-    ".....o...o....o...o.....",
-    "....o....o....o....o....",
-    ".........o....o.........",
-  ],
 ];
 
 const FIGURE_KEYS = [
@@ -159,7 +149,6 @@ const FIGURE_KEYS = [
   "game.figure.manta",
   "game.figure.kraken",
   "game.figure.tide",
-  "game.figure.turtle",
 ] as const;
 
 const POWER_KINDS: readonly PowerKind[] = ["multi", "wide", "drone"];

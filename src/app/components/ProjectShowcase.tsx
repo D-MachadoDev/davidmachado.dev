@@ -4,7 +4,7 @@ import type {
 	ProjectFeatureHighlightCard,
 	ProjectShowcaseFeature,
 } from "../data/projects";
-import { t, type Language } from "../i18n";
+import type { Language } from "../i18n";
 import { ProjectLogo } from "./ProjectLogo";
 import { Reveal } from "./Reveal";
 
@@ -398,31 +398,6 @@ export function CinematicHeroCollage({
 					{shortTitle}
 				</span>
 			</div>
-
-			<div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 pb-3.5 font-mono text-[9px] uppercase tracking-[0.14em] text-foreground/80 sm:px-8 sm:pb-4 sm:text-[10px] sm:tracking-[0.16em]">
-				<span className="min-w-0 truncate">{project.architectureBadge}</span>
-				<div className="pointer-events-auto flex shrink-0 items-center gap-3">
-					<span className="hidden whitespace-nowrap sm:inline">
-						{views.length} {t(language, "projects.liveSurfaces")}
-					</span>
-					{project.link && (
-						<a
-							href={project.link}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="group/demo tactile inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-foreground px-3 py-1.5 font-mono text-[10px] font-medium lowercase tracking-normal text-background shadow-sm hover:-translate-y-0.5 hover:opacity-90"
-						>
-							<span>{t(language, "projects.demo")}</span>
-							<span
-								aria-hidden="true"
-								className="inline-block leading-none transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
-							>
-								↗
-							</span>
-						</a>
-					)}
-				</div>
-			</div>
 		</div>
 	);
 }
@@ -504,7 +479,7 @@ function FloatingCardInspector({
 				<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber-300">
 					{card.eyebrow[language]}
 				</span>
-				<span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] text-emerald-300">
+				<span className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[9px] text-white/80">
 					{card.badge}
 				</span>
 			</div>

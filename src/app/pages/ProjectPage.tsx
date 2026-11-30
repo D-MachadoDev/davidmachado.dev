@@ -171,7 +171,7 @@ export function ProjectPage({
             )}
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 self-end border-t border-foreground/10 pt-6 font-mono text-[11px]">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 self-end border-t border-foreground/10 pt-6 font-mono text-[11px] sm:grid-cols-3">
             <div>
               <dt className="uppercase tracking-[0.14em] text-muted/80">
                 {t(language, "projects.role")}
@@ -184,19 +184,11 @@ export function ProjectPage({
               </dt>
               <dd className="mt-1 text-foreground">{project.year}</dd>
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <dt className="uppercase tracking-[0.14em] text-muted/80">
                 {t(language, "projects.status")}
               </dt>
               <dd className="mt-1 text-foreground">{status}</dd>
-            </div>
-            <div>
-              <dt className="uppercase tracking-[0.14em] text-muted/80">
-                {t(language, "projects.stack")}
-              </dt>
-              <dd className="mt-1 leading-relaxed text-foreground">
-                {project.tags.slice(0, 3).join(" · ")}
-              </dd>
             </div>
           </dl>
         </header>
@@ -259,42 +251,41 @@ export function ProjectPage({
               ))}
             </div>
 
-            <h2 className="mt-10 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              05 / {t(language, "projects.links")}
-            </h2>
-            <div className="mt-4 flex flex-col gap-2.5">
-              {project.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
-                </a>
-              )}
-              {project.link && (
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  {t(language, "projects.demo")} <span aria-hidden="true">↗</span>
-                </a>
-              )}
-              {project.status === "private" && (
-                <a
-                  href={GMAIL_COMPOSE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  {t(language, "projects.requestWalkthrough")}{" "}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </div>
+            {project.github && (
+              <>
+                <h2 className="mt-10 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                  05 / {t(language, "projects.links")}
+                </h2>
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </>
+            )}
+            {!project.github && project.status === "private" && (
+              <>
+                <h2 className="mt-10 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                  05 / {t(language, "projects.links")}
+                </h2>
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <a
+                    href={GMAIL_COMPOSE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    {t(language, "projects.requestWalkthrough")}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </>
+            )}
           </aside>
         </div>
         </Reveal>
@@ -303,7 +294,7 @@ export function ProjectPage({
           <Reveal delayMs={40}>
             <section className="mt-16 border-t border-foreground/10 pt-12">
               <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                06 / {t(language, "projects.liveSurfaces")}
+                06 / {t(language, "projects.liveViews")}
               </h2>
               <AccordionPeekShowcase project={project} language={language} />
             </section>
@@ -315,7 +306,7 @@ export function ProjectPage({
           <section className="mt-16 border-t border-foreground/10 pt-12">
             <h2 className="mb-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {project.showcase && project.showcase.length >= 2 ? "07" : "06"} /{" "}
-              {t(language, "projects.liveViews")}
+              {t(language, "projects.architectureViews")}
             </h2>
             <ProjectFeatureShowcases
               features={project.featureShowcases}

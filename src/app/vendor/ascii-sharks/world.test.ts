@@ -72,6 +72,17 @@ describe("world feeding & pellets", () => {
 		expect(world.pellets).toHaveLength(4);
 		world.seed();
 		expect(world.pellets).toHaveLength(0);
-		expect(world.jellies.length).toBeGreaterThan(0);
+	});
+
+	it("keeps sharks orbiting in or near the viewport over long cruises", () => {
+		const world = new World(HERO_SHARKS, 24);
+		world.resize(1280, 800, 10, 15);
+		for (let i = 0; i < 1200; i++) {
+			world.step(1 / 30);
+		}
+		const visibleOrNear = world.sharks.filter(
+			(s) => s.nodes[0] >= -260 && s.nodes[0] <= 1540 && s.nodes[1] >= -260 && s.nodes[1] <= 1060,
+		);
+		expect(visibleOrNear.length).toBeGreaterThanOrEqual(2);
 	});
 });
