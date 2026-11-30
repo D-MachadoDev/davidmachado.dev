@@ -531,8 +531,8 @@ function PerspectiveFeatureStage({
 		<div className="relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-14">
 			<MeshStageBackdrop accent={accent} />
 
-			<div className="relative mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-[1.65fr_0.9fr]">
-				<div className="overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_32px_80px_-16px_rgba(0,0,0,0.92)] transition-transform duration-500 ease-out hover:scale-[1.015]">
+			<div className="relative mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-[1.55fr_0.85fr]">
+				<div className="overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] md:hover:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]">
 					<WindowChrome
 						url={main.url ?? "app"}
 						theme={main.theme ?? "dark"}
@@ -548,7 +548,7 @@ function PerspectiveFeatureStage({
 				</div>
 
 				{feature.card && (
-					<div className="relative z-10">
+					<div className="relative z-10 lg:-ml-10">
 						<FloatingCardInspector card={feature.card} language={language} />
 					</div>
 				)}
