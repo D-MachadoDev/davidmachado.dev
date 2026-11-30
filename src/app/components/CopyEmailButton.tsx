@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { t, type Language } from "../i18n";
+import { trackEvent } from "../lib/analytics";
 import { CONTACT_EMAIL } from "../lib/mailto";
 import { playStardewChime, playUiClick } from "../lib/sound";
 
@@ -23,6 +24,7 @@ export function CopyEmailButton({
 			await navigator.clipboard.writeText(CONTACT_EMAIL);
 			setCopied(true);
 			playStardewChime();
+			trackEvent("copy_email");
 		} catch {
 			playUiClick();
 			// Clipboard API may be blocked in restricted contexts; ignore silently.

@@ -1,4 +1,5 @@
 const DEFAULT_UMAMI_SCRIPT_URL = "https://cloud.umami.is/script.js";
+const DEFAULT_UMAMI_WEBSITE_ID = "b83c46eb-eff5-4291-91cf-5358c2b5a354";
 const CF_BEACON_URL = "https://static.cloudflareinsights.com/beacon.min.js";
 
 declare global {
@@ -10,17 +11,17 @@ declare global {
 }
 
 /**
- * Injects privacy-first analytics lazily when configured at build time:
- * - Umami (`VITE_UMAMI_WEBSITE_ID`, optional `VITE_UMAMI_SCRIPT_URL`)
+ * Injects privacy-first analytics lazily when not already embedded in HTML:
+ * - Umami (`VITE_UMAMI_WEBSITE_ID` or static site tag)
  * - Cloudflare Web Analytics (`VITE_CF_BEACON_TOKEN`)
- * Respects browsers sending Do Not Track ("1") and injects nothing when unconfigured.
+ * Respects browsers sending Do Not Track ("1").
  */
 export function initAnalytics(): void {
 	if (typeof window === "undefined" || typeof document === "undefined") return;
 	if (navigator.doNotTrack === "1") return;
 
-	const umamiId = import.meta.env.VITE_UMAMI_WEBSITE_ID?.trim();
-	if (umamiId && !document.querySelector('script[data-analytics="umami"]')) {
+	const umamiId = import.meta.env.VITE_UMAMI_WEBSITE_ID?.trim() || DEFAULT_UMAMI_WEBSITE_ID;
+	if (umamiId && !document.querySelector("script[data-website-id]")) {
 		const script = document.createElement("script");
 		script.defer = true;
 		script.src = import.meta.env.VITE_UMAMI_SCRIPT_URL?.trim() || DEFAULT_UMAMI_SCRIPT_URL;

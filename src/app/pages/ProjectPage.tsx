@@ -12,6 +12,7 @@ import {
 } from "../components/ProjectShowcase";
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
+import { trackEvent } from "../lib/analytics";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { prefetchProjectGallery } from "../lib/prefetch-images";
 import { playStardewNav, playStardewSelect } from "../lib/sound";
@@ -149,7 +150,10 @@ export function ProjectPage({
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => playStardewSelect()}
+                    onClick={() => {
+                      playStardewSelect();
+                      trackEvent("demo_click", { project: project.id });
+                    }}
                     className="group/demo tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md bg-foreground px-4 py-2 font-mono text-[11px] font-medium lowercase text-background shadow-sm hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
                   >
                     <span>{t(language, "projects.demo")}</span>
@@ -166,7 +170,10 @@ export function ProjectPage({
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => playStardewSelect()}
+                    onClick={() => {
+                      playStardewSelect();
+                      trackEvent("repo_click", { project: project.id });
+                    }}
                     className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md border border-foreground/15 px-4 py-2 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>

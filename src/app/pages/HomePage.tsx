@@ -8,6 +8,7 @@ import { RotatingQuote } from "../components/RotatingQuote";
 import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { t, type Language } from "../i18n";
+import { trackEvent } from "../lib/analytics";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { Link } from "../router";
@@ -160,6 +161,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               href={GMAIL_COMPOSE_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("email_open", { source: "pond_footer" })}
               className="transition-colors hover:text-foreground"
             >
               email <span aria-hidden="true">↗</span>
@@ -169,6 +171,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               href={CV_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("cv_download", { source: "pond_footer" })}
               className="transition-colors hover:text-foreground"
             >
               cv <span aria-hidden="true">↓</span>
