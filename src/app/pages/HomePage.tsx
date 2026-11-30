@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
+import { CopyEmailButton } from "../components/CopyEmailButton";
+import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
+import { projects } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { CONTACT_MAILTO } from "../lib/mailto";
 import { Link } from "../router";
 import type { Theme } from "../theme";
 
 const STACK = [".NET 10", "TypeScript", "PostgreSQL", "Docker"];
+const LIVE_PROJECTS = projects.filter((project) => Boolean(project.link));
 
 export function HomePage({ language, theme }: { language: Language; theme: Theme }) {
   const subtitles = [
@@ -106,6 +110,24 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 </span>
               </a>
             </div>
+
+            {LIVE_PROJECTS.length > 0 && (
+              <div className="mt-8 flex flex-wrap items-center gap-2">
+                <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted/80">
+                  {t(language, "hero.liveNow")}:
+                </span>
+                {LIVE_PROJECTS.map((project) => (
+                  <Link
+                    key={project.id}
+                    href={`/projects/${project.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-foreground/12 bg-background/60 px-2.5 py-1 font-mono text-[10px] lowercase text-foreground/85 backdrop-blur-sm transition-colors hover:border-foreground/40 hover:text-foreground"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    {project.title.split(" — ")[0]}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -134,6 +156,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
             <a href={CONTACT_MAILTO} className="transition-colors hover:text-foreground">
               email <span aria-hidden="true">↗</span>
             </a>
+            <CopyEmailButton language={language} />
             <a
               href={CV_URL}
               target="_blank"
@@ -143,7 +166,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               cv <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <p className="text-[10px] text-muted/80">medellín, co · utc-5</p>
+          <MedellinClock className="text-[10px] text-muted/80" />
         </div>
       </div>
     </main>

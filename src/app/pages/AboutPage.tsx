@@ -1,11 +1,13 @@
+import { CopyEmailButton } from "../components/CopyEmailButton";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
+import { projects } from "../data/projects";
 import { t, type Language, type TranslationKey } from "../i18n";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "../lib/mailto";
 
 const COMPETENCIES: { labelKey: TranslationKey; items: string[] }[] = [
   {
     labelKey: "about.skillLang",
-    items: ["C#", ".NET 10", "TypeScript", "JavaScript", "SQL"],
+    items: ["C#", ".NET 10", "TypeScript", "React", "SQL"],
   },
   {
     labelKey: "about.skillData",
@@ -51,11 +53,12 @@ const linkClass =
   "font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground";
 
 export function AboutPage({ language }: { language: Language }) {
+  const openSourceCount = projects.filter((project) => project.status === "open_source").length;
   const stats = [
-    { label: t(language, "about.statProjects"), value: 3 },
+    { label: t(language, "about.statProjects"), value: projects.length },
     { label: t(language, "about.statTests"), value: 592 },
-    { label: t(language, "about.statRepos"), value: 9 },
-    { label: t(language, "about.statOpenSource"), value: 2 },
+    { label: t(language, "about.statRepos"), value: 10 },
+    { label: t(language, "about.statOpenSource"), value: openSourceCount },
   ];
 
   return (
@@ -209,12 +212,18 @@ export function AboutPage({ language }: { language: Language }) {
           <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
             {t(language, "contact.subtitle")}
           </p>
-          <a
-            href={CONTACT_MAILTO}
-            className="mt-7 inline-block border-b border-foreground/20 pb-1 font-mono text-sm text-foreground transition-colors hover:border-foreground sm:text-base"
-          >
-            {CONTACT_EMAIL} <span aria-hidden="true">↗</span>
-          </a>
+          <div className="mt-7 flex flex-wrap items-baseline gap-4">
+            <a
+              href={CONTACT_MAILTO}
+              className="inline-block border-b border-foreground/20 pb-1 font-mono text-sm text-foreground transition-colors hover:border-foreground sm:text-base"
+            >
+              {CONTACT_EMAIL} <span aria-hidden="true">↗</span>
+            </a>
+            <CopyEmailButton
+              language={language}
+              className="rounded-full border border-foreground/15 px-3 py-1 font-mono text-[11px] lowercase text-muted transition-colors hover:border-foreground/40 hover:text-foreground"
+            />
+          </div>
           <div className="mt-6 flex flex-wrap gap-6">
             <a
               href={GITHUB_URL}

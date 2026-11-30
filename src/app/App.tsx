@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { CommandPalette } from "./components/CommandPalette";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { projects } from "./data/projects";
@@ -36,6 +37,7 @@ function Site({
   onThemeChange: (preference: ThemePreference) => void;
 }) {
   const { route } = useRouter();
+  const [commandOpen, setCommandOpen] = useState(false);
   const project =
     route.name === "project" ? projects.find((entry) => entry.id === route.id) : undefined;
 
@@ -44,6 +46,17 @@ function Site({
     document.documentElement.lang = language;
     updateDocumentSeo(route, language);
   }, [language, route]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const page = (() => {
     switch (route.name) {
@@ -78,9 +91,9 @@ function Site({
       <Navbar
         language={language}
         onLanguageChange={onLanguageChange}
-        theme={theme}
         themePreference={themePreference}
         onThemeChange={onThemeChange}
+        onOpenCommandPalette={() => setCommandOpen(true)}
       />
 
       <div key={routeKey(route)} className="page-enter flex-1">
@@ -88,6 +101,15 @@ function Site({
       </div>
 
       {route.name !== "home" && route.name !== "projects" && <Footer language={language} />}
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        language={language}
+        onLanguageChange={onLanguageChange}
+        themePreference={themePreference}
+        onThemeChange={onThemeChange}
+      />
     </div>
   );
 }

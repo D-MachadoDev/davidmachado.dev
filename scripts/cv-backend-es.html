@@ -72,7 +72,7 @@
         <div class="contact">
           <span>Medellín, Colombia</span>
           <span>davidmachado.dev07@gmail.com</span>
-          <span>Portafolio: davidmachado-dev.vercel.app</span>
+          <span>Portafolio: <a href="https://davidmachado.dev/">davidmachado.dev</a></span>
           <span>GitHub: github.com/D-MachadoDev</span>
           <span>LinkedIn: linkedin.com/in/david-machado-94b3921a2</span>
         </div>
@@ -133,12 +133,12 @@
         </div>
         <ul>
           <li>
-            Construí contratos, cobros programados, conciliación de pagos y seguimiento de mora
-            en un monorepo con backend .NET 10 y frontend React 18 + TypeScript.
+            Construí contratos, cobros programados con Hangfire, almacenamiento en AWS S3 y
+            conciliación de pagos en un monorepo con backend .NET 10 y frontend React 19 + TypeScript.
           </li>
           <li>
-            Apliqué Clean Architecture (Domain, Application, Infrastructure, API), migraciones
-            SQL versionadas y pruebas unitarias e integración sobre los flujos críticos.
+            Apliqué Clean Architecture (Domain, Application, Infrastructure, API) validada con
+            NetArchTest, PostgreSQL, migraciones SQL versionadas y pruebas unitarias, integración y E2E.
           </li>
         </ul>
       </div>
@@ -146,15 +146,15 @@
       <h2>Proyectos</h2>
       <div class="proj">
         <div class="name">Zentric — Marketplace Core API</div>
-        <div class="stack">.NET 10 | Hexagonal + DDD + CQRS | PostgreSQL | Docker | 592 pruebas xUnit</div>
+        <div class="stack">.NET 10 | Hexagonal + DDD + CQRS | PostgreSQL | Docker | Nginx | 592 pruebas xUnit</div>
         <div class="muted">
           github.com/D-MachadoDev/Zentric — Dominio sin dependencias de framework, invariantes de
-          stock y pedido, y suite de pruebas inspeccionable.
+          stock, logística/despacho y suite de pruebas inspeccionable.
         </div>
       </div>
       <div class="proj">
         <div class="name">Faroo — Contratos, cobros y conciliación</div>
-        <div class="stack">.NET 10 | React 18 | TypeScript | SQL Server | Docker</div>
+        <div class="stack">.NET 10 | React 19 | TypeScript | PostgreSQL | Hangfire | AWS S3 | Docker</div>
         <div class="muted">
           github.com/D-MachadoDev/faroo — Cobros programados, conciliación de pagos y semáforo de
           mora en un flujo trazable con migraciones versionadas.

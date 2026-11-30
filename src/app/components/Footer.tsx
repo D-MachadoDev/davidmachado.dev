@@ -1,6 +1,8 @@
 import { t, type Language } from "../i18n";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { CONTACT_MAILTO } from "../lib/mailto";
+import { CopyEmailButton } from "./CopyEmailButton";
+import { MedellinClock } from "./MedellinClock";
 
 const linkClass =
   "font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground";
@@ -15,9 +17,12 @@ export function Footer({ language }: { language: Language }) {
         </div>
 
         <nav aria-label="Footer" className="flex flex-col gap-2.5">
-          <a href={CONTACT_MAILTO} className={linkClass}>
-            email <span aria-hidden="true">↗</span>
-          </a>
+          <div className="flex items-center gap-3">
+            <a href={CONTACT_MAILTO} className={linkClass}>
+              email <span aria-hidden="true">↗</span>
+            </a>
+            <CopyEmailButton language={language} className={linkClass} />
+          </div>
           <a
             href={GITHUB_URL}
             target="_blank"
@@ -40,7 +45,7 @@ export function Footer({ language }: { language: Language }) {
         </nav>
 
         <div className="font-mono text-[11px] text-muted md:text-right">
-          <p>{t(language, "contact.location")} · UTC-5</p>
+          <MedellinClock prefix={t(language, "contact.location")} />
           <p className="mt-2">{t(language, "contact.copyright")}</p>
           <p className="mt-2 text-[10px] text-muted/80">{t(language, "contact.builtWith")}</p>
         </div>
