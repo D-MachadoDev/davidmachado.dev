@@ -1,11 +1,14 @@
 import { CopyEmailButton } from "../components/CopyEmailButton";
 import { CountUp } from "../components/CountUp";
+import { GitHubActivityCard } from "../components/GitHubActivityCard";
 import { Reveal } from "../components/Reveal";
 import { TechBadgeIcon, resolveTechSpecs } from "../components/TechIcons";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language, type TranslationKey } from "../i18n";
 import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { playStardewNav } from "../lib/sound";
+import { Link } from "../router";
 
 const COMPETENCIES: { labelKey: TranslationKey; items: string[] }[] = [
   {
@@ -50,6 +53,16 @@ const WORK_ITEMS: { titleKey: TranslationKey; descKey: TranslationKey }[] = [
   { titleKey: "about.work2Title", descKey: "about.work2Desc" },
   { titleKey: "about.work3Title", descKey: "about.work3Desc" },
   { titleKey: "about.work4Title", descKey: "about.work4Desc" },
+];
+
+const ARCHITECTURE_NOTES: {
+  href: string;
+  titleKey: TranslationKey;
+  descKey: TranslationKey;
+}[] = [
+  { href: "/projects/zentric", titleKey: "about.note1Title", descKey: "about.note1Desc" },
+  { href: "/projects/faroo", titleKey: "about.note2Title", descKey: "about.note2Desc" },
+  { href: "/projects/negozio", titleKey: "about.note3Title", descKey: "about.note3Desc" },
 ];
 
 const linkClass =
@@ -174,6 +187,10 @@ export function AboutPage({ language }: { language: Language }) {
           </section>
         </Reveal>
 
+        <Reveal delayMs={70}>
+          <GitHubActivityCard language={language} />
+        </Reveal>
+
         <Reveal delayMs={60}>
           <section className="mt-16">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -236,6 +253,51 @@ export function AboutPage({ language }: { language: Language }) {
               {t(language, "about.philosophy")}: {t(language, "about.phil1Title")} ·{" "}
               {t(language, "about.phil2Title")} · {t(language, "about.phil3Title")}
             </p>
+          </section>
+        </Reveal>
+
+        <Reveal delayMs={90}>
+          <section aria-labelledby="architecture-notes-heading" className="mt-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                  {t(language, "about.notesBadge")}
+                </p>
+                <h2
+                  id="architecture-notes-heading"
+                  className="mt-2 font-editorial text-4xl tracking-tight sm:text-5xl"
+                >
+                  {t(language, "about.notesTitle")}
+                </h2>
+              </div>
+              <p className="max-w-sm text-sm text-muted">{t(language, "about.notesLede")}</p>
+            </div>
+            <div className="mt-8 grid gap-x-10 sm:grid-cols-3">
+              {ARCHITECTURE_NOTES.map((note, index) => (
+                <Link
+                  key={note.href}
+                  href={note.href}
+                  onClick={() => playStardewNav()}
+                  className="group tactile border-t border-foreground/10 py-5 transition-colors hover:border-foreground/35"
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] text-muted/65">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    >
+                      ↗
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-sans text-base font-medium leading-snug tracking-tight text-foreground transition-colors group-hover:text-accent">
+                    {t(language, note.titleKey)}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {t(language, note.descKey)}
+                  </p>
+                </Link>
+              ))}
+            </div>
           </section>
         </Reveal>
 

@@ -206,6 +206,24 @@ export const translations = {
 		"about.phil1Title": "First Principles",
 		"about.phil2Title": "Reliability First",
 		"about.phil3Title": "Evidence Over Claims",
+		"about.githubBadge": "GITHUB ACTIVITY",
+		"about.githubTitle": "Proof of progress",
+		"about.githubSummary": "contributions in the last year",
+		"about.githubSynced": "Synced",
+		"about.githubLess": "Less",
+		"about.githubMore": "More",
+		"about.notesBadge": "ENGINEERING NOTES",
+		"about.notesTitle": "Architecture notes",
+		"about.notesLede": "Real tradeoffs and invariants extracted from production systems.",
+		"about.note1Title": "Zentric · 15-minute atomic inventory lock + Outbox",
+		"about.note1Desc":
+			"How CQRS checkout handlers reserve multi-warehouse stock atomically without concurrent overselling while persisting Outbox domain events.",
+		"about.note2Title": "Faroo · Law 820 rental ledger & delinquency traffic light",
+		"about.note2Desc":
+			"Encapsulating contract clauses, CPI adjustments, and payment reconciliation in pure domain rules instead of controllers.",
+		"about.note3Title": "Negozio · Edge session auth + direct R2 media uploads",
+		"about.note3Desc":
+			"Role-based access checks on Cloudflare Workers paired with presigned media uploads directly to object storage.",
 
 		"exp.badge": "EXPERIENCE",
 		"exp.heading": "Journey of",
@@ -461,6 +479,24 @@ export const translations = {
 		"about.phil1Title": "Primeros Principios",
 		"about.phil2Title": "Confiabilidad Primero",
 		"about.phil3Title": "Evidencia Sobre Promesas",
+		"about.githubBadge": "ACTIVIDAD EN GITHUB",
+		"about.githubTitle": "Constancia verificable",
+		"about.githubSummary": "contribuciones en el último año",
+		"about.githubSynced": "Sincronizado",
+		"about.githubLess": "Menos",
+		"about.githubMore": "Más",
+		"about.notesBadge": "NOTAS DE ARQUITECTURA",
+		"about.notesTitle": "Decisiones en producción",
+		"about.notesLede": "Trade-offs reales e invariantes extraídos de mis proyectos actuales.",
+		"about.note1Title": "Zentric · Bloqueo atómico de stock por 15 min + Outbox",
+		"about.note1Desc":
+			"Cómo los handlers CQRS reservan unidades por bodega evitando sobreventa concurrente y guardando eventos en tabla Outbox.",
+		"about.note2Title": "Faroo · Reglas de contratos Ley 820 y semáforo de mora",
+		"about.note2Desc":
+			"Modelado puro de reajustes IPC, cargos programados y conciliación de abonos fuera de los controladores.",
+		"about.note3Title": "Negozio · Auth de sesión en Edge + cargas directas a R2",
+		"about.note3Desc":
+			"Validación por rol en Cloudflare Workers y flujo de imágenes directo hacia almacenamiento de objetos sin saturar cómputo.",
 
 		"exp.badge": "EXPERIENCIA",
 		"exp.heading": "Trayectoria de",
@@ -716,6 +752,24 @@ export const translations = {
 		"about.phil1Title": "Primeiros Princípios",
 		"about.phil2Title": "Confiabilidade Primeiro",
 		"about.phil3Title": "Evidência Acima de Promessas",
+		"about.githubBadge": "ATIVIDADE NO GITHUB",
+		"about.githubTitle": "Constância verificável",
+		"about.githubSummary": "contribuições no último ano",
+		"about.githubSynced": "Sincronizado",
+		"about.githubLess": "Menos",
+		"about.githubMore": "Mais",
+		"about.notesBadge": "NOTAS DE ARQUITETURA",
+		"about.notesTitle": "Decisões em produção",
+		"about.notesLede": "Trade-offs reais e invariantes extraídos dos sistemas construídos.",
+		"about.note1Title": "Zentric · Bloqueio atômico de estoque por 15 min + Outbox",
+		"about.note1Desc":
+			"Como handlers CQRS reservam unidades por depósito sem sobrevenda concorrente e registram eventos em tabela Outbox.",
+		"about.note2Title": "Faroo · Regras de contrato Lei 820 e semáforo de atraso",
+		"about.note2Desc":
+			"Modelagem de reajustes, cobranças agendadas e conciliação no domínio em vez de lógica espalhada em controladores.",
+		"about.note3Title": "Negozio · Auth de sessão no Edge + envio direto para R2",
+		"about.note3Desc":
+			"Verificação por papel em Cloudflare Workers combinada com fluxo direto de mídia para object storage.",
 
 		"exp.badge": "EXPERIÊNCIA",
 		"exp.heading": "Jornada de",
