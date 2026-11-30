@@ -359,7 +359,15 @@ export function CinematicHeroCollage({
 		<div className="relative h-[300px] w-full overflow-hidden bg-background sm:h-[440px] lg:h-[510px]">
 			<MeshStageBackdrop accent={project.accent} />
 
-			<div className="absolute inset-0 flex items-center justify-center">
+			<div
+				className="absolute inset-0 flex items-center justify-center"
+				style={{
+					WebkitMaskImage:
+						"linear-gradient(180deg, black 0%, black 54%, transparent 93%)",
+					maskImage:
+						"linear-gradient(180deg, black 0%, black 54%, transparent 93%)",
+				}}
+			>
 				<div className="grid w-[156%] shrink-0 -rotate-[11deg] scale-[1.04] grid-cols-3 items-start gap-3 sm:w-[140%] sm:gap-5 md:-rotate-[12deg]">
 					{columns.map((col, colIdx) => {
 						const colOffset =
@@ -385,7 +393,7 @@ export function CinematicHeroCollage({
 										<StageImage
 											src={view.src}
 											alt={view.alt[language]}
-											loading={colIdx + rowIdx < 2 ? "eager" : "lazy"}
+											loading="eager"
 											priority={colIdx === 0 && rowIdx === 0 ? "high" : "auto"}
 											className="block aspect-[16/10] w-full object-cover object-top"
 										/>
@@ -399,11 +407,15 @@ export function CinematicHeroCollage({
 
 			<div
 				aria-hidden="true"
-				className="pointer-events-none absolute inset-0 z-10"
+				className="pointer-events-none absolute -inset-x-px -bottom-1 top-0 z-10"
 				style={{
 					background:
-						"linear-gradient(180deg, rgba(7,9,14,0.72) 0%, rgba(7,9,14,0.22) 26%, transparent 48%, color-mix(in srgb, var(--background) 88%, transparent) 84%, var(--background) 98%)",
+						"linear-gradient(180deg, rgba(7,9,14,0.72) 0%, rgba(7,9,14,0.22) 26%, transparent 48%, color-mix(in srgb, var(--background) 88%, transparent) 82%, var(--background) 95%)",
 				}}
+			/>
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute -inset-x-px -bottom-1 z-10 h-4 bg-background"
 			/>
 
 			<div className="pointer-events-none absolute left-4 top-[4.5rem] z-20 flex items-center gap-2.5 sm:left-8 sm:top-24 sm:gap-3">

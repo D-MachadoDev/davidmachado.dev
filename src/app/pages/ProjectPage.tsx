@@ -88,11 +88,15 @@ export function ProjectPage({
             </div>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
+              className="pointer-events-none absolute -inset-x-px -bottom-1 top-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(7,9,14,0.28) 0%, transparent 45%, color-mix(in srgb, var(--background) 85%, transparent) 86%, var(--background) 100%)",
+                  "linear-gradient(180deg, rgba(7,9,14,0.28) 0%, transparent 45%, color-mix(in srgb, var(--background) 85%, transparent) 84%, var(--background) 96%)",
               }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-px -bottom-1 h-4 bg-background"
             />
           </div>
         )}
