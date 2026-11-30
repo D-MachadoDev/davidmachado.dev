@@ -390,9 +390,9 @@ export function CinematicHeroCollage({
 				className="pointer-events-none absolute -inset-x-px -bottom-1 z-10 h-4 bg-background"
 			/>
 
-			<div className="pointer-events-none absolute left-4 top-[4.5rem] z-20 flex items-center gap-2.5 sm:left-8 sm:top-24 sm:gap-3">
+			<div className="pointer-events-none absolute left-4 top-[4.5rem] z-20 inline-flex items-center gap-2.5 rounded-lg border border-white/12 bg-[#07090e]/75 px-2.5 py-1.5 sm:left-8 sm:top-24 sm:gap-3">
 				<ProjectLogo projectId={project.id} accent={project.accent} size="md" />
-				<span className="font-sans text-lg font-medium tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] sm:text-2xl">
+				<span className="font-sans text-lg font-medium tracking-tight text-white sm:text-2xl">
 					{shortTitle}
 				</span>
 			</div>

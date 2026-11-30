@@ -53,7 +53,7 @@ export function RotatingQuote({ language }: { language: Language }) {
 					<blockquote className="text-pretty font-editorial text-[17px] italic leading-snug text-foreground/85 transition-colors duration-150 group-hover:text-foreground sm:text-[18px]">
 						“{active.text[language]}”
 					</blockquote>
-					<figcaption className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted/85">
+					<figcaption className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
 						— {attribution}
 					</figcaption>
 				</div>

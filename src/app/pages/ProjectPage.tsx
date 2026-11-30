@@ -345,14 +345,14 @@ export function ProjectPage({
             <MeshStageBackdrop accent={project.accent} />
             <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/65">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/80">
                   {t(language, "projects.tryLive")}
                 </p>
                 <p className="mt-1.5 font-sans text-xl font-medium tracking-tight text-white sm:text-2xl">
                   {project.title.split(" — ")[0]}
                 </p>
                 {project.link && (
-                  <p className="mt-1 truncate font-mono text-[11px] text-white/65">
+                  <p className="mt-1 truncate font-mono text-[11px] text-white/80">
                     {formatDemoHost(project.link)}
                   </p>
                 )}

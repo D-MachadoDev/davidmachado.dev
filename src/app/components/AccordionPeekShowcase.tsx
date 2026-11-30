@@ -74,8 +74,8 @@ function PeekRailSlice({
 						aria-hidden="true"
 						className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
 							active
-								? "bg-gradient-to-t from-black/75 via-black/25 to-black/15"
-								: "bg-gradient-to-t from-black/85 via-black/50 to-black/30"
+								? "bg-gradient-to-t from-black/80 via-black/35 to-black/15"
+								: "bg-gradient-to-t from-black/90 via-black/55 to-black/30"
 						}`}
 					/>
 				</div>
@@ -83,8 +83,10 @@ function PeekRailSlice({
 
 			<span
 				aria-hidden="true"
-				className={`pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.14em] drop-shadow [writing-mode:vertical-rl] rotate-180 transition-colors duration-200 ${
-					active ? "text-accent" : "text-white/85"
+				className={`pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded border px-1 py-1.5 font-mono text-[10px] tracking-[0.12em] [writing-mode:vertical-rl] rotate-180 transition-colors duration-200 ${
+					active
+						? "border-accent/80 bg-[#0b1324]/95 text-white"
+						: "border-white/15 bg-black/88 text-white/95"
 				}`}
 			>
 				| {stripLabel}
@@ -137,7 +139,7 @@ function ActivePeekStage({
 			</div>
 			<span
 				aria-hidden="true"
-				className="pointer-events-none absolute bottom-3 left-3.5 rounded-md border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] text-white/90"
+				className="pointer-events-none absolute bottom-3 left-3.5 rounded-md border border-white/20 bg-black/88 px-2.5 py-1 font-mono text-[10px] text-white"
 			>
 				| {stripLabel}
 			</span>
