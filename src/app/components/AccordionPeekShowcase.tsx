@@ -3,7 +3,7 @@ import type { Project, ProjectShowcaseView } from "../data/projects";
 import type { Language } from "../i18n";
 import { playStardewSelect } from "../lib/sound";
 import { MediaLightbox, useInspectGesture } from "./MediaLightbox";
-import { MeshStageBackdrop, StageImage, WindowChrome } from "./ProjectShowcase";
+import { StageImage, WindowChrome } from "./ProjectShowcase";
 
 function shortSurfaceLabel(view: ProjectShowcaseView, fallbackId: string, index: number): string {
 	if (!view.url) return `${fallbackId} · ${String(index + 1).padStart(2, "0")}`;
@@ -20,7 +20,6 @@ function AccordionPeekSlice({
 	idx,
 	active,
 	projectId,
-	accent,
 	language,
 	onActivate,
 	onHoverActivate,
@@ -31,7 +30,6 @@ function AccordionPeekSlice({
 	idx: number;
 	active: boolean;
 	projectId: string;
-	accent: string;
 	language: Language;
 	onActivate: () => void;
 	onHoverActivate: () => void;
@@ -68,14 +66,12 @@ function AccordionPeekSlice({
 					onActivate();
 				}
 			}}
-			className={`group/slice relative flex min-w-0 overflow-hidden rounded-xl border text-left transition-[flex-grow,border-color,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+			className={`group/slice relative flex min-w-0 overflow-hidden rounded-xl border text-left [contain:layout_paint] transition-[flex-grow,border-color,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
 				active
 					? "flex-[7.2] cursor-zoom-in border-foreground/20 bg-[#080b12] shadow-[0_24px_65px_-16px_rgba(0,0,0,0.65)]"
 					: "flex-[0.58] cursor-pointer border-foreground/10 bg-[#0b0e16] opacity-75 hover:border-foreground/30 hover:opacity-95"
 			}`}
 		>
-			<MeshStageBackdrop accent={accent} />
-
 			<div className="relative flex h-full w-full flex-col overflow-hidden">
 				<WindowChrome url={view.url ?? `${projectId}.app`} theme={view.theme ?? "dark"} />
 				<div className="relative flex-1 overflow-hidden">
@@ -90,7 +86,7 @@ function AccordionPeekSlice({
 					/>
 					<div
 						aria-hidden="true"
-						className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25 transition-opacity duration-400 ${
+						className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25 transition-opacity duration-250 ${
 							active ? "opacity-0" : "opacity-100"
 						}`}
 					/>
@@ -109,7 +105,7 @@ function AccordionPeekSlice({
 			{active && (
 				<span
 					aria-hidden="true"
-					className="pointer-events-none absolute bottom-3 left-3.5 rounded-md border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[10px] text-white/90 backdrop-blur-md"
+					className="pointer-events-none absolute bottom-3 left-3.5 rounded-md border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] text-white/90"
 				>
 					| {stripLabel}
 				</span>
@@ -206,7 +202,6 @@ export function AccordionPeekShowcase({
 						idx={idx}
 						active={idx === safeIndex}
 						projectId={project.id}
-						accent={project.accent}
 						language={language}
 						onActivate={() => setActiveIndex(idx)}
 						onHoverActivate={() => {

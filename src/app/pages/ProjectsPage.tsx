@@ -79,7 +79,7 @@ function ProjectCard({
       className="card-stagger group flex w-full shrink-0 flex-col sm:w-[min(78vw,34rem)] md:w-[min(45vw,42rem)]"
     >
       <Link href={`/projects/${project.id}`} onClick={() => playStardewNav()} className="tactile block">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-[border-color,box-shadow] duration-300 group-hover:border-foreground/25 group-hover:shadow-[0_22px_50px_-18px_rgba(0,0,0,0.45)] sm:aspect-auto sm:h-[min(54vh,28.5rem)]">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-colors duration-200 group-hover:border-foreground/25 sm:aspect-auto sm:h-[min(54vh,28.5rem)]">
           {project.showcase?.[0] ? (
             <ProjectThumbnailMosaic project={project} language={language} />
           ) : (
@@ -87,7 +87,7 @@ function ProjectCard({
               <MeshStageBackdrop accent={project.accent} />
               <ProjectCover
                 project={project}
-                className="relative h-full w-full opacity-95 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                className="relative h-full w-full opacity-95 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
               />
               <div
                 aria-hidden="true"
@@ -101,8 +101,8 @@ function ProjectCard({
               </div>
             </div>
           )}
-          <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-            <span className="scale-95 rounded-full border border-foreground/20 bg-background/90 px-4 py-2 font-mono text-[11px] lowercase text-foreground shadow-lg backdrop-blur-md transition-transform duration-300 group-hover:scale-100">
+          <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="scale-95 rounded-full border border-foreground/20 bg-background/95 px-4 py-2 font-mono text-[11px] lowercase text-foreground shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100">
               {t(language, "projects.viewCase")} <span aria-hidden="true">↗</span>
             </span>
           </div>

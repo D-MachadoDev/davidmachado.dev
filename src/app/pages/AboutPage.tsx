@@ -87,7 +87,7 @@ export function AboutPage({ language }: { language: Language }) {
                 width={320}
                 height={320}
                 loading="lazy"
-                className="aspect-square w-full object-cover grayscale transition-transform duration-700 ease-out hover:scale-[1.02]"
+                className="aspect-square w-full object-cover grayscale transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]"
               />
             </div>
             <p className="mt-4 font-mono text-[11px] text-muted">

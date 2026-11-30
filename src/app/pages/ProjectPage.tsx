@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { AccordionPeekShowcase } from "../components/AccordionPeekShowcase";
 import { ProjectCover } from "../components/ProjectCover";
 import { ProjectLogo } from "../components/ProjectLogo";
@@ -32,20 +32,30 @@ export function ProjectPage({
   const prevShortTitle = prev.title.split(" — ")[0];
   const next = projects[(index + 1) % projects.length];
   const nextShortTitle = next.title.split(" — ")[0];
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     prefetchProjectGallery(project);
-    const updateProgress = () => {
+    let rafId = 0;
+    const applyProgress = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(scrollable > 20 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
+      const ratio = scrollable > 20 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
     };
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
+    const scheduleProgress = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(applyProgress);
+    };
+    applyProgress();
+    window.addEventListener("scroll", scheduleProgress, { passive: true });
+    window.addEventListener("resize", scheduleProgress, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleProgress);
+      window.removeEventListener("resize", scheduleProgress);
     };
   }, [project]);
 
@@ -60,9 +70,10 @@ export function ProjectPage({
   return (
     <main id="main-content" className="pb-20">
       <div
+        ref={progressBarRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[75] h-[2px] origin-left bg-accent/85 transition-transform duration-100"
-        style={{ transform: `scaleX(${scrollProgress})` }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[75] h-[2px] origin-left bg-accent/85"
+        style={{ transform: "scaleX(0)" }}
       />
       <section aria-label={project.title} className="relative w-full overflow-hidden">
         {project.showcase && project.showcase.length >= 3 ? (

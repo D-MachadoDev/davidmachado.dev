@@ -35,12 +35,12 @@ export function TechCarousel() {
 								key={`${item.id}-${index}`}
 								aria-hidden={duplicate || undefined}
 								title={`${item.label} — ${item.detail}`}
-								className="group/tech inline-flex shrink-0 items-center gap-2 rounded-full border border-foreground/12 bg-card/80 px-3 py-1.5 font-mono text-[11px] text-foreground/85 backdrop-blur-sm transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/45 hover:text-foreground"
+								className="group/tech inline-flex shrink-0 items-center gap-2 rounded-full border border-foreground/12 bg-card/95 px-3 py-1.5 font-mono text-[11px] text-foreground/85 transition-[border-color,color] duration-150 hover:border-accent/45 hover:text-foreground"
 							>
 								<TechBadgeIcon
 									id={item.id}
 									label={item.label}
-									className="h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/tech:scale-110 group-hover/tech:opacity-100"
+									className="h-3.5 w-3.5 opacity-85 transition-opacity duration-150 group-hover/tech:opacity-100"
 								/>
 								<span>{item.label}</span>
 							</span>

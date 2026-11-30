@@ -165,50 +165,17 @@ export function MeshStageBackdrop({ accent }: { accent: string }) {
 		<div
 			aria-hidden="true"
 			className="pointer-events-none absolute inset-0 overflow-hidden"
-			style={{ backgroundColor: palette.base }}
-		>
-			<div
-				className="absolute inset-0"
-				style={{
-					backgroundImage: [
-						`radial-gradient(68% 72% at 14% 18%, ${palette.primary}52 0%, transparent 66%)`,
-						`radial-gradient(62% 66% at 86% 24%, ${palette.highlight}38 0%, transparent 64%)`,
-						`radial-gradient(70% 70% at 26% 88%, ${palette.warm}36 0%, transparent 68%)`,
-						`radial-gradient(64% 68% at 82% 84%, ${palette.deep}66 0%, transparent 68%)`,
-					].join(", "),
-				}}
-			/>
-			<div
-				className="absolute -left-24 -top-24 h-80 w-80 rounded-full opacity-40 blur-[92px]"
-				style={{ background: palette.primary }}
-			/>
-			<div
-				className="absolute -bottom-24 left-1/4 h-80 w-96 rounded-full opacity-30 blur-[104px]"
-				style={{ background: palette.warm }}
-			/>
-			<div
-				className="absolute -right-20 top-1/4 h-80 w-80 rounded-full opacity-30 blur-[96px]"
-				style={{ background: palette.deep }}
-			/>
-			<div
-				className="absolute bottom-0 right-1/4 h-64 w-72 rounded-full opacity-25 blur-[84px]"
-				style={{ background: palette.highlight }}
-			/>
-			<div
-				className="absolute inset-0 opacity-[0.15] mix-blend-overlay"
-				style={{
-					backgroundImage:
-						"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-				}}
-			/>
-			<div
-				className="absolute inset-0"
-				style={{
-					background:
-						"radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.48) 100%)",
-				}}
-			/>
-		</div>
+			style={{
+				backgroundColor: palette.base,
+				backgroundImage: [
+					`radial-gradient(64% 68% at 14% 16%, ${palette.primary}58 0%, transparent 66%)`,
+					`radial-gradient(58% 64% at 86% 22%, ${palette.highlight}42 0%, transparent 64%)`,
+					`radial-gradient(66% 68% at 24% 88%, ${palette.warm}3d 0%, transparent 68%)`,
+					`radial-gradient(62% 66% at 84% 84%, ${palette.deep}6b 0%, transparent 68%)`,
+					"radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.48) 100%)",
+				].join(", "),
+			}}
+		/>
 	);
 }
 
@@ -300,7 +267,7 @@ export function ProjectThumbnailMosaic({
 					className={
 						compact
 							? "absolute inset-x-3 bottom-0 top-3 overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-2xl"
-							: "absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[12%] sm:top-[20%]"
+							: "absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[12%] sm:top-[20%]"
 					}
 				>
 					<WindowChrome
@@ -317,7 +284,7 @@ export function ProjectThumbnailMosaic({
 				</div>
 
 				{secondary && (
-					<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-700 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-5 sm:right-5 sm:w-[54%] sm:rounded-xl">
+					<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-5 sm:right-5 sm:w-[54%] sm:rounded-xl">
 						<WindowChrome
 							url={secondary.url ?? `${project.id}.app`}
 							theme={secondary.theme ?? "light"}
@@ -542,7 +509,7 @@ function FloatingCardInspector({
 	language: Language;
 }) {
 	return (
-		<div className="rounded-xl border border-white/15 bg-[#11141c]/95 p-4 text-left shadow-[0_25px_65px_-12px_rgba(0,0,0,0.9)] backdrop-blur-md">
+		<div className="rounded-xl border border-white/15 bg-[#11141c]/98 p-4 text-left shadow-[0_25px_65px_-12px_rgba(0,0,0,0.9)]">
 			<div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
 				<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber-300">
 					{card.eyebrow[language]}
@@ -590,7 +557,7 @@ function PerspectiveFeatureStage({
 			<div className="relative mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-[1.55fr_0.85fr]">
 				<InspectableLayer
 					onInspect={() => onInspectView(0)}
-					className="w-full overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] md:group-hover/stage:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]"
+					className="w-full overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] md:group-hover/stage:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]"
 				>
 					<WindowChrome
 						url={main.url ?? "app"}
