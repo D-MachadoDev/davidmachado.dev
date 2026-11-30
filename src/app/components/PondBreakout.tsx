@@ -141,15 +141,15 @@ const LEVELS: string[][] = [
     "........................",
     ".###....###....###....##",
   ],
-  // 5: sea turtle with wide oval shell and paddling flippers
+  // 5: dome jellyfish with trailing tentacles
   [
-    "....o...............o...",
-    "...ooo....#####....ooo..",
-    "....oooo#########oooo...",
-    "......oo#########oo.....",
-    ".......###########......",
-    ".....oo...#####...oo....",
-    "..........oooo..........",
+    ".......##########.......",
+    ".....##############.....",
+    "....################....",
+    "....oo############oo....",
+    ".....o...o....o...o.....",
+    "....o....o....o....o....",
+    ".........o....o.........",
   ],
 ];
 
@@ -872,6 +872,8 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     return `${t(language, "game.level")} ${hud.stage + 1}`;
   })();
 
+  const figureTitle = t(language, FIGURE_KEYS[hud.stage % FIGURE_KEYS.length]);
+
   const powerPips: { key: string; label: string; colorClass: string }[] = [];
   if (hud.ballCount > 1) {
     powerPips.push({ key: "multi", label: t(language, "game.power.multi"), colorClass: "bg-sky-400" });
@@ -883,17 +885,27 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     powerPips.push({ key: "drone", label: t(language, "game.power.drone"), colorClass: "bg-amber-400" });
   }
 
+  const nudgePaddle = (dir: -1 | 1) => {
+    const g = game.current;
+    g.paddleX = clamp(g.paddleX + dir * 22, 0, W - g.paddleW);
+  };
+
   return (
-    <div className="pond-breakout w-[256px] rounded-lg border border-foreground/10 bg-background/88 p-3 font-mono text-[10px] lowercase shadow-xs backdrop-blur-md">
-      <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-1.5 text-muted">
+    <div className="pond-breakout w-[204px] rounded-md border border-foreground/10 bg-background/84 p-2.5 font-mono text-[10px] shadow-xs backdrop-blur-md">
+      <div className="flex items-center justify-between gap-2 border-b border-border/45 pb-1 text-muted">
         <button
           type="button"
           onClick={cycleFigure}
-          className="tactile cursor-pointer truncate text-left text-foreground transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          title={figureTitle}
+          aria-label={figureTitle}
+          className="tactile inline-flex cursor-pointer items-center gap-1.5 text-foreground/80 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {t(language, FIGURE_KEYS[hud.stage % FIGURE_KEYS.length])}
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-[1px] bg-accent" />
+          <span className="tabular-nums text-[9px] tracking-[0.14em]">
+            {String(hud.stage + 1).padStart(2, "0")}
+          </span>
         </button>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {powerPips.length > 0 && (
             <>
               <span className="sr-only">{powerPips.map((p) => p.label).join(", ")}</span>
@@ -909,7 +921,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
             </>
           )}
           <span className="sr-only">{`${t(language, "game.score")}: ${hud.score}`}</span>
-          <span aria-hidden="true" className="tabular-nums tracking-[0.2em]">
+          <span aria-hidden="true" className="tabular-nums text-[9px] tracking-[0.18em]">
             {String(hud.score).padStart(3, "0")}
           </span>
         </div>
@@ -923,10 +935,48 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         onPointerMove={movePaddle}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
-        className="mt-2 w-full cursor-crosshair outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="mt-1.5 w-full cursor-crosshair outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
-      <div className="mt-1.5 flex items-baseline justify-between gap-3 text-muted">
-        <span className={hud.mode === "won" ? "text-accent" : undefined}>{status}</span>
+      <div className="mt-1.5 flex items-center justify-between gap-2 text-muted">
+        <span className="sr-only">{status}</span>
+        <div className="flex items-center gap-1" aria-hidden="true">
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => nudgePaddle(-1)}
+            className="inline-flex h-[16px] w-[16px] items-center justify-center rounded-[2.5px] border border-foreground/22 border-b-[2px] bg-foreground/[0.03] text-foreground/70 transition-colors hover:border-foreground/45 hover:text-foreground"
+          >
+            <svg viewBox="0 0 8 8" className="h-2 w-2 fill-current" aria-hidden="true">
+              <path d="M5.5 1.5 2.5 4l3 2.5V1.5Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={act}
+            className={`inline-flex h-[16px] w-10 items-center justify-center rounded-[2.5px] border border-b-[2px] transition-colors ${
+              hud.mode === "ready" || hud.mode === "lost"
+                ? "border-foreground/30 bg-foreground/[0.05] text-foreground/80 hover:border-accent"
+                : hud.mode === "won"
+                  ? "border-accent/55 bg-accent/10 text-accent"
+                  : "border-foreground/15 bg-transparent text-foreground/45"
+            }`}
+          >
+            <svg viewBox="0 0 24 6" className="h-1.5 w-5 fill-none stroke-current" strokeWidth="1.3" aria-hidden="true">
+              <path d="M2 2.5v1.5h20V2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => nudgePaddle(1)}
+            className="inline-flex h-[16px] w-[16px] items-center justify-center rounded-[2.5px] border border-foreground/22 border-b-[2px] bg-foreground/[0.03] text-foreground/70 transition-colors hover:border-foreground/45 hover:text-foreground"
+          >
+            <svg viewBox="0 0 8 8" className="h-2 w-2 fill-current" aria-hidden="true">
+              <path d="M2.5 1.5 5.5 4l-3 2.5V1.5Z" />
+            </svg>
+          </button>
+        </div>
         <span aria-hidden="true" className="text-foreground/70">
           {Array.from({ length: hud.lives }, () => "·").join("")}
         </span>

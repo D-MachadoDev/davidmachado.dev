@@ -72,5 +72,6 @@ describe("world feeding & pellets", () => {
 		expect(world.pellets).toHaveLength(4);
 		world.seed();
 		expect(world.pellets).toHaveLength(0);
+		expect(world.jellies.length).toBeGreaterThan(0);
 	});
 });

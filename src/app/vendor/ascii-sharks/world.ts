@@ -26,20 +26,31 @@ export type SharkKind =
   | "greathammer"
   | "mako"
   | "thresher"
-  | "nurse"
-  | "turtle";
+  | "nurse";
 
-/** Which marine creatures cruise the water; size is relative to the biggest. */
+/** Which sharks swim in the water; size is relative to the biggest. */
 export type SharkSpec = { kind: SharkKind; size: number };
 
-// The landing hero: three distinct sharks plus a calm sea turtle coexisting in the reef.
+// The landing hero: four distinct sharks cruising wide orbits with room for schools and jellies.
 export const HERO_SHARKS: SharkSpec[] = [
   { kind: "classic", size: 0.96 },
   { kind: "hammerhead", size: 0.78 },
-  { kind: "turtle", size: 0.62 },
   { kind: "thresher", size: 0.64 },
   { kind: "zebra", size: 0.52 },
 ];
+
+export interface Jellyfish {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** Bell half-width in character columns. */
+  radiusCols: number;
+  period: number;
+  phase: number;
+  hue: "cyan" | "indigo" | "coral";
+}
 
 const DEFAULT_SHARKS = HERO_SHARKS;
 
@@ -118,6 +129,7 @@ export class World {
   time = 0;
   fish: Fish[] = [];
   sharks: Shark[] = [];
+  jellies: Jellyfish[] = [];
   pellets: FoodPellet[] = [];
   events: WorldEvent[] = [];
   pointer = { x: 0, y: 0, active: false };
@@ -212,6 +224,34 @@ export class World {
     // Smaller (farther) sharks draw first so the big one swims over them.
     this.sharks.sort((a, b) => a.length - b.length);
 
+    this.jellies =
+      sharkCount > 0
+        ? [
+            {
+              id: 1,
+              x: clamp(W * (W >= 760 ? 0.63 : 0.74), 80, W - 80),
+              y: H * 0.54,
+              vx: 5,
+              vy: -11,
+              radiusCols: W >= 760 ? 8.5 : 6.2,
+              period: 2.4,
+              phase: 0.25,
+              hue: "cyan",
+            },
+            {
+              id: 2,
+              x: clamp(W * (W >= 760 ? 0.84 : 0.34), 60, W - 60),
+              y: H * 0.28,
+              vx: -4.5,
+              vy: -9.5,
+              radiusCols: W >= 760 ? 6.8 : 5.2,
+              period: 2.9,
+              phase: 1.4,
+              hue: "indigo",
+            },
+          ]
+        : [];
+
     const total = this.fishCount ?? clamp(Math.round((W * H) / 6800), 55, 210);
     this.fish = [];
     while (this.fish.length < total) {
@@ -289,6 +329,7 @@ export class World {
     this.rebuildHash();
     this.stepFish(dt);
     this.stepSharks(dt);
+    this.stepJellies(dt);
     this.stepPellets(dt);
     this.respawn();
   }
@@ -571,13 +612,11 @@ export class World {
       dx += Math.cos(sh.heading + sh.wander) * 0.45;
       dy += Math.sin(sh.heading + sh.wander) * 0.45;
 
-      // Turtles swim peacefully with sharks and graze pellets instead of hunting schools.
-      const isTurtle = sh.kind === "turtle";
-      if (!isTurtle && time >= sh.retargetAt) {
+      if (time >= sh.retargetAt) {
         sh.target = this.findPrey(sh);
         sh.retargetAt = time + 0.45;
       }
-      const t = isTurtle ? null : sh.target;
+      const t = sh.target;
       let hunting = false;
       let closing = 0;
       if (t && t.alive && sh.hunger > 0.3) {
@@ -753,6 +792,39 @@ export class World {
     // Stick with the current target unless something is clearly better.
     if (sh.target && currentScore < bestScore * 1.3) return sh.target;
     return best;
+  }
+
+  private stepJellies(dt: number) {
+    const { jellies, width: W, height: H, time, tmp } = this;
+    if (jellies.length === 0 || W <= 0 || H <= 0) return;
+
+    for (const j of jellies) {
+      const p = (((time + j.phase) % j.period) + j.period) / j.period;
+      const pulse = p < 0.28 ? Math.sin((p / 0.28) * Math.PI * 0.5) : Math.max(0, 1 - (p - 0.28) / 0.72);
+      current(j.x, j.y, time * 0.5, tmp);
+
+      j.vx = j.vx * 0.985 + (Math.sin(time * 0.42 + j.id * 2.1) * 8 + tmp.x * 0.14) * dt;
+      j.vy = -8.5 - 12 * pulse + tmp.y * 0.1;
+
+      if (j.x < W * 0.12) j.vx += 8 * dt;
+      if (j.x > W * 0.92) j.vx -= 8 * dt;
+
+      // Gentle absorb if food pellet floats right against the jelly's rim
+      for (const pellet of this.pellets) {
+        if (pellet.eaten) continue;
+        if (Math.hypot(pellet.x - j.x, pellet.y - j.y) < 18) {
+          pellet.eaten = true;
+          this.events.push({ kind: "pellet_eat", x: pellet.x, y: pellet.y });
+        }
+      }
+
+      j.x = clamp(j.x + j.vx * dt, 30, Math.max(30, W - 30));
+      j.y += j.vy * dt;
+      if (j.y < -120) {
+        j.y = H + 90;
+        j.x = clamp(W * (W >= 760 ? rand(0.48, 0.9) : rand(0.2, 0.84)), 40, W - 40);
+      }
+    }
   }
 
   private stepPellets(dt: number) {

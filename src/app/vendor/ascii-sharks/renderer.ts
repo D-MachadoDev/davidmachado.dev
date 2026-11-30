@@ -357,29 +357,6 @@ const SHAPES: Record<SharkKind, SharkShape> = {
     gills: [0.14, 0.22],
     tint: [1.1, 0.96, 0.76],
   },
-  // Sea turtle: broad armored oval shell, wide sweeping front paddle flippers,
-  // zero dorsal fin, peaceful olive-emerald carapace tint.
-  turtle: {
-    halfWidth: (s) => {
-      if (s < 0.09) return 0.068 * Math.pow(Math.sin(((s / 0.09) * Math.PI) / 2), 0.7);
-      if (s < 0.16) return 0.05 + 0.02 * smoothstep(0.09, 0.16, s);
-      if (s < 0.76) {
-        const k = (s - 0.16) / 0.6;
-        return 0.055 + 0.125 * Math.sin(k * Math.PI);
-      }
-      const tailK = (s - 0.76) / 0.24;
-      return 0.05 * Math.pow(1 - tailK, 1.3);
-    },
-    pectoral: [0.22, 0.36, 0.52, 0.26],
-    falcate: false,
-    pelvic: [0.66, 0.76, 0.88, 0.14],
-    caudal: 0,
-    dorsal: [0, 0],
-    secondDorsal: [0, 0],
-    eye: [0.04, 0.08],
-    gills: [0, 0],
-    tint: [0.74, 1.12, 0.84],
-  },
 };
 
 const KINDS = Object.keys(SHAPES) as SharkKind[];
@@ -624,6 +601,7 @@ export class AsciiRenderer {
     this.drawWarmRipples();
     this.drawPellets(world);
     this.drawFish();
+    this.drawJellies(world);
     this.drawSharks(t);
   }
 
@@ -1129,6 +1107,113 @@ export class AsciiRenderer {
       const level = clamp(Math.floor(clamp(w, 0, 1) * 7.99), 0, 7);
       ctx.fillStyle = warmStyles[hotOffset + level];
       ctx.fillText(w > 0.55 ? "◦" : "·", col * cw + cw / 2, row * ch + ch / 2 + 1);
+    }
+  }
+
+  /**
+   * Jellyfish dome + trailing tentacles adapted from bas3line/ascii's jellyfish piece:
+   * a translucent bell that squeezes smoothly in ASCII outline glyphs and carries six
+   * undulating tentacles behind each stroke.
+   */
+  private drawJellies(world: World) {
+    if (world.jellies.length === 0) return;
+    const { ctx, cw, ch, cols, rows } = this;
+    const ramp = " .::=+*#%@";
+
+    for (const j of world.jellies) {
+      const p = (((world.time + j.phase) % j.period) + j.period) / j.period;
+      const sqRatio = 0.28;
+      const ease = (x: number) => x * x * (3 - 2 * x);
+      const squeeze = p < sqRatio ? ease(p / sqRatio) : 1 - ease((p - sqRatio) / (1 - sqRatio));
+
+      const halfMax = j.radiusCols * (1 - 0.22 * squeeze);
+      const heightRows = j.radiusCols * 0.74 * (1 + 0.16 * squeeze);
+      const rimRow = Math.round(j.y / ch);
+      const centerCol = j.x / cw;
+
+      const rgb = j.hue === "cyan" ? this.palette.fishTones.teal : this.palette.fishTones.indigo;
+
+      const bellAlpha = 0.56;
+      const rimColMin = Math.max(0, Math.floor(centerCol - halfMax - 1));
+      const rimColMax = Math.min(cols - 1, Math.ceil(centerCol + halfMax + 1));
+
+      // Rim fringe (' ~ ')
+      if (rimRow >= 0 && rimRow < rows) {
+        ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(bellAlpha + 0.16).toFixed(2)})`;
+        for (let c = rimColMin; c <= rimColMax; c++) {
+          const u = (c + 0.5 - centerCol) / Math.max(0.5, halfMax);
+          if (Math.abs(u) < 1) {
+            const mark = Math.abs(u) > 0.88 ? "'" : c & 1 ? "~" : "'";
+            ctx.fillText(mark, c * cw + cw / 2, rimRow * ch + ch / 2 + 1);
+          }
+        }
+      }
+
+      // Translucent half-dome bell with horseshoe crown highlight
+      const rowMin = Math.max(0, Math.floor(rimRow - heightRows - 1));
+      const rowMax = Math.min(rows - 1, rimRow - 1);
+      for (let r = rowMin; r <= rowMax; r++) {
+        const s = clamp((rimRow - r - 0.35) / Math.max(0.5, heightRows), 0, 1);
+        const wAtS = halfMax * Math.sqrt(Math.max(0, 1 - s * s)) * (1 - 0.22 * squeeze * (1 - s) ** 2);
+        if (wAtS < 0.35) continue;
+        for (let c = rimColMin; c <= rimColMax; c++) {
+          const dx = c + 0.5 - centerCol;
+          if (Math.abs(dx) > wAtS) continue;
+          const u = clamp(dx / wAtS, -0.99, 0.99);
+          const edge = Math.abs(u) > 0.84 || s > 0.86;
+          if (edge) {
+            ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(bellAlpha + 0.12).toFixed(2)})`;
+            const chOut = s > 0.86 ? (Math.abs(u) < 0.45 ? "_" : u > 0 ? "\\" : "/") : u > 0 ? ")" : "(";
+            ctx.fillText(chOut, c * cw + cw / 2, r * ch + ch / 2 + 1);
+          } else {
+            const ph = Math.asin(u);
+            const horseshoe = Math.min(Math.abs(ph - 0.58), Math.abs(ph + 0.58));
+            const ring = Math.max(0, 1 - Math.abs(Math.hypot(horseshoe / 0.38, (s - 0.44) / 0.26) - 1) * 3.4);
+            const glass = (1 - s * 0.72) * (0.28 + 0.72 * ring);
+            const idx = clamp(Math.floor(glass * (ramp.length - 1)), 1, ramp.length - 1);
+            ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(bellAlpha * (0.45 + glass * 0.7), 0.16, 0.82).toFixed(2)})`;
+            ctx.fillText(ramp[idx], c * cw + cw / 2, r * ch + ch / 2 + 1);
+          }
+        }
+      }
+
+      // 6 lagging sinuous tentacles behind the bell rim
+      const tentacleCount = 6;
+      const maxLenRows = Math.round(j.radiusCols * 1.15);
+      for (let ti = 0; ti < tentacleCount; ti++) {
+        const u = -0.82 + (1.64 * ti) / (tentacleCount - 1);
+        const lenRows = Math.round(maxLenRows * (0.72 + 0.28 * (1 - Math.abs(u))));
+        let prevCol = centerCol + u * halfMax * 0.92;
+        for (let d = 1; d <= lenRows; d++) {
+          const rr = rimRow + d;
+          if (rr < 0 || rr >= rows) continue;
+          const lagWave = Math.sin(d * 0.55 - world.time * 3.2 + j.phase + ti * 1.7);
+          const curCol =
+            centerCol + u * halfMax * (0.9 - d * 0.015) + (0.42 + d * 0.08) * lagWave;
+          const stepDx = curCol - prevCol;
+          prevCol = curCol;
+          const cc = Math.round(curCol);
+          if (cc < 0 || cc >= cols) continue;
+          const f = d / lenRows;
+          const chTentacle =
+            f > 0.85
+              ? "."
+              : f > 0.7
+                ? ":"
+                : stepDx > 0.35
+                  ? "\\"
+                  : stepDx < -0.35
+                    ? "/"
+                    : Math.abs(lagWave) > 0.65
+                      ? lagWave > 0
+                        ? ")"
+                        : "("
+                      : "|";
+          const alpha = clamp((1 - f * 0.65) * (bellAlpha + 0.05), 0.12, 0.72);
+          ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(2)})`;
+          ctx.fillText(chTentacle, cc * cw + cw / 2, rr * ch + ch / 2 + 1);
+        }
+      }
     }
   }
 

@@ -4,11 +4,11 @@ import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
-import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { Link } from "../router";
 import type { Theme } from "../theme";
 
@@ -91,9 +91,12 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               {t(language, "hero.descPost")}
             </p>
 
-            <div style={{ "--stagger-index": 4 } as CSSProperties} className="hero-stagger">
-              <TechCarousel />
-            </div>
+            <p
+              style={{ "--stagger-index": 4 } as CSSProperties}
+              className="hero-stagger mt-6 max-w-xl border-l-2 border-accent/60 pl-3 font-mono text-[11px] leading-relaxed text-foreground/85"
+            >
+              {t(language, "hero.proofLine")}
+            </p>
 
             <div
               style={{ "--stagger-index": 5 } as CSSProperties}
@@ -101,6 +104,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
             >
               <Link
                 href="/projects"
+                onClick={() => playStardewNav()}
                 className="group tactile-lift nav-underline inline-flex items-center gap-2 border-b border-foreground/20 pb-0.5 text-foreground transition-colors hover:border-foreground"
               >
                 {t(language, "hero.ctaWork")}
@@ -115,6 +119,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 href={GMAIL_COMPOSE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => playStardewSelect()}
                 className="group tactile-lift nav-underline inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground"
               >
                 {t(language, "hero.ctaContact")}
@@ -134,6 +139,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               >
                 <Link
                   href="/projects"
+                  onClick={() => playStardewNav()}
                   className="tactile-lift glow-hover inline-flex items-center gap-2 rounded-full border border-foreground/12 bg-background/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground/85 backdrop-blur-sm hover:border-emerald-400/50 hover:text-foreground"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
