@@ -9,7 +9,7 @@ import {
 } from "../components/ProjectShowcase";
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
-import { CONTACT_MAILTO } from "../lib/mailto";
+import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { Link } from "../router";
 
 const linkClass =
@@ -129,7 +129,9 @@ export function ProjectPage({
                 )}
                 {project.status === "private" && !project.link && (
                   <a
-                    href={CONTACT_MAILTO}
+                    href={GMAIL_COMPOSE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.requestWalkthrough")} <span aria-hidden="true">↗</span>
@@ -252,7 +254,12 @@ export function ProjectPage({
                 </a>
               )}
               {project.status === "private" && (
-                <a href={CONTACT_MAILTO} className={linkClass}>
+                <a
+                  href={GMAIL_COMPOSE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
                   {t(language, "projects.requestWalkthrough")}{" "}
                   <span aria-hidden="true">↗</span>
                 </a>

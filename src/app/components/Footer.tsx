@@ -1,6 +1,6 @@
 import { t, type Language } from "../i18n";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
-import { CONTACT_MAILTO } from "../lib/mailto";
+import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { CopyEmailButton } from "./CopyEmailButton";
 import { MedellinClock } from "./MedellinClock";
 
@@ -18,7 +18,12 @@ export function Footer({ language }: { language: Language }) {
 
         <nav aria-label="Footer" className="flex flex-col gap-2.5">
           <div className="flex items-center gap-3">
-            <a href={CONTACT_MAILTO} className={linkClass}>
+            <a
+              href={GMAIL_COMPOSE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
               email <span aria-hidden="true">↗</span>
             </a>
             <CopyEmailButton language={language} className={linkClass} />

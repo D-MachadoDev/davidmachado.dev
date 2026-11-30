@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { languageMeta, languageOrder, t, type Language } from "../i18n";
-import { CONTACT_EMAIL } from "../lib/mailto";
+import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { playUiClick } from "../lib/sound";
 import { useRouter } from "../router";
 import { THEME_LABELS, THEME_ORDER, type ThemePreference } from "../theme";
 import { formatDemoHost, MeshStageBackdrop } from "./ProjectShowcase";
@@ -119,6 +120,14 @@ export function CommandPalette({
 
 		const actionItems: CommandItem[] = [
 			{
+				id: "action-open-gmail",
+				group: "actions",
+				label: t(language, "contact.openGmail"),
+				hint: CONTACT_EMAIL,
+				keywords: "gmail email message contact send",
+				run: () => openExternal(GMAIL_COMPOSE_URL),
+			},
+			{
 				id: "action-copy-email",
 				group: "actions",
 				label: copiedEmail ? t(language, "action.copied") : t(language, "action.copyEmail"),
@@ -208,6 +217,7 @@ export function CommandPalette({
 
 	const execute = useCallback(
 		(item: CommandItem) => {
+			playUiClick();
 			item.run();
 			if (item.id !== "action-copy-email") {
 				onClose();

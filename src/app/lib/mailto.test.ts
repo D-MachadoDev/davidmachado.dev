@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMailtoUrl, CONTACT_EMAIL } from "./mailto";
+import { buildGmailComposeUrl, buildMailtoUrl, CONTACT_EMAIL } from "./mailto";
 
 function parseMailto(url: string) {
 	const parsed = new URL(url);
@@ -65,5 +65,12 @@ describe("buildMailtoUrl", () => {
 		expect(draft.subject).toBe("Portfolio contact — Ana & Luis");
 		expect(draft.body).toContain('Budget = 100% + "scope"');
 		expect(draft.body).toContain("Email: ana+portfolio@example.com");
+	});
+
+	it("targets avidmachado@gmail.com in Gmail compose URL", () => {
+		const url = new URL(buildGmailComposeUrl("Hello David"));
+		expect(url.hostname).toBe("mail.google.com");
+		expect(url.searchParams.get("to")).toBe(CONTACT_EMAIL);
+		expect(url.searchParams.get("su")).toBe("Hello David");
 	});
 });

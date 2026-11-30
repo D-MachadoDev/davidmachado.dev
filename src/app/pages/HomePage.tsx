@@ -3,14 +3,14 @@ import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
+import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language } from "../i18n";
-import { CONTACT_MAILTO } from "../lib/mailto";
+import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { Link } from "../router";
 import type { Theme } from "../theme";
 
-const STACK = [".NET 10", "TypeScript", "PostgreSQL", "Docker"];
 const LIVE_PROJECTS = projects.filter((project) => Boolean(project.link));
 
 export function HomePage({ language, theme }: { language: Language; theme: Theme }) {
@@ -55,7 +55,9 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
             <h1 className="mt-6 font-sans text-[clamp(56px,7.4vw,108px)] font-medium leading-[0.9] tracking-[-0.055em] text-foreground">
               David
               <br />
-              Machado
+              <span className="font-editorial text-[1.06em] font-normal tracking-[-0.02em]">
+                Machado
+              </span>
             </h1>
 
             <div className="mt-6 min-h-6">
@@ -79,16 +81,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               {t(language, "hero.descPost")}
             </p>
 
-            <p className="mt-7 font-mono text-[11px] text-muted">
-              <span className="text-muted/40">[ </span>
-              {STACK.map((tag, tagIndex) => (
-                <span key={tag}>
-                  {tagIndex > 0 && <span className="mx-2 text-muted/30">/</span>}
-                  {tag}
-                </span>
-              ))}
-              <span className="text-muted/40"> ]</span>
-            </p>
+            <TechCarousel label={t(language, "hero.techStack")} />
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-[12px]">
               <Link
@@ -101,7 +94,9 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 </span>
               </Link>
               <a
-                href={CONTACT_MAILTO}
+                href={GMAIL_COMPOSE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground"
               >
                 {t(language, "hero.ctaContact")}
@@ -113,25 +108,22 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
 
             {LIVE_PROJECTS.length > 0 && (
               <div className="mt-8 flex flex-wrap items-center gap-2">
-                <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted/80">
-                  {t(language, "hero.liveNow")}:
-                </span>
-                {LIVE_PROJECTS.map((project) => (
-                  <Link
-                    key={project.id}
-                    href={`/projects/${project.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-foreground/12 bg-background/60 px-2.5 py-1 font-mono text-[10px] lowercase text-foreground/85 backdrop-blur-sm transition-colors hover:border-foreground/40 hover:text-foreground"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    {project.title.split(" — ")[0]}
-                  </Link>
-                ))}
+                <Link
+                  href="/projects"
+                  className="tactile inline-flex items-center gap-2 rounded-full border border-foreground/12 bg-background/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground/85 backdrop-blur-sm hover:-translate-y-0.5 hover:border-emerald-400/50 hover:text-foreground"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+                  <span>
+                    {LIVE_PROJECTS.length} {t(language, "hero.liveNow")}
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </Link>
               </div>
             )}
           </div>
         </div>
 
-        <div className="pointer-events-auto absolute bottom-24 right-8 hidden xl:block">
+        <div className="fade-in pointer-events-auto absolute bottom-24 right-8 hidden xl:block">
           <PondBreakout language={language} theme={theme} />
         </div>
 
@@ -153,7 +145,12 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
             >
               linkedin <span aria-hidden="true">↗</span>
             </a>
-            <a href={CONTACT_MAILTO} className="transition-colors hover:text-foreground">
+            <a
+              href={GMAIL_COMPOSE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-foreground"
+            >
               email <span aria-hidden="true">↗</span>
             </a>
             <CopyEmailButton language={language} />
@@ -166,7 +163,10 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               cv <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <MedellinClock className="text-[10px] text-muted/80" />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted/80">
+            <span>{t(language, "contact.builtWith")}</span>
+            <MedellinClock className="text-[10px] text-muted/80" />
+          </div>
         </div>
       </div>
     </main>

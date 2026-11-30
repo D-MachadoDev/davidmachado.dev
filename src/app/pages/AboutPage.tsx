@@ -1,8 +1,10 @@
 import { CopyEmailButton } from "../components/CopyEmailButton";
+import { Reveal } from "../components/Reveal";
+import { TechBadgeIcon, resolveTechSpecs } from "../components/TechIcons";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language, type TranslationKey } from "../i18n";
-import { CONTACT_EMAIL, CONTACT_MAILTO } from "../lib/mailto";
+import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
 
 const COMPETENCIES: { labelKey: TranslationKey; items: string[] }[] = [
   {
@@ -70,19 +72,23 @@ export function AboutPage({ language }: { language: Language }) {
 
         <h1 className="mt-4 max-w-4xl text-balance font-sans text-[clamp(38px,6vw,72px)] font-medium leading-[0.98] tracking-[-0.045em]">
           {t(language, "about.heading")}{" "}
-          <span className="text-accent">{t(language, "about.headingAccent")}</span>
+          <span className="font-editorial text-[1.06em] text-accent">
+            {t(language, "about.headingAccent")}
+          </span>
         </h1>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
           <div>
-            <img
-              src="/assets/david-machado.jpg"
-              alt="David Machado"
-              width={320}
-              height={320}
-              loading="lazy"
-              className="aspect-square w-full max-w-[280px] object-cover grayscale"
-            />
+            <div className="overflow-hidden rounded-lg border border-foreground/10 max-w-[280px]">
+              <img
+                src="/assets/david-machado.jpg"
+                alt="David Machado"
+                width={320}
+                height={320}
+                loading="lazy"
+                className="aspect-square w-full object-cover grayscale transition-transform duration-700 ease-out hover:scale-[1.02]"
+              />
+            </div>
             <p className="mt-4 font-mono text-[11px] text-muted">
               David Machado · {t(language, "contact.location")}
             </p>
@@ -106,20 +112,23 @@ export function AboutPage({ language }: { language: Language }) {
           </div>
         </div>
 
-        <div className="mt-16 grid grid-cols-2 gap-6 border-y border-foreground/10 py-8 sm:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label}>
-              <p className="font-mono text-3xl tabular-nums text-foreground sm:text-4xl">
-                {stat.value.toLocaleString()}
-              </p>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
+        <Reveal className="mt-16">
+          <div className="grid grid-cols-2 gap-6 border-y border-foreground/10 py-8 sm:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label}>
+                <p className="font-mono text-3xl tabular-nums text-foreground sm:text-4xl">
+                  {stat.value.toLocaleString()}
+                </p>
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
 
-        <div className="mt-10 grid gap-2 border-b border-foreground/10 pb-8 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
+        <Reveal delayMs={40}>
+          <div className="mt-10 grid gap-2 border-b border-foreground/10 pb-8 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             {t(language, "about.education")}
           </p>
@@ -129,12 +138,14 @@ export function AboutPage({ language }: { language: Language }) {
               {t(language, "about.educationMeta")}
             </p>
           </div>
-        </div>
+          </div>
+        </Reveal>
 
-        <section
-          aria-labelledby="experience-heading"
-          className="mt-10 border-b border-foreground/10 pb-8"
-        >
+        <Reveal delayMs={60}>
+          <section
+            aria-labelledby="experience-heading"
+            className="mt-10 border-b border-foreground/10 pb-8"
+          >
           <div className="grid gap-2 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {t(language, "exp.badge")}
@@ -159,53 +170,76 @@ export function AboutPage({ language }: { language: Language }) {
               </p>
             </div>
           </div>
-        </section>
+          </section>
+        </Reveal>
 
-        <section className="mt-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-sans text-3xl tracking-tight sm:text-4xl">
-              {t(language, "about.workTitle")}
+        <Reveal delayMs={60}>
+          <section className="mt-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
+                {t(language, "about.workTitle")}
+              </h2>
+              <p className="max-w-sm text-sm text-muted">{t(language, "about.workLede")}</p>
+            </div>
+            <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
+              {WORK_ITEMS.map((item, index) => (
+                <div key={item.titleKey} className="border-t border-foreground/10 py-5">
+                  <p className="font-mono text-[10px] text-muted/65">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-2 font-sans text-lg font-medium tracking-tight">
+                    {t(language, item.titleKey)}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {t(language, item.descKey)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </Reveal>
+
+        <Reveal delayMs={80}>
+          <section className="mt-16">
+            <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
+              {t(language, "about.competencies")}
             </h2>
-            <p className="max-w-sm text-sm text-muted">{t(language, "about.workLede")}</p>
-          </div>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {WORK_ITEMS.map((item, index) => (
-              <div key={item.titleKey} className="border-t border-foreground/10 py-5">
-                <p className="font-mono text-[10px] text-muted/50">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="mt-2 font-sans text-lg font-medium tracking-tight">
-                  {t(language, item.titleKey)}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {t(language, item.descKey)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+            <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
+              {COMPETENCIES.map((group) => {
+                const iconSpecs = resolveTechSpecs(group.items);
+                return (
+                  <div key={group.labelKey} className="border-t border-foreground/10 py-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                        {t(language, group.labelKey)}
+                      </p>
+                      {iconSpecs.length > 0 && (
+                        <div className="flex items-center gap-1.5">
+                          {iconSpecs.map((spec) => (
+                            <TechBadgeIcon
+                              key={spec.id}
+                              id={spec.id}
+                              label={spec.label}
+                              className="h-3.5 w-3.5 opacity-80"
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-sm text-foreground/80">{group.items.join(" · ")}</p>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-muted/85">
+              {t(language, "about.philosophy")}: {t(language, "about.phil1Title")} ·{" "}
+              {t(language, "about.phil2Title")} · {t(language, "about.phil3Title")}
+            </p>
+          </section>
+        </Reveal>
 
-        <section className="mt-16">
-          <h2 className="font-sans text-3xl tracking-tight sm:text-4xl">
-            {t(language, "about.competencies")}
-          </h2>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {COMPETENCIES.map((group) => (
-              <div key={group.labelKey} className="border-t border-foreground/10 py-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                  {t(language, group.labelKey)}
-                </p>
-                <p className="mt-1.5 text-sm text-secondary">{group.items.join(" · ")}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-muted/80">
-            {t(language, "about.philosophy")}: {t(language, "about.phil1Title")} ·{" "}
-            {t(language, "about.phil2Title")} · {t(language, "about.phil3Title")}
-          </p>
-        </section>
-
-        <section className="mt-20 border-t border-foreground/10 pt-10">
+        <Reveal delayMs={100}>
+          <section className="mt-20 border-t border-foreground/10 pt-10">
           <h2 className="max-w-3xl text-balance font-sans text-[clamp(30px,4.4vw,52px)] font-medium leading-[1.02] tracking-[-0.04em]">
             {t(language, "about.contactTitle")}
           </h2>
@@ -214,7 +248,9 @@ export function AboutPage({ language }: { language: Language }) {
           </p>
           <div className="mt-7 flex flex-wrap items-baseline gap-4">
             <a
-              href={CONTACT_MAILTO}
+              href={GMAIL_COMPOSE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-block border-b border-foreground/20 pb-1 font-mono text-sm text-foreground transition-colors hover:border-foreground sm:text-base"
             >
               {CONTACT_EMAIL} <span aria-hidden="true">↗</span>
@@ -245,7 +281,8 @@ export function AboutPage({ language }: { language: Language }) {
               cv <span aria-hidden="true">↓</span>
             </a>
           </div>
-        </section>
+          </section>
+        </Reveal>
       </div>
     </main>
   );

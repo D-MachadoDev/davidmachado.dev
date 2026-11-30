@@ -1,6 +1,21 @@
-export const CONTACT_EMAIL = "davidmachado.dev07@gmail.com";
+export const CONTACT_EMAIL = "avidmachado@gmail.com";
 
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Portfolio contact")}`;
+
+export function buildGmailComposeUrl(subject = "Portfolio contact", body?: string): string {
+	const params = new URLSearchParams({
+		view: "cm",
+		fs: "1",
+		to: CONTACT_EMAIL,
+		su: subject,
+	});
+	if (body) {
+		params.set("body", body);
+	}
+	return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
+export const GMAIL_COMPOSE_URL = buildGmailComposeUrl("Portfolio contact — David Machado");
 
 export interface ContactDraft {
 	name: string;

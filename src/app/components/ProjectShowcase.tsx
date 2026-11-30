@@ -382,12 +382,12 @@ function StackedLayeredStage({
 }) {
 	const [back, middle, front] = feature.views;
 	return (
-		<div className="relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
+		<div className="group/stage relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
 			<MeshStageBackdrop accent={accent} />
 
 			<div className="relative mx-auto flex max-w-5xl flex-col items-center">
 				{back && (
-					<div className="w-[86%] self-end overflow-hidden rounded-t-xl border border-white/15 bg-[#11141d] opacity-85 shadow-2xl sm:w-[78%]">
+					<div className="stage-layer w-[86%] self-end overflow-hidden rounded-t-xl border border-white/15 bg-[#11141d] opacity-85 shadow-2xl group-hover/stage:-translate-y-1.5 group-hover/stage:scale-[0.99] sm:w-[78%]">
 						<WindowChrome
 							url={back.url ?? "app"}
 							theme={back.theme ?? "dark"}
@@ -402,7 +402,7 @@ function StackedLayeredStage({
 				)}
 
 				{middle && (
-					<div className="relative z-10 -mt-12 w-[92%] self-center overflow-hidden rounded-t-xl border border-white/20 bg-white shadow-[0_24px_70px_-10px_rgba(0,0,0,0.9)] sm:-mt-28 sm:w-[86%]">
+					<div className="stage-layer relative z-10 -mt-12 w-[92%] self-center overflow-hidden rounded-t-xl border border-white/20 bg-white shadow-[0_24px_70px_-10px_rgba(0,0,0,0.9)] group-hover/stage:-translate-y-0.5 sm:-mt-28 sm:w-[86%]">
 						<WindowChrome
 							url={middle.url ?? "app"}
 							theme={middle.theme ?? "light"}
@@ -417,7 +417,7 @@ function StackedLayeredStage({
 				)}
 
 				{front && (
-					<div className="relative z-20 -mt-12 w-full self-start overflow-hidden rounded-xl border border-white/25 bg-[#10131a] shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)] sm:-mt-28 sm:w-[94%]">
+					<div className="stage-layer relative z-20 -mt-12 w-full self-start overflow-hidden rounded-xl border border-white/25 bg-[#10131a] shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)] group-hover/stage:translate-y-1 group-hover/stage:scale-[1.012] sm:-mt-28 sm:w-[94%]">
 						<WindowChrome
 							url={front.url ?? "app"}
 							theme={front.theme ?? "dark"}
@@ -528,11 +528,11 @@ function CloseupArchitectureStage({
 	if (!main) return null;
 
 	return (
-		<div className="relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
+		<div className="group/stage relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
 			<MeshStageBackdrop accent={accent} />
 
 			<div className="relative mx-auto max-w-5xl">
-				<div className="overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_32px_90px_-15px_rgba(0,0,0,0.95)]">
+				<div className="stage-layer overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_32px_90px_-15px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.008]">
 					<WindowChrome
 						url={main.url ?? "app"}
 						theme={main.theme ?? "light"}
@@ -547,7 +547,7 @@ function CloseupArchitectureStage({
 
 				<div className="mt-6 grid items-end gap-5 lg:relative lg:z-10 lg:-mt-20 lg:grid-cols-[1fr_1.05fr] lg:px-6">
 					{secondary && (
-						<div className="overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.95)]">
+						<div className="stage-layer overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.95)] group-hover/stage:-translate-y-1.5">
 							<WindowChrome
 								url={secondary.url ?? "app"}
 								theme={secondary.theme ?? "light"}
@@ -562,7 +562,9 @@ function CloseupArchitectureStage({
 					)}
 
 					{feature.card && (
-						<div className={secondary ? "" : "lg:col-span-2 lg:max-w-lg lg:ml-auto"}>
+						<div
+							className={`stage-layer group-hover/stage:-translate-y-1 ${secondary ? "" : "lg:col-span-2 lg:max-w-lg lg:ml-auto"}`}
+						>
 							<FloatingCardInspector card={feature.card} language={language} />
 						</div>
 					)}
@@ -587,7 +589,7 @@ export function ProjectFeatureShowcases({
 	return (
 		<div className="space-y-16 sm:space-y-20">
 			{features.map((feature, idx) => (
-				<Reveal key={feature.id} delayMs={idx * 45}>
+				<Reveal key={feature.id} delayMs={idx * 45} variant="scale">
 					<section aria-labelledby={`feature-${feature.id}`}>
 					<div className="max-w-2xl">
 						<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
@@ -595,7 +597,7 @@ export function ProjectFeatureShowcases({
 						</p>
 						<h3
 							id={`feature-${feature.id}`}
-							className="mt-2 font-sans text-2xl font-medium tracking-[-0.03em] text-foreground sm:text-3xl"
+							className="mt-2 font-editorial text-3xl tracking-tight text-foreground sm:text-4xl"
 						>
 							{feature.title[language]}
 						</h3>

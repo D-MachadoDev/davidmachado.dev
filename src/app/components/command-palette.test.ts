@@ -24,7 +24,7 @@ const sample: CommandItem[] = [
 		id: "action-email",
 		group: "actions",
 		label: "copy email",
-		hint: "davidmachado.dev07@gmail.com",
+		hint: "avidmachado@gmail.com",
 		keywords: "contact mail",
 		run: noop,
 	},

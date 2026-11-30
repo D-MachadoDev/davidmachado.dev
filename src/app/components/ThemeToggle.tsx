@@ -1,4 +1,5 @@
 import { t, type Language } from "../i18n";
+import { playUiClick } from "../lib/sound";
 import { THEME_LABELS, THEME_ORDER, type ThemePreference } from "../theme";
 
 /**
@@ -55,7 +56,10 @@ export function ThemeToggle({
 					{index > 0 && <span className="mx-1.5 text-muted/40">/</span>}
 					<button
 						type="button"
-						onClick={() => onChange(value)}
+						onClick={() => {
+							playUiClick();
+							onChange(value);
+						}}
 						aria-pressed={value === preference}
 						className={`font-mono text-[11px] lowercase transition-colors ${
 							value === preference

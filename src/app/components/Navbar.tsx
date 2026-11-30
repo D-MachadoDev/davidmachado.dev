@@ -1,9 +1,68 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { languageOrder, t, type Language, type TranslationKey } from "../i18n";
-import { CONTACT_MAILTO } from "../lib/mailto";
+import { GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { playUiClick, toggleSoundMuted, useSoundMuted } from "../lib/sound";
 import { Link, useRouter, type Route } from "../router";
 import type { ThemePreference } from "../theme";
 import { ThemeToggle } from "./ThemeToggle";
+
+function SoundToggle({
+  language,
+  className,
+}: {
+  language: Language;
+  className?: string;
+}) {
+  const muted = useSoundMuted();
+  const label = t(language, muted ? "nav.soundOff" : "nav.soundOn");
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const nextMuted = toggleSoundMuted();
+        if (!nextMuted) playUiClick();
+      }}
+      aria-pressed={!muted}
+      aria-label={t(language, "nav.soundLabel")}
+      title={label}
+      className={`tactile inline-flex items-center justify-center rounded-full border border-foreground/12 p-1.5 text-muted transition-colors hover:border-foreground/35 hover:text-foreground ${className ?? ""}`}
+    >
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+        <title>{label}</title>
+        <path
+          d="M2.5 6.2H5L8.2 3.4V12.6L5 9.8H2.5V6.2Z"
+          stroke="currentColor"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+        {muted ? (
+          <path
+            d="M11 6L14 10M14 6L11 10"
+            stroke="currentColor"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+          />
+        ) : (
+          <>
+            <path
+              d="M10.7 5.7C11.5 6.5 11.5 9.5 10.7 10.3"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+            />
+            <path
+              d="M12.7 4.1C14.1 5.9 14.1 10.1 12.7 11.9"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+            />
+          </>
+        )}
+      </svg>
+    </button>
+  );
+}
 
 interface NavItem {
   href: string;
@@ -42,7 +101,10 @@ function LanguagePicker({
           {index > 0 && <span className="mx-1.5 text-muted/40">/</span>}
           <button
             type="button"
-            onClick={() => onChange(code)}
+            onClick={() => {
+              playUiClick();
+              onChange(code);
+            }}
             aria-pressed={code === language}
             className={`font-mono text-[11px] lowercase transition-colors ${
               code === language ? "text-foreground" : "text-muted/80 hover:text-foreground"
@@ -112,13 +174,20 @@ export function Navbar({
     };
 
     document.addEventListener("keydown", onKeyDown);
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    const onViewportChange = () => {
+      if (desktopQuery.matches) setOpen(false);
+    };
+    desktopQuery.addEventListener("change", onViewportChange);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
+      desktopQuery.removeEventListener("change", onViewportChange);
     };
   }, [open, close]);
 
   return (
+    <>
     <header className="fixed inset-x-0 top-0 z-50 border-b border-foreground/[0.06] bg-background/85 backdrop-blur-md">
       <div className="relative mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 sm:px-8">
         <Link
@@ -157,7 +226,7 @@ export function Navbar({
           })}
         </nav>
 
-        <div className="relative flex items-center gap-3.5 sm:gap-4">
+        <div className="relative flex items-center gap-2.5 sm:gap-4">
           <LanguagePicker
             language={language}
             onChange={onLanguageChange}
@@ -170,19 +239,38 @@ export function Navbar({
             onChange={onThemeChange}
             className="hidden items-center sm:flex"
           />
-          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 lg:block" />
+          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 sm:block" />
+          <SoundToggle language={language} />
+          <button
+            type="button"
+            onClick={() => {
+              playUiClick();
+              const nextLang =
+                languageOrder[(languageOrder.indexOf(language) + 1) % languageOrder.length];
+              onLanguageChange(nextLang);
+            }}
+            aria-label={t(language, "nav.language")}
+            className="tactile inline-flex items-center rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] lowercase text-muted hover:border-foreground/35 hover:text-foreground sm:hidden"
+          >
+            {language}
+          </button>
           {onOpenCommandPalette && (
             <button
               type="button"
-              onClick={onOpenCommandPalette}
+              onClick={() => {
+                playUiClick();
+                onOpenCommandPalette();
+              }}
               title="Command palette (Ctrl+K)"
-              className="hidden items-center gap-1 rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] text-muted transition-colors hover:border-foreground/35 hover:text-foreground sm:inline-flex"
+              className="tactile hidden items-center gap-1 rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] text-muted transition-colors hover:border-foreground/35 hover:text-foreground sm:inline-flex"
             >
               <span>⌘K</span>
             </button>
           )}
           <a
-            href={CONTACT_MAILTO}
+            href={GMAIL_COMPOSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground lg:inline"
           >
             {t(language, "nav.sayHi")} <span aria-hidden="true">↗</span>
@@ -190,15 +278,19 @@ export function Navbar({
           <button
             ref={triggerRef}
             type="button"
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => {
+              playUiClick();
+              setOpen((value) => !value);
+            }}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground md:hidden"
+            className="-mr-2 inline-flex min-h-[40px] items-center px-2 py-2 font-mono text-[11px] lowercase text-muted/90 transition-colors hover:text-foreground md:hidden"
           >
             {open ? t(language, "nav.closeMenu") : t(language, "nav.openMenu")}
           </button>
         </div>
       </div>
+    </header>
 
       {open && (
         <div
@@ -206,31 +298,40 @@ export function Navbar({
           role="dialog"
           aria-modal="true"
           aria-label={t(language, "a11y.mobileMenu")}
-          className="fixed inset-0 z-[60] bg-background md:hidden"
+          className="cmd-backdrop-enter fixed inset-0 z-[70] bg-background md:hidden"
         >
           <div ref={panelRef} className="flex h-dvh flex-col px-5 pb-8 pt-4">
-            <div className="flex items-center justify-between">
-              <span className="font-sans text-[15px] tracking-tight">David Machado</span>
+            <div className="flex h-10 items-center justify-between border-b border-foreground/[0.06] pb-2">
+              <span className="font-sans text-[15px] tracking-tight text-foreground">
+                David Machado
+              </span>
               <button
                 type="button"
-                onClick={close}
-                className="font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
+                onClick={() => {
+                  playUiClick();
+                  close();
+                }}
+                className="-mr-2 inline-flex min-h-[40px] items-center px-2 py-2 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
               >
                 {t(language, "nav.closeMenu")} <span aria-hidden="true">×</span>
               </button>
             </div>
 
-            <nav aria-label="Mobile" className="mt-16 flex flex-col gap-7">
+            <nav aria-label="Mobile" className="mt-10 flex flex-col gap-5">
               {NAV_ITEMS.map((item, index) => {
                 const active = isActive(route, item);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={close}
+                    onClick={() => {
+                      playUiClick();
+                      close();
+                    }}
+                    style={{ "--stagger-index": index } as CSSProperties}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-baseline gap-4 font-sans text-4xl tracking-tight transition-colors ${
-                  active ? "text-foreground" : "text-muted/80 hover:text-foreground"
+                    className={`drawer-stagger flex min-h-[48px] items-baseline gap-4 font-sans text-3xl lowercase tracking-tight transition-colors ${
+                  active ? "text-foreground" : "text-muted/85 hover:text-foreground"
                     }`}
                   >
                     <span className="font-mono text-[10px] text-muted">
@@ -242,22 +343,42 @@ export function Navbar({
               })}
             </nav>
 
-            <div className="mt-auto flex flex-col gap-5">
-              <ThemeToggle
-                language={language}
-                preference={themePreference}
-                onChange={onThemeChange}
-                className="flex items-center"
-              />
-              <div className="flex items-end justify-between gap-6">
+            <div className="mt-auto flex flex-col gap-5 border-t border-foreground/10 pt-5">
+              <div className="flex items-center justify-between gap-4">
+                <ThemeToggle
+                  language={language}
+                  preference={themePreference}
+                  onChange={onThemeChange}
+                  className="flex items-center"
+                />
+                <div className="flex items-center gap-2">
+                  <SoundToggle language={language} />
+                  {onOpenCommandPalette && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playUiClick();
+                        close();
+                        onOpenCommandPalette();
+                      }}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1 font-mono text-[11px] text-muted transition-colors hover:border-foreground/40 hover:text-foreground"
+                    >
+                      <span>⌘K</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-6">
                 <LanguagePicker
                   language={language}
                   onChange={onLanguageChange}
                   className="flex items-center"
                 />
                 <a
-                  href={CONTACT_MAILTO}
-                  className="font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
+                  href={GMAIL_COMPOSE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[36px] items-center font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
                 >
                   {t(language, "nav.sayHi")} <span aria-hidden="true">↗</span>
                 </a>
@@ -266,6 +387,6 @@ export function Navbar({
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
