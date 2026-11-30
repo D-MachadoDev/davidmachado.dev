@@ -109,10 +109,10 @@ export function MeshStageBackdrop({ accent }: { accent: string }) {
 				style={{ background: palette.highlight }}
 			/>
 			<div
-				className="absolute inset-0 opacity-[0.08] mix-blend-overlay"
+				className="absolute inset-0 opacity-[0.15] mix-blend-overlay"
 				style={{
 					backgroundImage:
-						"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+						"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
 				}}
 			/>
 			<div
@@ -174,13 +174,26 @@ export function ProjectThumbnailMosaic({
 }) {
 	const primary = project.showcase?.[0];
 	const secondary = project.showcase?.[1];
+	const shortTitle = project.title.split(" — ")[0];
 	if (!primary) return null;
 
 	return (
 		<div className="relative h-full w-full overflow-hidden bg-[#07090e]">
 			<MeshStageBackdrop accent={project.accent} />
 
-			<div className="pointer-events-none absolute right-3 top-3 z-20 hidden items-center gap-2 sm:inline-flex">
+			<div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2.5 sm:left-6 sm:top-6">
+				<span
+					className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-black/55 font-mono text-[11px] font-semibold text-white backdrop-blur-md"
+					style={{ boxShadow: `0 0 20px ${project.accent}55` }}
+				>
+					{shortTitle.slice(0, 1)}
+				</span>
+				<span className="font-sans text-lg font-medium tracking-tight text-white drop-shadow-sm sm:text-xl">
+					{shortTitle}
+				</span>
+			</div>
+
+			<div className="pointer-events-none absolute right-4 top-4 z-20 hidden items-center gap-2 sm:inline-flex">
 				{project.link && (
 					<span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-950/75 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-300 backdrop-blur-md">
 						<span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -192,8 +205,8 @@ export function ProjectThumbnailMosaic({
 				</span>
 			</div>
 
-			<div className="relative h-full w-full p-3.5 sm:p-5">
-				<div className="w-[89%] overflow-hidden rounded-lg border border-white/15 bg-[#0e1118] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.015]">
+			<div className="relative h-full w-full">
+				<div className="absolute left-[10%] top-[18%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[14%] sm:top-[20%]">
 					<WindowChrome
 						url={primary.url ?? `${project.id}.app`}
 						theme={primary.theme ?? "dark"}
@@ -207,7 +220,7 @@ export function ProjectThumbnailMosaic({
 				</div>
 
 				{secondary && (
-					<div className="absolute bottom-3.5 right-3.5 w-[64%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_32px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-700 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-4 sm:right-4">
+					<div className="absolute bottom-3.5 right-3.5 w-[56%] overflow-hidden rounded-xl border border-white/25 bg-[#0e1118] shadow-[0_32px_80px_-12px_rgba(0,0,0,0.98)] transition-transform duration-700 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-5 sm:right-5">
 						<WindowChrome
 							url={secondary.url ?? `${project.id}.app`}
 							theme={secondary.theme ?? "light"}
@@ -237,6 +250,7 @@ export function CinematicHeroCollage({
 	language: Language;
 }) {
 	const views = project.showcase ?? [];
+	const shortTitle = project.title.split(" — ")[0];
 	if (views.length < 3) return null;
 
 	const tiles = [
@@ -249,19 +263,11 @@ export function CinematicHeroCollage({
 	];
 
 	return (
-		<div className="relative h-[300px] w-full overflow-hidden bg-[#07090e] sm:h-[440px] lg:h-[520px]">
+		<div className="relative h-[340px] w-full overflow-hidden bg-[#07090e] sm:h-[460px] lg:h-[540px]">
 			<MeshStageBackdrop accent={project.accent} />
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute inset-0 z-10"
-				style={{
-					background:
-						"linear-gradient(180deg, rgba(7,9,14,0.14) 0%, rgba(7,9,14,0.06) 55%, rgba(7,9,14,0.94) 100%)",
-				}}
-			/>
 
 			<div className="absolute inset-0 flex items-center justify-center">
-				<div className="grid w-[138%] shrink-0 -rotate-[12deg] scale-[1.04] grid-cols-3 gap-4 sm:w-[126%] sm:gap-6 md:-rotate-[13deg]">
+				<div className="grid w-[138%] shrink-0 -rotate-[12deg] scale-[1.05] grid-cols-3 gap-4 sm:w-[126%] sm:gap-6 md:-rotate-[13deg]">
 					{tiles.map((view, idx) => (
 						<div
 							key={`${view.src}-${idx}`}
@@ -286,7 +292,28 @@ export function CinematicHeroCollage({
 				</div>
 			</div>
 
-			<div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-5 pb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-white/75 sm:px-8">
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-0 z-10"
+				style={{
+					background:
+						"linear-gradient(180deg, rgba(7,9,14,0.34) 0%, rgba(7,9,14,0.08) 42%, color-mix(in srgb, var(--background) 85%, transparent) 84%, var(--background) 100%)",
+				}}
+			/>
+
+			<div className="pointer-events-none absolute left-5 top-20 z-20 flex items-center gap-3 sm:left-8 sm:top-24">
+				<span
+					className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-black/55 font-mono text-xs font-semibold text-white backdrop-blur-md"
+					style={{ boxShadow: `0 0 24px ${project.accent}66` }}
+				>
+					{shortTitle.slice(0, 1)}
+				</span>
+				<span className="font-sans text-xl font-medium tracking-tight text-white drop-shadow sm:text-2xl">
+					{shortTitle}
+				</span>
+			</div>
+
+			<div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 pb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/75 sm:px-8">
 				<span>{project.architectureBadge}</span>
 				<div className="pointer-events-auto flex items-center gap-3">
 					<span className="hidden sm:inline">
@@ -297,9 +324,9 @@ export function CinematicHeroCollage({
 							href={project.link}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-black/70 px-3 py-1 font-mono text-[10px] lowercase tracking-normal text-emerald-300 backdrop-blur-md transition-colors hover:border-emerald-300 hover:bg-emerald-950/80"
+							className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-background/85 px-3 py-1 font-mono text-[10px] lowercase tracking-normal text-foreground backdrop-blur-md transition-colors hover:border-emerald-500"
 						>
-							<span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+							<span className="h-1.5 w-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
 							{t(language, "projects.demo")} <span aria-hidden="true">↗</span>
 						</a>
 					)}

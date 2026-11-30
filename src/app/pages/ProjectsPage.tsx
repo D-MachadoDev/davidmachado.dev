@@ -13,9 +13,9 @@ import { Link } from "../router";
 
 function ProjectCard({ project, language }: { project: Project; language: Language }) {
   return (
-    <article className="group flex w-full shrink-0 flex-col sm:w-[min(44vw,42rem)]">
+    <article className="group flex w-full shrink-0 flex-col sm:w-[min(48vw,48rem)]">
       <Link href={`/projects/${project.id}`} className="block">
-        <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-foreground/10 bg-card sm:h-[min(56vh,37rem)] sm:aspect-auto">
+        <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-foreground/10 bg-card sm:h-[min(64vh,42rem)] sm:aspect-auto">
           {project.showcase?.[0] ? (
             <ProjectThumbnailMosaic project={project} language={language} />
           ) : (
@@ -172,7 +172,7 @@ export function ProjectsPage({ language }: { language: Language }) {
           href={GITHUB_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="group relative flex aspect-[3/2] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] p-6 sm:aspect-auto sm:h-[min(56vh,37rem)] sm:w-[min(38vw,30rem)]"
+          className="group relative flex aspect-[3/2] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] p-6 sm:aspect-auto sm:h-[min(64vh,42rem)] sm:w-[min(40vw,34rem)]"
         >
           <MeshStageBackdrop accent="#3B82F6" />
           <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">

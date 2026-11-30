@@ -29,13 +29,35 @@ export function ProjectPage({
   const status = project.license ? `${statusLabel} · ${project.license}` : statusLabel;
 
   return (
-    <main id="main-content" className="pb-20 pt-24 sm:pt-28">
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+    <main id="main-content" className="pb-20">
+      <section aria-label={project.title} className="relative w-full overflow-hidden">
+        {project.showcase && project.showcase.length >= 3 ? (
+          <CinematicHeroCollage project={project} language={language} />
+        ) : (
+          <div className="relative h-[280px] w-full overflow-hidden bg-[#07090e] sm:h-[380px] lg:h-[440px]">
+            <MeshStageBackdrop accent={project.accent} />
+            <ProjectCover
+              project={project}
+              className="relative h-full w-full opacity-90 mix-blend-screen"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(7,9,14,0.28) 0%, transparent 45%, color-mix(in srgb, var(--background) 85%, transparent) 86%, var(--background) 100%)",
+              }}
+            />
+          </div>
+        )}
+      </section>
+
+      <div className="mx-auto max-w-[1200px] px-5 pt-6 sm:px-8 sm:pt-8">
         <Link href="/projects" className={linkClass}>
           <span aria-hidden="true">←</span> {t(language, "projects.back")}
         </Link>
 
-        <header className="mt-10 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
+        <header className="mt-8 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {t(language, "projects.caseStudy")}{" "}
@@ -118,15 +140,7 @@ export function ProjectPage({
           </dl>
         </header>
 
-        <div className="mt-12 overflow-hidden border border-foreground/10 sm:mt-16">
-          {project.showcase && project.showcase.length >= 3 ? (
-            <CinematicHeroCollage project={project} language={language} />
-          ) : (
-            <ProjectCover project={project} className="aspect-[21/9] w-full" />
-          )}
-        </div>
-
-        <div className="mt-14 grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+        <div className="mt-14 grid gap-12 border-t border-foreground/10 pt-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <div>
             <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               01 / {t(language, "projects.overview")}
