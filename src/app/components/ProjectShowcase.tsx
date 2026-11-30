@@ -53,6 +53,10 @@ export function StageImage({
 				}
 			: undefined;
 
+	const priorityAttr = priority
+		? ({ fetchpriority: priority } as Record<string, string>)
+		: undefined;
+
 	return (
 		<div className={`relative overflow-hidden bg-[#0c1018] ${wrapperClassName ?? ""}`}>
 			{!loaded && (
@@ -67,7 +71,7 @@ export function StageImage({
 				alt={alt}
 				loading={loading}
 				decoding="async"
-				fetchPriority={priority}
+				{...priorityAttr}
 				style={inlineStyle}
 				onLoad={() => setLoadedSrc(src)}
 				onError={() => setLoadedSrc(src)}
@@ -451,7 +455,7 @@ function StackedLayeredStage({
 						<StageImage
 							src={back.src}
 							alt={back.alt[language]}
-							loading="lazy"
+							loading="eager"
 							className="block aspect-[16/9] w-full object-cover object-top"
 						/>
 					</InspectableLayer>

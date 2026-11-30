@@ -15,7 +15,7 @@ function shortSurfaceLabel(view: ProjectShowcaseView, fallbackId: string, index:
 	return cleaned.split(".")[0] || `${fallbackId} ${index + 1}`;
 }
 
-function AccordionPeekSlice({
+function PeekRailSlice({
 	view,
 	idx,
 	active,
@@ -24,7 +24,6 @@ function AccordionPeekSlice({
 	onActivate,
 	onHoverActivate,
 	onCancelHover,
-	onInspect,
 }: {
 	view: ProjectShowcaseView;
 	idx: number;
@@ -34,11 +33,8 @@ function AccordionPeekSlice({
 	onActivate: () => void;
 	onHoverActivate: () => void;
 	onCancelHover: () => void;
-	onInspect: () => void;
 }) {
 	const stripLabel = shortSurfaceLabel(view, projectId, idx);
-	const baseScale = view.focalScale && view.focalScale > 1 ? view.focalScale : undefined;
-	const gesture = useInspectGesture(onInspect);
 
 	return (
 		<button
@@ -50,26 +46,17 @@ function AccordionPeekSlice({
 					onHoverActivate();
 				}
 			}}
-			onPointerDown={gesture.onPointerDown}
-			onPointerMove={gesture.onPointerMove}
-			onPointerUp={gesture.onPointerUp}
-			onPointerCancel={gesture.onPointerCancel}
-			onPointerLeave={() => {
-				onCancelHover();
-				gesture.onPointerLeave();
-			}}
-			onDoubleClick={gesture.onDoubleClick}
+			onPointerLeave={onCancelHover}
 			onClick={() => {
-				if (gesture.consumeHoldTrigger()) return;
 				if (!active) {
 					playStardewSelect();
 					onActivate();
 				}
 			}}
-			className={`group/slice relative flex min-w-0 overflow-hidden rounded-xl border text-left [contain:layout_paint] transition-[flex-grow,border-color,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+			className={`group/slice relative flex h-full w-[52px] shrink-0 overflow-hidden rounded-xl border text-left transition-[border-color,opacity] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
 				active
-					? "flex-[7.2] cursor-zoom-in border-foreground/20 bg-[#080b12] shadow-[0_24px_65px_-16px_rgba(0,0,0,0.65)]"
-					: "flex-[0.58] cursor-pointer border-foreground/10 bg-[#0b0e16] opacity-75 hover:border-foreground/30 hover:opacity-95"
+					? "border-accent/65 bg-[#080b12] opacity-100"
+					: "cursor-pointer border-foreground/10 bg-[#0b0e16] opacity-70 hover:border-foreground/35 hover:opacity-100"
 			}`}
 		>
 			<div className="relative flex h-full w-full flex-col overflow-hidden">
@@ -77,39 +64,83 @@ function AccordionPeekSlice({
 				<div className="relative flex-1 overflow-hidden">
 					<StageImage
 						src={view.src}
-						alt={view.alt[language]}
+						alt=""
 						loading={idx < 3 ? "eager" : "lazy"}
 						focalPoint={view.focalPoint}
-						focalScale={baseScale}
 						wrapperClassName="h-full w-full"
 						className="h-full w-full object-cover object-top"
 					/>
 					<div
 						aria-hidden="true"
-						className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25 transition-opacity duration-250 ${
-							active ? "opacity-0" : "opacity-100"
+						className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
+							active
+								? "bg-gradient-to-t from-black/75 via-black/25 to-black/15"
+								: "bg-gradient-to-t from-black/85 via-black/50 to-black/30"
 						}`}
 					/>
 				</div>
 			</div>
 
-			{!active && (
-				<span
-					aria-hidden="true"
-					className="pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.14em] text-white/85 drop-shadow [writing-mode:vertical-rl] rotate-180"
-				>
-					| {stripLabel}
-				</span>
-			)}
+			<span
+				aria-hidden="true"
+				className={`pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.14em] drop-shadow [writing-mode:vertical-rl] rotate-180 transition-colors duration-200 ${
+					active ? "text-accent" : "text-white/85"
+				}`}
+			>
+				| {stripLabel}
+			</span>
+		</button>
+	);
+}
 
-			{active && (
-				<span
-					aria-hidden="true"
-					className="pointer-events-none absolute bottom-3 left-3.5 rounded-md border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] text-white/90"
-				>
-					| {stripLabel}
-				</span>
-			)}
+function ActivePeekStage({
+	view,
+	idx,
+	projectId,
+	language,
+	onInspect,
+}: {
+	view: ProjectShowcaseView;
+	idx: number;
+	projectId: string;
+	language: Language;
+	onInspect: () => void;
+}) {
+	const stripLabel = shortSurfaceLabel(view, projectId, idx);
+	const baseScale = view.focalScale && view.focalScale > 1 ? view.focalScale : undefined;
+	const gesture = useInspectGesture(onInspect);
+
+	return (
+		<button
+			type="button"
+			aria-label={`${view.caption[language]}`}
+			onPointerDown={gesture.onPointerDown}
+			onPointerMove={gesture.onPointerMove}
+			onPointerUp={gesture.onPointerUp}
+			onPointerCancel={gesture.onPointerCancel}
+			onPointerLeave={gesture.onPointerLeave}
+			onDoubleClick={gesture.onDoubleClick}
+			className="relative flex h-full min-w-0 flex-1 cursor-zoom-in flex-col overflow-hidden rounded-xl border border-foreground/20 bg-[#080b12] text-left shadow-[0_24px_65px_-16px_rgba(0,0,0,0.65)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+		>
+			<WindowChrome url={view.url ?? `${projectId}.app`} theme={view.theme ?? "dark"} />
+			<div key={view.src} className="page-enter relative flex-1 overflow-hidden">
+				<StageImage
+					src={view.src}
+					alt={view.alt[language]}
+					loading="eager"
+					priority="high"
+					focalPoint={view.focalPoint}
+					focalScale={baseScale}
+					wrapperClassName="h-full w-full"
+					className="h-full w-full object-cover object-top"
+				/>
+			</div>
+			<span
+				aria-hidden="true"
+				className="pointer-events-none absolute bottom-3 left-3.5 rounded-md border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] text-white/90"
+			>
+				| {stripLabel}
+			</span>
 		</button>
 	);
 }
@@ -154,9 +185,9 @@ function MobilePeekCard({
 }
 
 /**
- * Interactive Accordion Peek Gallery (desktop) + horizontal snap strip (mobile).
- * Automatically expands hovered panels smoothly and opens a blurred lightbox
- * on double-click or press-and-hold.
+ * Zero-CLS Peek Gallery (desktop) + horizontal snap strip (mobile).
+ * Uses a fixed main viewport + fixed-width vertical peek rails so hovering
+ * swaps the preview cleanly via compositor transforms with zero layout shift (CLS = 0).
  */
 export function AccordionPeekShowcase({
 	project,
@@ -193,28 +224,37 @@ export function AccordionPeekShowcase({
 				</span>
 			</div>
 
-			{/* Desktop Accordion Expanding Peek Strip */}
+			{/* Fixed-geometry main stage + vertical peek rail (0.000 CLS on hover) */}
 			<div className="hidden h-[400px] gap-2.5 md:flex lg:h-[470px]">
-				{views.map((view, idx) => (
-					<AccordionPeekSlice
-						key={view.src}
-						view={view}
-						idx={idx}
-						active={idx === safeIndex}
-						projectId={project.id}
-						language={language}
-						onActivate={() => setActiveIndex(idx)}
-						onHoverActivate={() => {
-							clearHoverTimer();
-							hoverTimerRef.current = window.setTimeout(() => {
-								hoverTimerRef.current = null;
-								setActiveIndex(idx);
-							}, 40);
-						}}
-						onCancelHover={clearHoverTimer}
-						onInspect={() => setLightboxIndex(idx)}
-					/>
-				))}
+				<ActivePeekStage
+					view={activeView}
+					idx={safeIndex}
+					projectId={project.id}
+					language={language}
+					onInspect={() => setLightboxIndex(safeIndex)}
+				/>
+
+				<div className="flex h-full shrink-0 gap-2">
+					{views.map((view, idx) => (
+						<PeekRailSlice
+							key={view.src}
+							view={view}
+							idx={idx}
+							active={idx === safeIndex}
+							projectId={project.id}
+							language={language}
+							onActivate={() => setActiveIndex(idx)}
+							onHoverActivate={() => {
+								clearHoverTimer();
+								hoverTimerRef.current = window.setTimeout(() => {
+									hoverTimerRef.current = null;
+									setActiveIndex(idx);
+								}, 35);
+							}}
+							onCancelHover={clearHoverTimer}
+						/>
+					))}
+				</div>
 			</div>
 
 			{/* Mobile horizontal snap peek */}

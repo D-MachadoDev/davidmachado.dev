@@ -9,7 +9,6 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { flushSync } from "react-dom";
 
 export type Route =
   | { name: "home" }
@@ -75,34 +74,9 @@ export function RouterProvider({
   const navigate = useCallback((to: string) => {
     if (to === window.location.pathname + window.location.search) return;
 
-    const commit = () => {
-      window.history.pushState({}, "", to);
-      setPath(to);
-      window.scrollTo(0, 0);
-    };
-
-    const reduceMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const startTransition = (
-      document as Document & {
-        startViewTransition?: (update: () => void) => { finished?: Promise<void> };
-      }
-    ).startViewTransition;
-
-    if (typeof startTransition !== "function" || reduceMotion) {
-      commit();
-      return;
-    }
-
-    const root = document.documentElement;
-    root.dataset.transition = "route";
-    const transition = startTransition.call(document, () => {
-      flushSync(commit);
-    });
-    transition?.finished?.finally(() => {
-      delete root.dataset.transition;
-    });
+    window.history.pushState({}, "", to);
+    setPath(to);
+    window.scrollTo(0, 0);
   }, []);
 
   const value = useMemo<RouterValue>(
