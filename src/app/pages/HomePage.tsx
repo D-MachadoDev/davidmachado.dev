@@ -4,6 +4,7 @@ import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
+import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language } from "../i18n";
@@ -91,12 +92,9 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               {t(language, "hero.descPost")}
             </p>
 
-            <p
-              style={{ "--stagger-index": 4 } as CSSProperties}
-              className="hero-stagger mt-6 max-w-xl border-l-2 border-accent/60 pl-3 font-mono text-[11px] leading-relaxed text-foreground/85"
-            >
-              {t(language, "hero.proofLine")}
-            </p>
+            <div style={{ "--stagger-index": 4 } as CSSProperties} className="hero-stagger">
+              <TechCarousel />
+            </div>
 
             <div
               style={{ "--stagger-index": 5 } as CSSProperties}

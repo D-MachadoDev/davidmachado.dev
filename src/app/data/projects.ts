@@ -11,6 +11,9 @@ export interface ProjectShowcaseView {
 	src: string;
 	url?: string;
 	theme?: "dark" | "light";
+	/** Optional CSS object-position (e.g. "50% 68%") and scale for sparse whitespace captures. */
+	focalPoint?: string;
+	focalScale?: number;
 	alt: Record<Language, string>;
 	caption: Record<Language, string>;
 }
@@ -297,6 +300,8 @@ export const projects: Project[] = [
 				src: "/images/zentric/zentric-corporate.webp",
 				url: "zentric.me/acceso-corporativo",
 				theme: "light",
+				focalPoint: "50% 78%",
+				focalScale: 1.42,
 				alt: {
 					en: "Zentric multi-role RBAC login station for Seller, Logistics, Supervisor, and Admin",
 					es: "Estación operativa RBAC de Zentric para Vendedor, Logística, Supervisor y Admin",
@@ -463,6 +468,8 @@ export const projects: Project[] = [
 						src: "/images/zentric/zentric-corporate.webp",
 						url: "zentric.me/acceso-corporativo",
 						theme: "light",
+						focalPoint: "50% 78%",
+						focalScale: 1.42,
 						alt: {
 							en: "Zentric corporate RBAC console selector for Seller, Logistics, Supervisor, and Admin",
 							es: "Estación operativa RBAC de Zentric para Vendedor, Logística, Supervisor y Admin",

@@ -18,6 +18,8 @@ export function StageImage({
 	alt,
 	loading = "lazy",
 	priority,
+	focalPoint,
+	focalScale,
 	wrapperClassName,
 	className,
 }: {
@@ -25,6 +27,8 @@ export function StageImage({
 	alt: string;
 	loading?: "eager" | "lazy";
 	priority?: "high" | "auto";
+	focalPoint?: string;
+	focalScale?: number;
 	wrapperClassName?: string;
 	className: string;
 }) {
@@ -39,8 +43,17 @@ export function StageImage({
 		}
 	}, [src]);
 
+	const inlineStyle =
+		focalPoint || focalScale
+			? {
+					objectPosition: focalPoint ?? "50% 50%",
+					transformOrigin: focalPoint ?? "50% 50%",
+					transform: focalScale ? `scale(${focalScale})` : undefined,
+				}
+			: undefined;
+
 	return (
-		<div className={`relative bg-[#0c1018] ${wrapperClassName ?? ""}`}>
+		<div className={`relative overflow-hidden bg-[#0c1018] ${wrapperClassName ?? ""}`}>
 			{!loaded && (
 				<div
 					aria-hidden="true"
@@ -54,6 +67,7 @@ export function StageImage({
 				loading={loading}
 				decoding="async"
 				fetchPriority={priority}
+				style={inlineStyle}
 				onLoad={() => setLoadedSrc(src)}
 				onError={() => setLoadedSrc(src)}
 				className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
@@ -517,8 +531,8 @@ function PerspectiveFeatureStage({
 		<div className="relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-14">
 			<MeshStageBackdrop accent={accent} />
 
-			<div className="relative mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-[1.55fr_0.85fr]">
-				<div className="overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] md:hover:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]">
+			<div className="relative mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-[1.65fr_0.9fr]">
+				<div className="overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_32px_80px_-16px_rgba(0,0,0,0.92)] transition-transform duration-500 ease-out hover:scale-[1.015]">
 					<WindowChrome
 						url={main.url ?? "app"}
 						theme={main.theme ?? "dark"}
@@ -527,12 +541,14 @@ function PerspectiveFeatureStage({
 						src={main.src}
 						alt={main.alt[language]}
 						loading="lazy"
+						focalPoint={main.focalPoint}
+						focalScale={main.focalScale}
 						className="block h-auto w-full object-cover"
 					/>
 				</div>
 
 				{feature.card && (
-					<div className="relative z-10 lg:-ml-10">
+					<div className="relative z-10">
 						<FloatingCardInspector card={feature.card} language={language} />
 					</div>
 				)}
@@ -572,6 +588,8 @@ function CloseupArchitectureStage({
 						src={main.src}
 						alt={main.alt[language]}
 						loading="lazy"
+						focalPoint={main.focalPoint}
+						focalScale={main.focalScale}
 						className="block h-auto w-full object-cover"
 					/>
 				</div>
@@ -587,6 +605,8 @@ function CloseupArchitectureStage({
 								src={secondary.src}
 								alt={secondary.alt[language]}
 								loading="lazy"
+								focalPoint={secondary.focalPoint}
+								focalScale={secondary.focalScale}
 								className="block aspect-[16/10] w-full object-cover object-top"
 							/>
 						</div>
