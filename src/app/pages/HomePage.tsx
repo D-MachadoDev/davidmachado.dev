@@ -4,16 +4,14 @@ import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
+import { RotatingQuote } from "../components/RotatingQuote";
 import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
-import { projects } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { Link } from "../router";
 import type { Theme } from "../theme";
-
-const LIVE_PROJECTS = projects.filter((project) => Boolean(project.link));
 
 export function HomePage({ language, theme }: { language: Language; theme: Theme }) {
   const subtitles = [
@@ -130,24 +128,9 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               </a>
             </div>
 
-            {LIVE_PROJECTS.length > 0 && (
-              <div
-                style={{ "--stagger-index": 6 } as CSSProperties}
-                className="hero-stagger mt-8 flex flex-wrap items-center gap-2"
-              >
-                <Link
-                  href="/projects"
-                  onClick={() => playStardewNav()}
-                  className="tactile-lift glow-hover inline-flex items-center gap-2 rounded-full border border-foreground/12 bg-background/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground/85 backdrop-blur-sm hover:border-emerald-400/50 hover:text-foreground"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-                  <span>
-                    {LIVE_PROJECTS.length} {t(language, "hero.liveNow")}
-                  </span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            )}
+            <div style={{ "--stagger-index": 6 } as CSSProperties} className="hero-stagger">
+              <RotatingQuote language={language} />
+            </div>
           </div>
         </div>
 

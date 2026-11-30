@@ -131,8 +131,16 @@ function Site({
   );
 }
 
-export default function App() {
-  const [language, setLanguage] = useState<Language>(detectLanguage);
+export default function App({
+  initialPath,
+  initialLanguage,
+}: {
+  initialPath?: string;
+  initialLanguage?: Language;
+} = {}) {
+  const [language, setLanguage] = useState<Language>(
+    () => initialLanguage ?? detectLanguage(),
+  );
   const [themePreference, setThemePreference] =
     useState<ThemePreference>(readStoredTheme);
   const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
@@ -199,7 +207,7 @@ export default function App() {
   }, []);
 
   return (
-    <RouterProvider>
+    <RouterProvider initialPath={initialPath}>
       <Site
         language={language}
         onLanguageChange={setLanguage}

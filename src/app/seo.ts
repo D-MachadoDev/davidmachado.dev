@@ -127,7 +127,111 @@ function replaceRequired(
 	return html.replace(pattern, replacement);
 }
 
-export function applySeoToHtml(template: string, meta: SeoMetadata): string {
+export function buildStructuredData(
+	route: Route,
+	language: Language,
+): Record<string, unknown> {
+	const meta = getSeoMetadata(route, language);
+	const personRef = { "@id": `${SITE_URL}/#person` };
+
+	if (route.name === "project") {
+		const project = projects.find((entry) => entry.id === route.id);
+		const shortTitle = project ? project.title.split(" — ")[0] : meta.title;
+		return {
+			"@context": "https://schema.org",
+			"@graph": [
+				{
+					"@type": project?.github ? "SoftwareSourceCode" : "SoftwareApplication",
+					name: project?.title ?? shortTitle,
+					description: meta.description,
+					url: meta.canonical,
+					...(project?.github ? { codeRepository: project.github } : {}),
+					...(project?.tags ? { programmingLanguage: project.tags } : {}),
+					author: personRef,
+				},
+				{
+					"@type": "BreadcrumbList",
+					itemListElement: [
+						{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+						{ "@type": "ListItem", position: 2, name: "Projects", item: `${SITE_URL}/projects` },
+						{ "@type": "ListItem", position: 3, name: shortTitle, item: meta.canonical },
+					],
+				},
+			],
+		};
+	}
+
+	if (route.name === "projects") {
+		return {
+			"@context": "https://schema.org",
+			"@type": "CollectionPage",
+			name: meta.title,
+			description: meta.description,
+			url: meta.canonical,
+			mainEntity: {
+				"@type": "ItemList",
+				itemListElement: projects.map((project, idx) => ({
+					"@type": "ListItem",
+					position: idx + 1,
+					name: project.title,
+					url: `${SITE_URL}/projects/${project.id}`,
+				})),
+			},
+		};
+	}
+
+	return {
+		"@context": "https://schema.org",
+		"@type": route.name === "gallery" ? "CollectionPage" : "ProfilePage",
+		name: meta.title,
+		description: meta.description,
+		url: meta.canonical,
+		mainEntity: personRef,
+	};
+}
+
+export function buildSitemapXml(
+	lastmod = new Date().toISOString().slice(0, 10),
+): string {
+	const urls = staticRoutes
+		.map(({ path, route }) => {
+			const priority =
+				route.name === "home"
+					? "1.0"
+					: route.name === "projects" || route.name === "about"
+						? "0.9"
+						: route.name === "project"
+							? "0.8"
+							: "0.7";
+			const loc = `${SITE_URL}${path === "/" ? "/" : path}`;
+			return [
+				"  <url>",
+				`    <loc>${escapeHtml(loc)}</loc>`,
+				`    <lastmod>${lastmod}</lastmod>`,
+				"    <changefreq>weekly</changefreq>",
+				`    <priority>${priority}</priority>`,
+				"  </url>",
+			].join("\n");
+		})
+		.join("\n");
+
+	return [
+		'<?xml version="1.0" encoding="UTF-8"?>',
+		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+		urls,
+		"</urlset>",
+		"",
+	].join("\n");
+}
+
+export function applySeoToHtml(
+	template: string,
+	meta: SeoMetadata,
+	options?: {
+		ssrHtml?: string;
+		structuredData?: Record<string, unknown>;
+	},
+): string {
 	let html = template;
 	const title = escapeHtml(meta.title);
 	const description = escapeHtml(meta.description);
@@ -207,6 +311,19 @@ export function applySeoToHtml(template: string, meta: SeoMetadata): string {
 		`<meta name="twitter:image" content="${image}" />`,
 		"twitter:image",
 	);
+
+	if (options?.structuredData) {
+		const safeJson = JSON.stringify(options.structuredData).replaceAll("<", "\\u003c");
+		const ldTag = `    <script type="application/ld+json" data-route-seo="true">${safeJson}</script>\n  </head>`;
+		html = html.replace(/<\/head>/, ldTag);
+	}
+
+	if (options?.ssrHtml !== undefined) {
+		html = html.replace(
+			/<div id="root"><\/div>/,
+			() => `<div id="root">${options.ssrHtml}</div>`,
+		);
+	}
 
 	return html;
 }

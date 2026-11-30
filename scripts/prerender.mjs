@@ -1,5 +1,7 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
 
 const root = process.cwd();
@@ -14,15 +16,23 @@ const server = await createServer({
 });
 
 try {
-	const { applySeoToHtml, getSeoMetadata, staticRoutes } = await server.ssrLoadModule(
-		"/src/app/seo.ts",
-	);
+	const [{ default: App }, { applySeoToHtml, buildSitemapXml, buildStructuredData, getSeoMetadata, staticRoutes }] =
+		await Promise.all([
+			server.ssrLoadModule("/src/app/App.tsx"),
+			server.ssrLoadModule("/src/app/seo.ts"),
+		]);
 	const template = await readFile(join(dist, "index.html"), "utf8");
 	const generated = [];
 
 	for (const { path, route } of staticRoutes) {
 		const meta = getSeoMetadata(route, "en");
-		const html = applySeoToHtml(template, meta);
+		const ssrHtml = renderToString(
+			createElement(App, { initialPath: path, initialLanguage: "en" }),
+		);
+		const html = applySeoToHtml(template, meta, {
+			ssrHtml,
+			structuredData: buildStructuredData(route, "en"),
+		});
 		const output =
 			path === "/"
 				? join(dist, "index.html")
@@ -33,7 +43,11 @@ try {
 		generated.push(path);
 	}
 
-	console.log(`Generated ${generated.length} static SEO documents: ${generated.join(", ")}`);
+	await writeFile(join(dist, "sitemap.xml"), buildSitemapXml(), "utf8");
+
+	console.log(
+		`Prerendered ${generated.length} full-HTML SSR SEO documents + sitemap.xml: ${generated.join(", ")}`,
+	);
 } finally {
 	await server.close();
 }

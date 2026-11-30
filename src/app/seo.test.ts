@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
 	applySeoToHtml,
+	buildSitemapXml,
+	buildStructuredData,
 	getSeoMetadata,
 	OG_IMAGE_URL,
 	routePath,
@@ -24,6 +26,9 @@ const template = `<!doctype html>
     <meta name="twitter:description" content="Old description" />
     <meta name="twitter:image" content="https://old.example/image.png" />
   </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>`;
 
 describe("routePath", () => {
@@ -95,5 +100,23 @@ describe("applySeoToHtml", () => {
 		expect(() => applySeoToHtml("<title>Only title</title>", getSeoMetadata({ name: "home" }, "en"))).toThrow(
 			"SEO template is missing description",
 		);
+	});
+
+	it("injects SSR HTML and route structured data plus builds a complete sitemap", () => {
+		const route = { name: "project", id: "zentric" } as const;
+		const meta = getSeoMetadata(route, "en");
+		const html = applySeoToHtml(template, meta, {
+			ssrHtml: "<h1>Zentric</h1>",
+			structuredData: buildStructuredData(route, "en"),
+		});
+
+		expect(html).toContain('<div id="root"><h1>Zentric</h1></div>');
+		expect(html).toContain('data-route-seo="true"');
+		expect(html).toContain("SoftwareSourceCode");
+
+		const sitemap = buildSitemapXml("2026-11-30");
+		expect(sitemap).toContain(`<loc>${SITE_URL}/projects/zentric</loc>`);
+		expect(sitemap).toContain(`<loc>${SITE_URL}/about</loc>`);
+		expect(sitemap).toContain("<lastmod>2026-11-30</lastmod>");
 	});
 });
