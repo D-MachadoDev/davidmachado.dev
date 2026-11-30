@@ -1,4 +1,10 @@
 import { ProjectCover } from "../components/ProjectCover";
+import {
+  CinematicHeroCollage,
+  formatDemoHost,
+  MeshStageBackdrop,
+  ProjectFeatureShowcases,
+} from "../components/ProjectShowcase";
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { CONTACT_MAILTO } from "../lib/mailto";
@@ -16,10 +22,11 @@ export function ProjectPage({
 }) {
   const index = projects.findIndex((entry) => entry.id === project.id);
   const next = projects[(index + 1) % projects.length];
-  const status =
+  const statusLabel =
     project.status === "open_source"
       ? t(language, "projects.statusOpenSource")
       : t(language, "projects.statusPrivate");
+  const status = project.license ? `${statusLabel} · ${project.license}` : statusLabel;
 
   return (
     <main id="main-content" className="pb-20 pt-24 sm:pt-28">
@@ -40,6 +47,45 @@ export function ProjectPage({
             <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted">
               {project.summary[language]}
             </p>
+            {(project.link || project.github || project.status === "private") && (
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                {project.link && (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex max-w-full items-center gap-2.5 rounded-full bg-foreground px-4.5 py-2.5 font-mono text-[11px] lowercase text-background shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-90"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+                    <span className="shrink-0 font-medium">{t(language, "projects.demo")}</span>
+                    <span className="truncate text-[10px] opacity-70">
+                      · {formatDemoHost(project.link)}
+                    </span>
+                    <span aria-hidden="true" className="shrink-0">
+                      ↗
+                    </span>
+                  </a>
+                )}
+                {project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground transition-colors hover:border-foreground/45"
+                  >
+                    {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {project.status === "private" && !project.link && (
+                  <a
+                    href={CONTACT_MAILTO}
+                    className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground transition-colors hover:border-foreground/45"
+                  >
+                    {t(language, "projects.requestWalkthrough")} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5 self-end border-t border-foreground/10 pt-6 font-mono text-[11px]">
@@ -73,7 +119,11 @@ export function ProjectPage({
         </header>
 
         <div className="mt-12 overflow-hidden border border-foreground/10 sm:mt-16">
-          <ProjectCover project={project} className="aspect-[21/9] w-full" />
+          {project.showcase && project.showcase.length >= 3 ? (
+            <CinematicHeroCollage project={project} language={language} />
+          ) : (
+            <ProjectCover project={project} className="aspect-[21/9] w-full" />
+          )}
         </div>
 
         <div className="mt-14 grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
@@ -167,7 +217,95 @@ export function ProjectPage({
           </aside>
         </div>
 
-        <div className="mt-20 border-t border-foreground/10 pt-8">
+        {project.featureShowcases && project.featureShowcases.length > 0 ? (
+          <section className="mt-16 border-t border-foreground/10 pt-12">
+            <h2 className="mb-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+              06 / {t(language, "projects.liveViews")}
+            </h2>
+            <ProjectFeatureShowcases
+              features={project.featureShowcases}
+              accent={project.accent}
+              language={language}
+            />
+          </section>
+        ) : (
+          project.showcase &&
+          project.showcase.length > 0 && (
+            <section className="mt-16 border-t border-foreground/10 pt-12">
+              <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                06 / {t(language, "projects.liveViews")}
+              </h2>
+              <div className="mt-6 grid gap-8">
+                {project.showcase.map((view) => (
+                  <figure
+                    key={view.src}
+                    className="overflow-hidden rounded-lg border border-foreground/10 bg-[#08090c]"
+                  >
+                    <div className="relative p-3 sm:p-6">
+                      <img
+                        src={view.src}
+                        alt={view.alt[language]}
+                        loading="lazy"
+                        className="relative mx-auto block w-full max-w-5xl rounded-md border border-white/10 shadow-2xl"
+                      />
+                    </div>
+                    <figcaption className="border-t border-white/10 px-5 py-3 font-mono text-[11px] text-neutral-300">
+                      {view.caption[language]}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )
+        )}
+
+        {(project.link || project.github) && (
+          <section className="relative mt-16 overflow-hidden rounded-xl border border-foreground/10 bg-[#07090e] p-6 sm:p-8">
+            <MeshStageBackdrop accent={project.accent} />
+            <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/65">
+                  {t(language, "projects.tryLive")}
+                </p>
+                <p className="mt-1.5 font-sans text-xl font-medium tracking-tight text-white sm:text-2xl">
+                  {project.title.split(" — ")[0]}
+                </p>
+                {project.link && (
+                  <p className="mt-1 truncate font-mono text-[11px] text-white/65">
+                    {formatDemoHost(project.link)}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+                {project.link && (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-4.5 py-2.5 lowercase text-[#090b10] shadow-lg transition-transform hover:-translate-y-0.5"
+                  >
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+                    <span className="font-medium">{t(language, "projects.demo")}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-2.5 lowercase text-white backdrop-blur-md transition-colors hover:border-white/55"
+                  >
+                    {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <div className="mt-16 border-t border-foreground/10 pt-8">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             {t(language, "projects.next")}
           </p>

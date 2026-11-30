@@ -53,7 +53,7 @@ describe("translations", () => {
 		const retired = [
 			"cloud architect",
 			"distributed systems",
-			"faro",
+			"leaseflow",
 			"virtualized data explorer",
 			"redis",
 		];
@@ -61,6 +61,7 @@ describe("translations", () => {
 		for (const claim of retired) {
 			expect(payload).not.toContain(claim);
 		}
+		expect(payload).not.toMatch(/\bfaro\b/);
 	});
 });
 

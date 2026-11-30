@@ -4,11 +4,12 @@ import { projects } from "./projects";
 const languages = ["en", "es", "pt"] as const;
 
 describe("featured projects", () => {
-	it("lists the three inspectable projects", () => {
-		expect(projects).toHaveLength(4);
+	it("lists the featured projects in order", () => {
+		expect(projects).toHaveLength(5);
 		expect(projects.map((project) => project.id)).toEqual([
 			"zentric",
 			"faroo",
+			"negozio",
 			"chefnutri",
 			"retail-analytics",
 		]);
@@ -39,7 +40,9 @@ describe("featured projects", () => {
 				);
 			} else {
 				expect(project.github).toBeUndefined();
-				expect(project.link).toBeUndefined();
+				if (project.link) {
+					expect(project.link).toMatch(/^https:\/\/.+/);
+				}
 			}
 		}
 	});
