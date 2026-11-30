@@ -74,6 +74,24 @@ describe("world feeding & pellets", () => {
 		expect(world.pellets).toHaveLength(0);
 	});
 
+	it("triggers shark predation, emits eat event, and raises bite animation pulse", () => {
+		const world = new World([{ kind: "classic", size: 0.96 }], 1);
+		world.resize(800, 600, 10, 15);
+		const shark = world.sharks[0];
+		shark.hunger = 0.8;
+		shark.bite = 0;
+		world.fish[0].x = shark.nodes[0] + 4;
+		world.fish[0].y = shark.nodes[1];
+		world.fish[0].alive = true;
+
+		world.step(1 / 60);
+
+		expect(world.fish[0].alive).toBe(false);
+		expect(shark.bite).toBeGreaterThan(0.9);
+		expect(shark.hunger).toBeLessThan(0.8);
+		expect(world.events.some((e) => e.kind === "eat")).toBe(true);
+	});
+
 	it("keeps sharks orbiting in or near the viewport over long cruises", () => {
 		const world = new World(HERO_SHARKS, 24);
 		world.resize(1280, 800, 10, 15);

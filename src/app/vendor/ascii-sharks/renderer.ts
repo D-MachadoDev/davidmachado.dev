@@ -108,7 +108,7 @@ const PALETTES: Record<AsciiTheme, RendererPalette> = {
   },
   light: {
     background: "#F4F2EC",
-    grid: "rgba(23,23,23,0.07)",
+    grid: "rgba(23,23,23,0.045)",
     // Ink on paper is thin, not solid. This keeps every school above the old
     // ghost fade without letting the near ones turn into black blocks.
     fish: [
@@ -440,6 +440,7 @@ export class AsciiRenderer {
   private arcTotal = 1;
   private shape = SHAPES.classic;
   private sharkId = 0;
+  private sharkBite = 0;
   private finTipLeft = 0;
   private finTipRight = 0;
   // Scratch outputs of sampleShark(), to avoid allocating per sample.
@@ -630,8 +631,9 @@ export class AsciiRenderer {
   private consumeEvents(world: World) {
     for (const e of world.events) {
       if (e.kind === "eat") {
-        this.stamp(this.heat, e.x, e.y, 2, 1);
-        this.stamp(this.energy, e.x, e.y, 3, 0.9);
+        this.stamp(this.heat, e.x, e.y, 4, 1.35);
+        this.stamp(this.warmRipple, e.x, e.y, 3, 1.05);
+        this.stamp(this.energy, e.x, e.y, 5, 1.35);
       } else if (e.kind === "feed") {
         this.stamp(this.warmRipple, e.x, e.y, 3, 1.15);
         this.stamp(this.energy, e.x, e.y, 4, 1);
@@ -680,7 +682,7 @@ export class AsciiRenderer {
     }
     this.energy = tmp;
     this.energyTmp = energy;
-    const heatDecay = Math.exp(-dt * 2.2);
+    const heatDecay = Math.exp(-dt * 1.45);
     for (let i = 0; i < heat.length; i++) heat[i] *= heatDecay;
     const warmDecay = Math.exp(-dt * 2.4);
     for (let i = 0; i < warmRipple.length; i++) warmRipple[i] *= warmDecay;
@@ -761,12 +763,18 @@ export class AsciiRenderer {
       } else if (shape.eye && s > shape.eye[0] && s < shape.eye[1] && across > 0.6) {
         flag = FLAG_EYE;
         shade = 0;
-      } else if (s > shape.gills[0] && s < shape.gills[1] && across > 0.58) {
-        // Five gill slits.
-        if (Math.floor(((s - shape.gills[0]) / (shape.gills[1] - shape.gills[0])) * 5) % 2 === 0) shade *= 0.45;
+      } else if (s > shape.gills[0] && s < shape.gills[1] && across > 0.48) {
+        // Five crisp gill slits.
+        if (Math.floor(((s - shape.gills[0]) / (shape.gills[1] - shape.gills[0])) * 5) % 2 === 0) shade *= 0.3;
+      } else if (across < 0.08 && s > 0.12 && s < 0.84) {
+        // Subtle spinal ridge so top-down silhouettes read with dorsal depth.
+        shade = Math.max(shade, 0.72);
       } else if (s < 0.05) {
-        // Pale snout tip.
-        shade = Math.max(shade, 0.7);
+        // Pale snout tip (flares briefly when striking prey).
+        shade = Math.max(shade, 0.72 + this.sharkBite * 0.28);
+      } else if (s < 0.16 && this.sharkBite > 0.1) {
+        // Jaw strike shimmer along the forward flank.
+        shade = Math.min(1, shade + this.sharkBite * 0.26);
       } else if (shape === SHAPES.zebra && s > 0.08 && s < 0.55 && (across < 0.1 || Math.abs(across - 0.6) < 0.08)) {
         // Zebra sharks carry pale ridges down the back.
         shade = Math.max(shade, 0.8);
@@ -786,7 +794,8 @@ export class AsciiRenderer {
       !(shape.falcate && inTriangle(u, a, L * p1, 0, L * (p1 + (p2 - p1) * 0.33), tip * 0.55, L * p2, tip))
     ) {
       this.hitFlag = this.marked(s, a * bestSign, L, 0) ? FLAG_MARK : FLAG_FIN;
-      this.hitShade = 0.38 + 0.22 * (1 - clamp(a / tip, 0, 1));
+      const tipGlow = a > tip * 0.8 ? 0.14 : 0;
+      this.hitShade = 0.38 + 0.22 * (1 - clamp(a / tip, 0, 1)) + tipGlow;
       return true;
     }
     const [v0, v1, v2, vr] = shape.pelvic;
@@ -839,9 +848,10 @@ export class AsciiRenderer {
       const L = sh.length;
       const N = SHARK_NODES;
       const n = sh.nodes;
-      const swim = clamp(sh.speed / 60, 0.4, 1.4);
+      const swim = clamp(sh.speed / 60, 0.4, 1.45) * (1 + sh.bite * 0.25);
       this.shape = SHAPES[sh.kind];
       this.sharkId = sh.id;
+      this.sharkBite = sh.bite;
       const kindIndex = KINDS.indexOf(sh.kind);
 
       // Travelling body wave, growing toward the tail.
@@ -1091,7 +1101,7 @@ export class AsciiRenderer {
       const [r, g, b] =
         h > 0.5 ? this.palette.heatHot : this.palette.heatCool;
       ctx.fillStyle = `rgba(${r},${g},${b},${h > 0.5 ? h.toFixed(2) : (h * 1.6).toFixed(2)})`;
-      ctx.fillText(h > 0.6 ? "*" : "·", col * cw + cw / 2, row * ch + ch / 2 + 1);
+      ctx.fillText(h > 0.65 ? "*" : h > 0.3 ? "×" : "·", col * cw + cw / 2, row * ch + ch / 2 + 1);
     }
   }
 

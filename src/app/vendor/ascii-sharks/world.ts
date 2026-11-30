@@ -79,6 +79,8 @@ export interface Shark {
   orbitRadius: number;
   target: Fish | null;
   retargetAt: number;
+  /** 0..1 strike animation decay triggered when catching a fish. */
+  bite: number;
   /** 0 far / dim → 1 near / bright. */
   depth: number;
 }
@@ -204,6 +206,7 @@ export class World {
         orbitRadius,
         target: null,
         retargetAt: 0,
+        bite: 0,
         depth: size,
       });
     }
@@ -558,7 +561,8 @@ export class World {
       const hx = nodes[0];
       const hy = nodes[1];
 
-      sh.hunger = Math.min(1, sh.hunger + dt * 0.03);
+      sh.hunger = Math.min(1, sh.hunger + dt * 0.065);
+      sh.bite = Math.max(0, sh.bite - dt * 1.85);
 
       // Momentum.
       let dx = Math.cos(sh.heading);
@@ -576,7 +580,7 @@ export class World {
       const t = sh.target;
       let hunting = false;
       let closing = 0;
-      if (t && t.alive && sh.hunger > 0.3) {
+      if (t && t.alive && sh.hunger > 0.2) {
         // Pursuit: aim at where the fish is about to be.
         const tx = t.x + t.vx * 0.35 - hx;
         const ty = t.y + t.vy * 0.35 - hy;
@@ -700,16 +704,18 @@ export class World {
       }
 
       // Feed.
-      if (sh.hunger > 0.15) {
-        const mouthR = L * 0.05 + 8;
+      if (sh.hunger > 0.12) {
+        const mouthR = L * 0.065 + 11;
         const mx = nodes[0];
         const my = nodes[1];
         for (const f of this.fish) {
           if (!f.alive) continue;
           if ((f.x - mx) ** 2 + (f.y - my) ** 2 < mouthR * mouthR) {
             f.alive = false;
-            f.respawnAt = time + rand(3, 8);
-            sh.hunger = Math.max(0, sh.hunger - 0.16);
+            f.respawnAt = time + rand(2, 5.5);
+            sh.hunger = Math.max(0, sh.hunger - 0.12);
+            sh.bite = 1;
+            sh.speed = Math.min(155, sh.speed * 1.12);
             this.events.push({ kind: "eat", x: f.x, y: f.y });
           }
         }
@@ -722,7 +728,7 @@ export class World {
    * buckets (stragglers) over fish buried in a dense school.
    */
   private findPrey(sh: Shark): Fish | null {
-    const range = sh.length * 0.9 + 160;
+    const range = sh.length * 1.15 + 210;
     const hx = sh.nodes[0];
     const hy = sh.nodes[1];
     const fx = Math.cos(sh.heading);
@@ -738,7 +744,7 @@ export class World {
       const d = Math.hypot(dx, dy);
       if (d > range || d < 1e-3) continue;
       const cos = (dx * fx + dy * fy) / d;
-      if (cos < 0.2) continue;
+      if (cos < 0.05) continue;
       const crowd = this.bucketCount[this.bucketOf(f.x, f.y)];
       const score = d * (1 + (1 - cos) * 0.8) * (1 + crowd * 0.07);
       if (score < bestScore) {

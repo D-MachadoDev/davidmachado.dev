@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type {
 	Project,
 	ProjectFeatureHighlightCard,
 	ProjectShowcaseFeature,
 } from "../data/projects";
 import type { Language } from "../i18n";
+import { MediaLightbox, useInspectGesture } from "./MediaLightbox";
 import { ProjectLogo } from "./ProjectLogo";
 import { Reveal } from "./Reveal";
 
@@ -428,14 +429,42 @@ export function CinematicHeroCollage({
 	);
 }
 
+function InspectableLayer({
+	onInspect,
+	className,
+	children,
+}: {
+	onInspect: () => void;
+	className: string;
+	children: ReactNode;
+}) {
+	const gesture = useInspectGesture(onInspect);
+	return (
+		<button
+			type="button"
+			onPointerDown={gesture.onPointerDown}
+			onPointerMove={gesture.onPointerMove}
+			onPointerUp={gesture.onPointerUp}
+			onPointerCancel={gesture.onPointerCancel}
+			onPointerLeave={gesture.onPointerLeave}
+			onDoubleClick={gesture.onDoubleClick}
+			className={`block cursor-zoom-in text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
+		>
+			{children}
+		</button>
+	);
+}
+
 function StackedLayeredStage({
 	feature,
 	language,
 	accent,
+	onInspectView,
 }: {
 	feature: ProjectShowcaseFeature;
 	language: Language;
 	accent: string;
+	onInspectView: (index: number) => void;
 }) {
 	const [back, middle, front] = feature.views;
 	return (
@@ -444,7 +473,10 @@ function StackedLayeredStage({
 
 			<div className="relative mx-auto flex max-w-5xl flex-col items-center">
 				{back && (
-					<div className="stage-layer w-[86%] self-end overflow-hidden rounded-t-xl border border-white/15 bg-[#11141d] opacity-85 shadow-2xl group-hover/stage:-translate-y-1.5 group-hover/stage:scale-[0.99] sm:w-[78%]">
+					<InspectableLayer
+						onInspect={() => onInspectView(0)}
+						className="stage-layer w-[86%] self-end overflow-hidden rounded-t-xl border border-white/15 bg-[#11141d] opacity-85 shadow-2xl group-hover/stage:-translate-y-2 group-hover/stage:opacity-95 sm:w-[78%]"
+					>
 						<WindowChrome
 							url={back.url ?? "app"}
 							theme={back.theme ?? "dark"}
@@ -455,11 +487,16 @@ function StackedLayeredStage({
 							loading="lazy"
 							className="block aspect-[16/9] w-full object-cover object-top"
 						/>
-					</div>
+					</InspectableLayer>
 				)}
 
 				{middle && (
-					<div className="stage-layer relative z-10 -mt-12 w-[92%] self-center overflow-hidden rounded-t-xl border border-white/20 bg-white shadow-[0_24px_70px_-10px_rgba(0,0,0,0.9)] group-hover/stage:-translate-y-0.5 sm:-mt-28 sm:w-[86%]">
+					<InspectableLayer
+						onInspect={() => onInspectView(1)}
+						className={`stage-layer relative z-10 -mt-12 w-[92%] self-center overflow-hidden rounded-t-xl border border-white/20 shadow-[0_24px_70px_-10px_rgba(0,0,0,0.9)] group-hover/stage:-translate-y-1 sm:-mt-28 sm:w-[86%] ${
+							middle.theme === "light" ? "bg-[#f8f8f8]" : "bg-[#10131a]"
+						}`}
+					>
 						<WindowChrome
 							url={middle.url ?? "app"}
 							theme={middle.theme ?? "light"}
@@ -470,11 +507,16 @@ function StackedLayeredStage({
 							loading="lazy"
 							className="block aspect-[16/9] w-full object-cover object-top"
 						/>
-					</div>
+					</InspectableLayer>
 				)}
 
 				{front && (
-					<div className="stage-layer relative z-20 -mt-12 w-full self-start overflow-hidden rounded-xl border border-white/25 bg-[#10131a] shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)] group-hover/stage:translate-y-1 group-hover/stage:scale-[1.012] sm:-mt-28 sm:w-[94%]">
+					<InspectableLayer
+						onInspect={() => onInspectView(2)}
+						className={`stage-layer relative z-20 -mt-12 w-full self-start overflow-hidden rounded-xl border border-white/25 shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.012] sm:-mt-28 sm:w-[94%] ${
+							front.theme === "light" ? "bg-[#f8f8f8]" : "bg-[#10131a]"
+						}`}
+					>
 						<WindowChrome
 							url={front.url ?? "app"}
 							theme={front.theme ?? "dark"}
@@ -485,7 +527,7 @@ function StackedLayeredStage({
 							loading="lazy"
 							className="block aspect-[16/10] w-full object-cover object-top"
 						/>
-					</div>
+					</InspectableLayer>
 				)}
 			</div>
 		</div>
@@ -531,20 +573,25 @@ function PerspectiveFeatureStage({
 	feature,
 	language,
 	accent,
+	onInspectView,
 }: {
 	feature: ProjectShowcaseFeature;
 	language: Language;
 	accent: string;
+	onInspectView: (index: number) => void;
 }) {
 	const main = feature.views[0];
 	if (!main) return null;
 
 	return (
-		<div className="relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-14">
+		<div className="group/stage relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-14">
 			<MeshStageBackdrop accent={accent} />
 
 			<div className="relative mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-[1.55fr_0.85fr]">
-				<div className="overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-out md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] md:hover:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]">
+				<InspectableLayer
+					onInspect={() => onInspectView(0)}
+					className="w-full overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] md:group-hover/stage:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]"
+				>
 					<WindowChrome
 						url={main.url ?? "app"}
 						theme={main.theme ?? "dark"}
@@ -557,7 +604,7 @@ function PerspectiveFeatureStage({
 						focalScale={main.focalScale}
 						className="block h-auto w-full object-cover"
 					/>
-				</div>
+				</InspectableLayer>
 
 				{feature.card && (
 					<div className="relative z-10 lg:-ml-10">
@@ -577,10 +624,12 @@ function CloseupArchitectureStage({
 	feature,
 	language,
 	accent,
+	onInspectView,
 }: {
 	feature: ProjectShowcaseFeature;
 	language: Language;
 	accent: string;
+	onInspectView: (index: number) => void;
 }) {
 	const main = feature.views[0];
 	const secondary = feature.views[1];
@@ -591,7 +640,12 @@ function CloseupArchitectureStage({
 			<MeshStageBackdrop accent={accent} />
 
 			<div className="relative mx-auto max-w-5xl">
-				<div className="stage-layer overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_32px_90px_-15px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.008]">
+				<InspectableLayer
+					onInspect={() => onInspectView(0)}
+					className={`stage-layer w-full overflow-hidden rounded-xl border border-white/20 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.008] ${
+						(main.theme ?? "light") === "light" ? "bg-[#f8f8f8]" : "bg-[#10131b]"
+					}`}
+				>
 					<WindowChrome
 						url={main.url ?? "app"}
 						theme={main.theme ?? "light"}
@@ -604,11 +658,16 @@ function CloseupArchitectureStage({
 						focalScale={main.focalScale}
 						className="block h-auto w-full object-cover"
 					/>
-				</div>
+				</InspectableLayer>
 
 				<div className="mt-6 grid items-end gap-5 lg:relative lg:z-10 lg:-mt-20 lg:grid-cols-[1fr_1.05fr] lg:px-6">
 					{secondary && (
-						<div className="stage-layer overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.95)] group-hover/stage:-translate-y-1.5">
+						<InspectableLayer
+							onInspect={() => onInspectView(1)}
+							className={`stage-layer w-full overflow-hidden rounded-xl border border-white/20 shadow-[0_28px_75px_-12px_rgba(0,0,0,0.95)] group-hover/stage:-translate-y-1.5 ${
+								(secondary.theme ?? "light") === "light" ? "bg-[#f8f8f8]" : "bg-[#10131b]"
+							}`}
+						>
 							<WindowChrome
 								url={secondary.url ?? "app"}
 								theme={secondary.theme ?? "light"}
@@ -621,7 +680,7 @@ function CloseupArchitectureStage({
 								focalScale={secondary.focalScale}
 								className="block aspect-[16/10] w-full object-cover object-top"
 							/>
-						</div>
+						</InspectableLayer>
 					)}
 
 					{feature.card && (
@@ -649,52 +708,83 @@ export function ProjectFeatureShowcases({
 	accent: string;
 	language: Language;
 }) {
+	const [lightboxState, setLightboxState] = useState<{
+		featureId: string;
+		index: number;
+	} | null>(null);
+
+	const activeFeature = lightboxState
+		? features.find((entry) => entry.id === lightboxState.featureId)
+		: undefined;
+
 	return (
 		<div className="space-y-16 sm:space-y-20">
 			{features.map((feature, idx) => (
 				<Reveal key={feature.id} delayMs={idx * 45} variant="scale">
 					<section aria-labelledby={`feature-${feature.id}`}>
-					<div className="max-w-2xl">
-						<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-							06.{idx + 1} / {feature.eyebrow[language]}
-						</p>
-						<h3
-							id={`feature-${feature.id}`}
-							className="mt-2 font-editorial text-3xl tracking-tight text-foreground sm:text-4xl"
-						>
-							{feature.title[language]}
-						</h3>
-						<p className="mt-3 text-pretty text-sm leading-relaxed text-muted sm:text-base">
-							{feature.description[language]}
-						</p>
-					</div>
+						<div className="max-w-2xl">
+							<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+								06.{idx + 1} / {feature.eyebrow[language]}
+							</p>
+							<h3
+								id={`feature-${feature.id}`}
+								className="mt-2 font-editorial text-3xl tracking-tight text-foreground sm:text-4xl"
+							>
+								{feature.title[language]}
+							</h3>
+							<p className="mt-3 text-pretty text-sm leading-relaxed text-muted sm:text-base">
+								{feature.description[language]}
+							</p>
+						</div>
 
-					<div className="mt-6">
-						{feature.layout === "stacked" && (
-							<StackedLayeredStage
-								feature={feature}
-								language={language}
-								accent={accent}
-							/>
-						)}
-						{feature.layout === "perspective" && (
-							<PerspectiveFeatureStage
-								feature={feature}
-								language={language}
-								accent={accent}
-							/>
-						)}
-						{feature.layout === "closeup" && (
-							<CloseupArchitectureStage
-								feature={feature}
-								language={language}
-								accent={accent}
-							/>
-						)}
-					</div>
-				</section>
+						<div className="mt-6">
+							{feature.layout === "stacked" && (
+								<StackedLayeredStage
+									feature={feature}
+									language={language}
+									accent={accent}
+									onInspectView={(viewIdx) =>
+										setLightboxState({ featureId: feature.id, index: viewIdx })
+									}
+								/>
+							)}
+							{feature.layout === "perspective" && (
+								<PerspectiveFeatureStage
+									feature={feature}
+									language={language}
+									accent={accent}
+									onInspectView={(viewIdx) =>
+										setLightboxState({ featureId: feature.id, index: viewIdx })
+									}
+								/>
+							)}
+							{feature.layout === "closeup" && (
+								<CloseupArchitectureStage
+									feature={feature}
+									language={language}
+									accent={accent}
+									onInspectView={(viewIdx) =>
+										setLightboxState({ featureId: feature.id, index: viewIdx })
+									}
+								/>
+							)}
+						</div>
+					</section>
 				</Reveal>
 			))}
+
+			<MediaLightbox
+				views={activeFeature?.views ?? []}
+				index={activeFeature ? (lightboxState?.index ?? null) : null}
+				language={language}
+				fallbackAppId={activeFeature?.id ?? "preview"}
+				onClose={() => setLightboxState(null)}
+				onSelectIndex={(nextIndex) =>
+					setLightboxState((prev) =>
+						prev ? { ...prev, index: nextIndex } : null,
+					)
+				}
+			/>
 		</div>
 	);
 }

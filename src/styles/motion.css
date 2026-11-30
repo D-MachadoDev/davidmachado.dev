@@ -118,7 +118,9 @@
 }
 
 .stage-layer {
-	animation: view-enter 360ms var(--ease-out-expo) both;
+	transition:
+		transform 650ms cubic-bezier(0.16, 1, 0.3, 1),
+		box-shadow 650ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .drawer-stagger {
@@ -208,12 +210,16 @@
 	.hero-blur-in,
 	.copy-check-in,
 	.card-stagger,
-	.stage-layer,
 	.drawer-stagger,
 	.cmd-backdrop-enter,
 	.cmd-panel-enter {
 		animation: none !important;
 		filter: none !important;
+	}
+
+	.stage-layer {
+		transition: none !important;
+		transform: none !important;
 	}
 
 	.reveal-block {
