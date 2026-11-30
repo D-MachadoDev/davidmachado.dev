@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>DM Monogram</title>
+  <defs>
+    <linearGradient id="dm-blue" x1="16" y1="30" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <radialGradient id="dm-aura" cx="0.78" cy="0.82" r="0.68">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#050508" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Minimal obsidian tile with bottom-right blue atmospheric glow -->
+  <rect width="64" height="64" rx="15" fill="#050508" />
+  <rect width="64" height="64" rx="15" fill="url(#dm-aura)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.5" />
+
+  <!-- Sweeping bottom-right calligraphic underline flourish -->
+  <path
+    d="M17.5 54 C28 55.8, 43 55.6, 56 51.5"
+    stroke="url(#dm-blue)"
+    stroke-width="3.8"
+    stroke-linecap="round"
+  />
+
+  <!-- Calligraphic D: electric-blue slanted spine + fluid open white bowl -->
+  <path
+    d="M21.8 27.5 L18.5 46.5"
+    stroke="#3B82F6"
+    stroke-width="4.4"
+    stroke-linecap="round"
+  />
+  <path
+    d="M20.0 28.6 C28.2 26.2, 33.4 30.8, 32.0 38.2 C30.7 44.5, 25.0 47.2, 18.2 46.2"
+    stroke="#F8FAFC"
+    stroke-width="4.3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Calligraphic M anchored cleanly into the bottom-right quadrant -->
+  <path
+    d="M36.2 46.5 L39.2 31.2 C39.7 29.0, 42.4 29.0, 43.0 32.0 L44.6 40.8 L49.6 31.4 C50.8 29.0, 53.8 29.6, 53.4 33.2 L51.8 46.5"
+    stroke="#F8FAFC"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

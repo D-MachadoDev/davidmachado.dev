@@ -4,6 +4,8 @@ import type {
 	ProjectShowcaseFeature,
 } from "../data/projects";
 import { t, type Language } from "../i18n";
+import { ProjectLogo } from "./ProjectLogo";
+import { Reveal } from "./Reveal";
 
 interface AuraPalette {
 	base: string;
@@ -48,6 +50,20 @@ const AURA_PALETTES: Record<string, AuraPalette> = {
 		warm: "#3B82F6",
 		deep: "#1E1B4B",
 		highlight: "#14B8A6",
+	},
+	"#06B6D4": {
+		base: "#050A12",
+		primary: "#06B6D4",
+		warm: "#3B82F6",
+		deep: "#1E3A8A",
+		highlight: "#38BDF8",
+	},
+	"#0EA5E9": {
+		base: "#060B14",
+		primary: "#0EA5E9",
+		warm: "#6366F1",
+		deep: "#0F172A",
+		highlight: "#22D3EE",
 	},
 };
 
@@ -182,12 +198,7 @@ export function ProjectThumbnailMosaic({
 			<MeshStageBackdrop accent={project.accent} />
 
 			<div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2.5 sm:left-6 sm:top-6">
-				<span
-					className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-black/55 font-mono text-[11px] font-semibold text-white backdrop-blur-md"
-					style={{ boxShadow: `0 0 20px ${project.accent}55` }}
-				>
-					{shortTitle.slice(0, 1)}
-				</span>
+				<ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
 				<span className="font-sans text-lg font-medium tracking-tight text-white drop-shadow-sm sm:text-xl">
 					{shortTitle}
 				</span>
@@ -302,12 +313,7 @@ export function CinematicHeroCollage({
 			/>
 
 			<div className="pointer-events-none absolute left-5 top-20 z-20 flex items-center gap-3 sm:left-8 sm:top-24">
-				<span
-					className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-black/55 font-mono text-xs font-semibold text-white backdrop-blur-md"
-					style={{ boxShadow: `0 0 24px ${project.accent}66` }}
-				>
-					{shortTitle.slice(0, 1)}
-				</span>
+				<ProjectLogo projectId={project.id} accent={project.accent} size="md" />
 				<span className="font-sans text-xl font-medium tracking-tight text-white drop-shadow sm:text-2xl">
 					{shortTitle}
 				</span>
@@ -324,10 +330,16 @@ export function CinematicHeroCollage({
 							href={project.link}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-background/85 px-3 py-1 font-mono text-[10px] lowercase tracking-normal text-foreground backdrop-blur-md transition-colors hover:border-emerald-500"
+							className="group/demo tactile inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-background/90 px-3 py-1 font-mono text-[10px] lowercase tracking-normal text-foreground shadow-sm backdrop-blur-md hover:-translate-y-0.5 hover:border-emerald-400"
 						>
 							<span className="h-1.5 w-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
-							{t(language, "projects.demo")} <span aria-hidden="true">↗</span>
+							{t(language, "projects.demo")}{" "}
+							<span
+								aria-hidden="true"
+								className="transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
+							>
+								↗
+							</span>
 						</a>
 					)}
 				</div>
@@ -552,7 +564,8 @@ export function ProjectFeatureShowcases({
 	return (
 		<div className="space-y-16 sm:space-y-20">
 			{features.map((feature, idx) => (
-				<section key={feature.id} aria-labelledby={`feature-${feature.id}`}>
+				<Reveal key={feature.id} delayMs={idx * 45}>
+					<section aria-labelledby={`feature-${feature.id}`}>
 					<div className="max-w-2xl">
 						<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
 							06.{idx + 1} / {feature.eyebrow[language]}
@@ -592,6 +605,7 @@ export function ProjectFeatureShowcases({
 						)}
 					</div>
 				</section>
+				</Reveal>
 			))}
 		</div>
 	);

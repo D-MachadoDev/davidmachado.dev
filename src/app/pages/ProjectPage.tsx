@@ -1,4 +1,6 @@
 import { ProjectCover } from "../components/ProjectCover";
+import { ProjectLogo } from "../components/ProjectLogo";
+import { Reveal } from "../components/Reveal";
 import {
   CinematicHeroCollage,
   formatDemoHost,
@@ -22,11 +24,13 @@ export function ProjectPage({
 }) {
   const index = projects.findIndex((entry) => entry.id === project.id);
   const next = projects[(index + 1) % projects.length];
-  const statusLabel =
-    project.status === "open_source"
+  const statusLabel = project.inConstruction
+    ? t(language, "projects.statusBuilding")
+    : project.status === "open_source"
       ? t(language, "projects.statusOpenSource")
       : t(language, "projects.statusPrivate");
   const status = project.license ? `${statusLabel} · ${project.license}` : statusLabel;
+  const shortTitle = project.title.split(" — ")[0];
 
   return (
     <main id="main-content" className="pb-20">
@@ -40,6 +44,18 @@ export function ProjectPage({
               project={project}
               className="relative h-full w-full opacity-90 mix-blend-screen"
             />
+            <div className="pointer-events-none absolute left-5 top-20 z-20 flex items-center gap-3 sm:left-8 sm:top-24">
+              <ProjectLogo projectId={project.id} accent={project.accent} size="md" />
+              <span className="font-sans text-xl font-medium tracking-tight text-white drop-shadow sm:text-2xl">
+                {shortTitle}
+              </span>
+              {project.inConstruction && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-950/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-amber-300 backdrop-blur-md">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 motion-safe:animate-pulse" />
+                  {t(language, "projects.buildingBadge")}
+                </span>
+              )}
+            </div>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
@@ -53,16 +69,24 @@ export function ProjectPage({
       </section>
 
       <div className="mx-auto max-w-[1200px] px-5 pt-6 sm:px-8 sm:pt-8">
-        <Link href="/projects" className={linkClass}>
+        <Link href="/projects" className={`${linkClass} tactile`}>
           <span aria-hidden="true">←</span> {t(language, "projects.back")}
         </Link>
 
         <header className="mt-8 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {t(language, "projects.caseStudy")}{" "}
-              <span className="text-muted/40">/</span> {project.category}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                {t(language, "projects.caseStudy")}{" "}
+                <span className="text-muted/40">/</span> {project.category}
+              </p>
+              {project.inConstruction && project.timeline && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-[#181206] px-2.5 py-0.5 font-mono text-[10px] lowercase text-amber-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 motion-safe:animate-pulse" />
+                  {project.timeline[language]}
+                </span>
+              )}
+            </div>
             <h1 className="mt-4 text-balance font-sans text-[clamp(36px,5vw,64px)] font-medium leading-[0.98] tracking-[-0.04em]">
               {project.title}
             </h1>
@@ -76,14 +100,19 @@ export function ProjectPage({
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex max-w-full items-center gap-2.5 rounded-full bg-foreground px-4.5 py-2.5 font-mono text-[11px] lowercase text-background shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-90"
+                    className="group/demo tactile inline-flex max-w-full items-center gap-2.5 rounded-full border border-emerald-500/35 bg-foreground px-4.5 py-2.5 font-mono text-[11px] lowercase text-background shadow-[0_8px_22px_-8px_rgba(16,185,129,0.4)] hover:-translate-y-0.5 hover:border-emerald-400/70 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.55)]"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+                    <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full bg-emerald-400/30">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+                    </span>
                     <span className="shrink-0 font-medium">{t(language, "projects.demo")}</span>
                     <span className="truncate text-[10px] opacity-70">
                       · {formatDemoHost(project.link)}
                     </span>
-                    <span aria-hidden="true" className="shrink-0">
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
+                    >
                       ↗
                     </span>
                   </a>
@@ -93,7 +122,7 @@ export function ProjectPage({
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground transition-colors hover:border-foreground/45"
+                    className="tactile inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04]"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
                   </a>
@@ -101,7 +130,7 @@ export function ProjectPage({
                 {project.status === "private" && !project.link && (
                   <a
                     href={CONTACT_MAILTO}
-                    className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground transition-colors hover:border-foreground/45"
+                    className="tactile inline-flex items-center gap-2 rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04]"
                   >
                     {t(language, "projects.requestWalkthrough")} <span aria-hidden="true">↗</span>
                   </a>
@@ -140,7 +169,8 @@ export function ProjectPage({
           </dl>
         </header>
 
-        <div className="mt-14 grid gap-12 border-t border-foreground/10 pt-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+        <Reveal className="mt-14 border-t border-foreground/10 pt-12">
+        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <div>
             <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               01 / {t(language, "projects.overview")}
@@ -230,8 +260,10 @@ export function ProjectPage({
             </div>
           </aside>
         </div>
+        </Reveal>
 
         {project.featureShowcases && project.featureShowcases.length > 0 ? (
+          <Reveal delayMs={60}>
           <section className="mt-16 border-t border-foreground/10 pt-12">
             <h2 className="mb-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               06 / {t(language, "projects.liveViews")}
@@ -242,9 +274,11 @@ export function ProjectPage({
               language={language}
             />
           </section>
+          </Reveal>
         ) : (
           project.showcase &&
           project.showcase.length > 0 && (
+            <Reveal delayMs={60}>
             <section className="mt-16 border-t border-foreground/10 pt-12">
               <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                 06 / {t(language, "projects.liveViews")}
@@ -270,10 +304,12 @@ export function ProjectPage({
                 ))}
               </div>
             </section>
+            </Reveal>
           )
         )}
 
         {(project.link || project.github) && (
+          <Reveal delayMs={80}>
           <section className="relative mt-16 overflow-hidden rounded-xl border border-foreground/10 bg-[#07090e] p-6 sm:p-8">
             <MeshStageBackdrop accent={project.accent} />
             <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
@@ -297,11 +333,16 @@ export function ProjectPage({
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-4.5 py-2.5 lowercase text-[#090b10] shadow-lg transition-transform hover:-translate-y-0.5"
+                    className="group/demo tactile inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-white px-4.5 py-2.5 lowercase text-[#090b10] shadow-[0_10px_28px_-8px_rgba(16,185,129,0.5)] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-6px_rgba(16,185,129,0.65)]"
                   >
                     <span className="h-2 w-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
                     <span className="font-medium">{t(language, "projects.demo")}</span>
-                    <span aria-hidden="true">↗</span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-200 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
+                    >
+                      ↗
+                    </span>
                   </a>
                 )}
                 {project.github && (
@@ -309,7 +350,7 @@ export function ProjectPage({
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-2.5 lowercase text-white backdrop-blur-md transition-colors hover:border-white/55"
+                    className="tactile inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 py-2.5 lowercase text-white backdrop-blur-md hover:-translate-y-0.5 hover:border-white/55"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
                   </a>
@@ -317,6 +358,7 @@ export function ProjectPage({
               </div>
             </div>
           </section>
+          </Reveal>
         )}
 
         <div className="mt-16 border-t border-foreground/10 pt-8">

@@ -1,3 +1,4 @@
+import { Reveal } from "../components/Reveal";
 import { certifications } from "../data/certifications";
 import { t, type Language } from "../i18n";
 
@@ -25,10 +26,8 @@ export function GalleryPage({ language }: { language: Language }) {
 
         <div className="mt-12 border-t border-foreground/10">
           {certifications.map((cert, index) => (
-            <article
-              key={cert.id}
-              className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-foreground/10 py-7 sm:gap-8"
-            >
+            <Reveal key={cert.id} delayMs={index * 55}>
+              <article className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-foreground/10 py-7 transition-colors duration-200 hover:bg-foreground/[0.015] sm:gap-8">
               <span className="font-mono text-[10px] text-muted/50">
                 {String(index + 1).padStart(2, "0")}
               </span>
@@ -70,6 +69,7 @@ export function GalleryPage({ language }: { language: Language }) {
                 )}
               </div>
             </article>
+            </Reveal>
           ))}
         </div>
 

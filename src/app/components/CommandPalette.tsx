@@ -238,10 +238,10 @@ export function CommandPalette({
 				type="button"
 				aria-label={t(language, "cmd.close")}
 				onClick={onClose}
-				className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+				className="cmd-backdrop-enter fixed inset-0 bg-black/60 backdrop-blur-sm"
 			/>
 
-			<div className="relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#0b0d14] text-white shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)]">
+			<div className="cmd-panel-enter relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#0b0d14] text-white shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)]">
 				<div className="relative overflow-hidden border-b border-white/10 px-4 py-3.5">
 					<MeshStageBackdrop accent="#3B82F6" />
 					<div className="relative flex items-center gap-3">
