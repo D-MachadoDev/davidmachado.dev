@@ -159,11 +159,6 @@ const CAPSULE_LABEL: Record<PowerKind, string> = {
   drone: "D",
 };
 
-function randomStartStage(): number {
-  if (typeof window === "undefined") return 0;
-  return Math.floor(Math.random() * LEVELS.length);
-}
-
 function buildBricks(stage: number): Brick[] {
   const pattern = LEVELS[stage % LEVELS.length];
   const bricks: Brick[] = [];
@@ -198,11 +193,11 @@ function createPaddleBall(paddleX: number, paddleW: number): Ball {
 
 export function PondBreakout({ language, theme }: { language: Language; theme: Theme }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [startStage] = useState(randomStartStage);
+  const startStageRef = useRef(0);
   const [hud, setHud] = useState({
     score: 0,
     lives: 3,
-    stage: startStage,
+    stage: 0,
     mode: "ready" as Mode,
     ballCount: 1,
     wide: false,
@@ -212,13 +207,13 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
 
   const game = useRef({
     mode: "ready" as Mode,
-    stage: startStage,
+    stage: 0,
     score: 0,
     lives: 3,
     paddleX: W / 2 - PADDLE_W_BASE / 2,
     paddleW: PADDLE_W_BASE,
     balls: [createPaddleBall(W / 2 - PADDLE_W_BASE / 2, PADDLE_W_BASE)],
-    bricks: buildBricks(startStage),
+    bricks: buildBricks(0),
     speed: 66,
     capsules: [] as Capsule[],
     lasers: [] as LaserPulse[],
@@ -281,13 +276,23 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
 
   const reset = useCallback(() => {
     const g = game.current;
-    g.stage = startStage;
+    const initialStage = startStageRef.current;
+    g.stage = initialStage;
     g.score = 0;
     g.lives = 3;
     g.paddleW = PADDLE_W_BASE;
     g.paddleX = W / 2 - PADDLE_W_BASE / 2;
-    ready(startStage);
-  }, [ready, startStage]);
+    ready(initialStage);
+  }, [ready]);
+
+  useEffect(() => {
+    const initialStage = Math.floor(Math.random() * LEVELS.length);
+    startStageRef.current = initialStage;
+    if (initialStage !== 0) {
+      game.current.stage = initialStage;
+      ready(initialStage);
+    }
+  }, [ready]);
 
   const cycleFigure = useCallback(() => {
     playUiClick();

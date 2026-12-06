@@ -158,7 +158,7 @@ export default function App({
     initialPath ?? (typeof window === "undefined" ? "/" : window.location.pathname),
   );
   const [language, setLanguage] = useState<Language>(
-    () => initialLanguage ?? initialPathLanguage ?? detectLanguage(),
+    () => initialLanguage ?? initialPathLanguage ?? "en",
   );
 
   useEffect(() => {
@@ -166,18 +166,21 @@ export default function App({
     const preferred = readStoredLanguage() ?? detectLanguage();
     setLanguage((current) => (preferred !== current ? preferred : current));
   }, [initialPathLanguage]);
-  const [themePreference, setThemePreference] =
-    useState<ThemePreference>(readStoredTheme);
-  const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
+  const [themePreference, setThemePreference] = useState<ThemePreference>("system");
+  const [systemTheme, setSystemTheme] = useState<Theme>("dark");
+  const [themeHydrated, setThemeHydrated] = useState(false);
   const theme = resolveTheme(themePreference, systemTheme);
 
   useEffect(() => {
-    persistTheme(themePreference);
-  }, [themePreference]);
+    setThemePreference(readStoredTheme());
+    setSystemTheme(getSystemTheme());
+    setThemeHydrated(true);
+  }, []);
 
   useEffect(() => {
+    if (!themeHydrated) return;
     applyTheme(theme);
-  }, [theme]);
+  }, [theme, themeHydrated]);
 
   useEffect(() => {
     const win = window as Window & {
@@ -208,6 +211,7 @@ export default function App({
    * theme control (and its lamp) live.
    */
   const changeTheme = useCallback((preference: ThemePreference) => {
+    persistTheme(preference);
     const reduceMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
