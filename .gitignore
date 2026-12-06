@@ -46,4 +46,5 @@ Thumbs.db
 .eslintcache
 .playwright-cli/
 .wrangler/
+coverage/
 EOF
