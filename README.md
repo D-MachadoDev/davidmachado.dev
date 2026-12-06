@@ -50,6 +50,19 @@ scripts/        prerender.mjs, plus the CV source used to generate the PDF
 
 ## Deploy
 
-The site is a static Vite build + SSR prerender deployed on Cloudflare Workers (`wrangler.jsonc`) for `davidmachado.dev`.
+The site is a Vite SPA + SSR prerender deployed on Cloudflare Workers (`wrangler.jsonc`, `src/worker.ts`) for `davidmachado.dev`.
 `npm run build` generates full-HTML SSR documents for both English (`/`, `/projects`, ...) and Spanish (`/es`, `/es/projects`, ...) with `hreflang` alternates and a bilingual `sitemap.xml`.
 Set `VITE_SITE_URL` when the public origin differs from `https://davidmachado.dev`.
+
+### Live API endpoints (`/api/github` & `/api/spotify`)
+
+- `GET /api/github` fetches live contribution data from GitHub and parses per-day counts and streak stats; `GitHubActivityCard` falls back immediately to the synced snapshot (`src/app/data/github-activity.json`), which is also refreshed daily via `.github/workflows/sync-github.yml`.
+- `GET /api/spotify` returns currently playing or most recently played track data when these Worker secrets are configured:
+
+```bash
+npx wrangler secret put SPOTIFY_CLIENT_ID
+npx wrangler secret put SPOTIFY_CLIENT_SECRET
+npx wrangler secret put SPOTIFY_REFRESH_TOKEN
+```
+
+If Spotify secrets are not configured, `/api/spotify` returns `{ "status": "unavailable", "isPlaying": false }` and the footer widget stays hidden.

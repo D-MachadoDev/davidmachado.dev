@@ -4,6 +4,7 @@ import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { BuiltWithLine } from "./BuiltWithLine";
 import { CopyEmailButton } from "./CopyEmailButton";
 import { MedellinClock } from "./MedellinClock";
+import { SpotifyWidget } from "./SpotifyWidget";
 
 const linkClass =
   "font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground";
@@ -15,6 +16,7 @@ export function Footer({ language }: { language: Language }) {
         <div>
           <p className="font-sans text-sm tracking-tight">David Machado</p>
           <p className="mt-2 max-w-xs text-sm text-muted">{t(language, "contact.tagline")}</p>
+          <SpotifyWidget language={language} className="mt-3 -ml-2" />
         </div>
 
         <nav aria-label="Footer" className="flex flex-col gap-2.5">

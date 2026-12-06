@@ -39,7 +39,7 @@ export function RotatingQuote({ language }: { language: Language }) {
 			aria-live="polite"
 			onMouseEnter={() => setPaused(true)}
 			onMouseLeave={() => setPaused(false)}
-			className="mt-8 flex h-[116px] max-w-lg items-center border-l border-accent/45 pl-3.5 sm:h-[92px]"
+			className="mt-8 flex min-h-[116px] max-w-lg items-center border-l border-accent/45 pl-3.5 sm:min-h-[96px]"
 		>
 			<button
 				type="button"

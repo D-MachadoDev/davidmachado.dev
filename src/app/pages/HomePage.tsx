@@ -5,6 +5,7 @@ import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
 import { RotatingQuote } from "../components/RotatingQuote";
+import { SpotifyWidget } from "../components/SpotifyWidget";
 import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { t, type Language } from "../i18n";
@@ -140,42 +141,45 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
         </div>
 
         <div className="mt-12 flex flex-wrap items-end justify-between gap-4 border-t border-foreground/10 pt-5 font-mono text-[11px] text-muted">
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
-            >
-              github <span aria-hidden="true">↗</span>
-            </a>
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
-            >
-              linkedin <span aria-hidden="true">↗</span>
-            </a>
-            <a
-              href={GMAIL_COMPOSE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("email_open", { source: "pond_footer" })}
-              className="transition-colors hover:text-foreground"
-            >
-              email <span aria-hidden="true">↗</span>
-            </a>
-            <CopyEmailButton language={language} />
-            <a
-              href={CV_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("cv_download", { source: "pond_footer" })}
-              className="transition-colors hover:text-foreground"
-            >
-              cv <span aria-hidden="true">↓</span>
-            </a>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-foreground"
+              >
+                github <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-foreground"
+              >
+                linkedin <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                href={GMAIL_COMPOSE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent("email_open", { source: "pond_footer" })}
+                className="transition-colors hover:text-foreground"
+              >
+                email <span aria-hidden="true">↗</span>
+              </a>
+              <CopyEmailButton language={language} />
+              <a
+                href={CV_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent("cv_download", { source: "pond_footer" })}
+                className="transition-colors hover:text-foreground"
+              >
+                cv <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <SpotifyWidget language={language} className="-ml-2" />
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <BuiltWithLine language={language} />

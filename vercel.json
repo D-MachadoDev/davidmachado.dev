@@ -3,6 +3,11 @@
     { "source": "/projects", "destination": "/projects.html" },
     { "source": "/projects/:id", "destination": "/projects/:id.html" },
     { "source": "/gallery", "destination": "/gallery.html" },
-    { "source": "/about", "destination": "/about.html" }
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/es", "destination": "/es.html" },
+    { "source": "/es/projects", "destination": "/es/projects.html" },
+    { "source": "/es/projects/:id", "destination": "/es/projects/:id.html" },
+    { "source": "/es/gallery", "destination": "/es/gallery.html" },
+    { "source": "/es/about", "destination": "/es/about.html" }
   ]
 }

@@ -5,7 +5,7 @@ import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { NeonPacmanCursor } from "./components/NeonPacmanCursor";
 import { projects } from "./data/projects";
-import { detectLanguage, persistLanguage, t, type Language } from "./i18n";
+import { detectLanguage, persistLanguage, readStoredLanguage, t, type Language } from "./i18n";
 import { prefetchProjectCovers } from "./lib/prefetch-images";
 import { AboutPage } from "./pages/AboutPage";
 import { GalleryPage } from "./pages/GalleryPage";
@@ -57,6 +57,7 @@ function Site({
 
   const handleLanguageChange = useCallback(
     (nextLanguage: Language) => {
+      persistLanguage(nextLanguage);
       onLanguageChange(nextLanguage);
       if (pathLanguage === "es" && nextLanguage !== "es") {
         replacePath(stripLanguagePrefix(path));
@@ -66,7 +67,6 @@ function Site({
   );
 
   useEffect(() => {
-    persistLanguage(language);
     document.documentElement.lang = language;
     updateDocumentSeo(route, language, { pathLanguage });
   }, [language, pathLanguage, route]);
@@ -160,6 +160,12 @@ export default function App({
   const [language, setLanguage] = useState<Language>(
     () => initialLanguage ?? initialPathLanguage ?? detectLanguage(),
   );
+
+  useEffect(() => {
+    if (initialPathLanguage !== null) return;
+    const preferred = readStoredLanguage() ?? detectLanguage();
+    setLanguage((current) => (preferred !== current ? preferred : current));
+  }, [initialPathLanguage]);
   const [themePreference, setThemePreference] =
     useState<ThemePreference>(readStoredTheme);
   const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
