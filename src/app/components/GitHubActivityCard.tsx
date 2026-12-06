@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import activityData from "../data/github-activity.json";
 import { GITHUB_URL } from "../data/links";
 import { t, type Language } from "../i18n";
@@ -57,6 +57,41 @@ function formatDayTooltip(day: ContributionDay, language: Language): string {
 	return `${day.count} ${unit} · ${day.date}`;
 }
 
+export type LiveGitHubSyncResult =
+	| { status: "live"; snapshot: GitHubActivitySnapshot }
+	| { status: "unavailable" }
+	| { status: "error"; message: string };
+
+/**
+ * Fetches live GitHub contribution data from `/api/github`.
+ * Returns `unavailable` when the endpoint serves a non-JSON response (such as an SPA HTML fallback)
+ * so callers can silently retain the bundled snapshot.
+ */
+export async function fetchLiveGitHubActivity(
+	fetchImpl: typeof fetch = fetch,
+): Promise<LiveGitHubSyncResult> {
+	try {
+		const res = await fetchImpl("/api/github");
+		const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+		if (!contentType.includes("application/json")) {
+			return { status: "unavailable" };
+		}
+		if (!res.ok) {
+			return { status: "error", message: `GitHub API responded ${res.status}` };
+		}
+		const next = (await res.json()) as GitHubActivitySnapshot;
+		if (Array.isArray(next?.weeks) && next.weeks.length > 0) {
+			return { status: "live", snapshot: next };
+		}
+		return { status: "unavailable" };
+	} catch (err) {
+		return {
+			status: "error",
+			message: err instanceof Error ? err.message : "Unknown error fetching GitHub activity",
+		};
+	}
+}
+
 /**
  * Displays verified GitHub contribution history from `github-activity.json`
  * and hydrates live updates from `/api/github` when running on Cloudflare Workers.
@@ -67,26 +102,25 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 	const [fetchError, setFetchError] = useState<string | null>(null);
 	const [isRetrying, setIsRetrying] = useState(false);
 
+	const applySyncResult = useCallback((result: LiveGitHubSyncResult) => {
+		if (result.status === "live") {
+			setActivity(result.snapshot);
+			setIsLive(true);
+			setFetchError(null);
+			return;
+		}
+		setIsLive(false);
+		setFetchError(result.status === "error" ? result.message : null);
+	}, []);
+
 	useEffect(() => {
 		let cancelled = false;
 
 		const syncLive = async () => {
-			try {
-				setFetchError(null);
-				const res = await fetch("/api/github");
-				if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
-				const contentType = res.headers.get("content-type") ?? "";
-				if (!contentType.includes("application/json")) throw new Error("Expected JSON from GitHub API");
-				const next = (await res.json()) as GitHubActivitySnapshot;
-				if (!cancelled && Array.isArray(next?.weeks) && next.weeks.length > 0) {
-					setActivity(next);
-					setIsLive(true);
-				}
-			} catch (err) {
-				if (cancelled) return;
-				setFetchError(err instanceof Error ? err.message : "Unknown error fetching GitHub activity");
-				setIsLive(false);
-				// Keep static snapshot rendered so the card is never blank.
+			setFetchError(null);
+			const result = await fetchLiveGitHubActivity();
+			if (!cancelled) {
+				applySyncResult(result);
 			}
 		};
 
@@ -94,24 +128,14 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 		return () => {
 			cancelled = true;
 		};
-	}, []);
+	}, [applySyncResult]);
 
 	const retry = async () => {
 		setIsRetrying(true);
+		setFetchError(null);
 		try {
-			setFetchError(null);
-			const res = await fetch("/api/github");
-			if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
-			const contentType = res.headers.get("content-type") ?? "";
-			if (!contentType.includes("application/json")) throw new Error("Expected JSON from GitHub API");
-			const next = (await res.json()) as GitHubActivitySnapshot;
-			if (Array.isArray(next?.weeks) && next.weeks.length > 0) {
-				setActivity(next);
-				setIsLive(true);
-			}
-		} catch (err) {
-			setFetchError(err instanceof Error ? err.message : "Unknown error fetching GitHub activity");
-			setIsLive(false);
+			const result = await fetchLiveGitHubActivity();
+			applySyncResult(result);
 		} finally {
 			setIsRetrying(false);
 		}
@@ -137,12 +161,8 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 						id="github-activity-heading"
 						className="mt-2 font-sans text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
 					>
-						<span className="font-editorial text-[1.12em] font-normal">GitHub</span>{" "}
-						{language === "en"
-							? "Activity"
-							: language === "es"
-								? "en vivo"
-								: "ao vivo"}
+						<span className="font-editorial text-[1.12em] font-normal">GitHub</span>
+						{` ${language === "en" ? "Activity" : language === "es" ? "en vivo" : "ao vivo"}`}
 					</h2>
 					<p className="mt-1 font-mono text-[11px] text-muted">
 						{t(language, "about.githubSubtitle")}
@@ -271,7 +291,7 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 						)}
 					</span>
 					<div className="flex items-center gap-1.5">
-						{fetchError || !isLive ? (
+						{fetchError ? (
 							<button
 								onClick={retry}
 								disabled={isRetrying}
