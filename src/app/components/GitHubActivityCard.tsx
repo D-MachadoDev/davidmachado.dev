@@ -1,10 +1,16 @@
+import { useEffect, useMemo, useState } from "react";
 import activityData from "../data/github-activity.json";
 import { GITHUB_URL } from "../data/links";
 import { t, type Language } from "../i18n";
-import type { ContributionLevel, GitHubActivitySnapshot } from "../lib/github-contributions";
+import {
+	computeGitHubStats,
+	type ContributionDay,
+	type ContributionLevel,
+	type GitHubActivitySnapshot,
+} from "../lib/github-contributions";
 import { playStardewSelect } from "../lib/sound";
 
-const activity = activityData as GitHubActivitySnapshot;
+const initialSnapshot = activityData as GitHubActivitySnapshot;
 
 const MONTH_LABELS: Record<Language, readonly string[]> = {
 	en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -42,92 +48,256 @@ function buildMonthMarkers(weeks: GitHubActivitySnapshot["weeks"], language: Lan
 	return markers;
 }
 
+function formatDayTooltip(day: ContributionDay, language: Language): string {
+	if (typeof day.count !== "number") return day.date;
+	const unit = t(
+		language,
+		day.count === 1 ? "about.githubContributionSingular" : "about.githubContributionPlural",
+	);
+	return `${day.count} ${unit} · ${day.date}`;
+}
+
 /**
- * Displays verified GitHub contribution history synced from github.com/D-MachadoDev.
+ * Displays verified GitHub contribution history from `github-activity.json`
+ * and hydrates live updates from `/api/github` when running on Cloudflare Workers.
  */
 export function GitHubActivityCard({ language }: { language: Language }) {
+	const [activity, setActivity] = useState<GitHubActivitySnapshot>(initialSnapshot);
+	const [isLive, setIsLive] = useState(false);
+	const [fetchError, setFetchError] = useState<string | null>(null);
+	const [isRetrying, setIsRetrying] = useState(false);
+
+	useEffect(() => {
+		let cancelled = false;
+
+		const syncLive = async () => {
+			try {
+				setFetchError(null);
+				const res = await fetch("/api/github");
+				if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
+				const contentType = res.headers.get("content-type") ?? "";
+				if (!contentType.includes("application/json")) throw new Error("Expected JSON from GitHub API");
+				const next = (await res.json()) as GitHubActivitySnapshot;
+				if (!cancelled && Array.isArray(next?.weeks) && next.weeks.length > 0) {
+					setActivity(next);
+					setIsLive(true);
+				}
+			} catch (err) {
+				if (cancelled) return;
+				setFetchError(err instanceof Error ? err.message : "Unknown error fetching GitHub activity");
+				setIsLive(false);
+				// Keep static snapshot rendered so the card is never blank.
+			}
+		};
+
+		void syncLive();
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	const retry = async () => {
+		setIsRetrying(true);
+		try {
+			setFetchError(null);
+			const res = await fetch("/api/github");
+			if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
+			const contentType = res.headers.get("content-type") ?? "";
+			if (!contentType.includes("application/json")) throw new Error("Expected JSON from GitHub API");
+			const next = (await res.json()) as GitHubActivitySnapshot;
+			if (Array.isArray(next?.weeks) && next.weeks.length > 0) {
+				setActivity(next);
+				setIsLive(true);
+			}
+		} catch (err) {
+			setFetchError(err instanceof Error ? err.message : "Unknown error fetching GitHub activity");
+			setIsLive(false);
+		} finally {
+			setIsRetrying(false);
+		}
+	};
+
 	const weeks = activity.weeks;
-	const markers = buildMonthMarkers(weeks, language);
+	const markers = useMemo(() => buildMonthMarkers(weeks, language), [weeks, language]);
+	const stats = useMemo(
+		() => activity.stats ?? computeGitHubStats(weeks),
+		[activity.stats, weeks],
+	);
 
 	if (weeks.length === 0) return null;
 
 	return (
 		<section aria-labelledby="github-activity-heading" className="mt-12 border-b border-foreground/10 pb-10">
-			<div className="grid gap-6 lg:grid-cols-[200px_1fr] lg:items-start lg:gap-8">
+			<div className="flex flex-wrap items-end justify-between gap-4">
 				<div>
 					<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
 						{t(language, "about.githubBadge")}
 					</p>
 					<h2
 						id="github-activity-heading"
-						className="mt-2 font-sans text-base font-medium text-foreground"
+						className="mt-2 font-sans text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
 					>
-						{t(language, "about.githubTitle")}
+						<span className="font-editorial text-[1.12em] font-normal">GitHub</span>{" "}
+						{language === "en"
+							? "Activity"
+							: language === "es"
+								? "en vivo"
+								: "ao vivo"}
 					</h2>
-					<p className="mt-1 font-mono text-[11px] tabular-nums text-muted">
-						{activity.totalContributions} {t(language, "about.githubSummary")}
+					<p className="mt-1 font-mono text-[11px] text-muted">
+						{t(language, "about.githubSubtitle")}
 					</p>
-					<a
-						href={GITHUB_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-						onClick={() => playStardewSelect()}
-						className="tactile mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
-					>
-						<span>@{activity.username}</span>
-						<span aria-hidden="true">↗</span>
-					</a>
 				</div>
 
-				<div className="min-w-0 rounded-xl border border-foreground/10 bg-foreground/[0.015] p-4 sm:p-5">
-					<div className="no-scrollbar overflow-x-auto pb-1">
-						<div className="inline-flex min-w-max flex-col gap-1.5">
-							<div
-								className="relative h-4 font-mono text-[10px] text-muted/80"
-								style={{ width: `${weeks.length * 13 - 3}px` }}
-							>
-								{markers.map((marker) => (
-									<span
-										key={`${marker.col}-${marker.label}`}
-										className="absolute top-0"
-										style={{ left: `${marker.col * 13}px` }}
-									>
-										{marker.label}
-									</span>
-								))}
-							</div>
+				<a
+					href={GITHUB_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					onClick={() => playStardewSelect()}
+					className="group nav-underline inline-flex items-center gap-1.5 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
+				>
+					<span>{t(language, "about.githubViewProfile")}</span>
+					<span
+						aria-hidden="true"
+						className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+					>
+						↗
+					</span>
+				</a>
+			</div>
 
-							<div className="flex gap-[3px]" role="img" aria-label={`${activity.totalContributions} ${t(language, "about.githubSummary")}`}>
-								{weeks.map((week, wIdx) => (
-									<div key={week[0]?.date ?? wIdx} className="flex flex-col gap-[3px]">
-										{week.map((day) => (
-											<span
-												key={day.date}
-												title={day.date}
-												className={`h-[10px] w-[10px] rounded-[2px] ${LEVEL_STYLES[day.level]}`}
-											/>
-										))}
-									</div>
-								))}
-							</div>
-						</div>
+			<div className="mt-6 rounded-xl border border-foreground/10 bg-foreground/[0.015] p-4 sm:p-5">
+				<dl className="mb-5 grid grid-cols-2 divide-y divide-foreground/10 border-b border-foreground/10 pb-4 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+					<div className="py-2 pr-4 sm:py-0">
+						<dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+							{t(language, "about.githubLongestStreak")}
+						</dt>
+						<dd className="mt-1 font-mono text-xl font-medium tabular-nums text-foreground sm:text-2xl">
+							{stats.longestStreak}{" "}
+							<span className="text-xs font-normal text-muted">
+								{t(language, "about.githubDays")}
+							</span>
+						</dd>
 					</div>
 
-					<div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] text-muted">
-						<span className="tabular-nums">
-							{t(language, "about.githubSynced")} {activity.syncedAt}
-						</span>
-						<div className="flex items-center gap-1.5">
-							<span>{t(language, "about.githubLess")}</span>
-							{([0, 1, 2, 3, 4] as const).map((lvl) => (
+					<div className="py-2 pl-4 sm:px-4 sm:py-0">
+						<dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+							{t(language, "about.githubActiveDays")}
+						</dt>
+						<dd className="mt-1 font-mono text-xl font-medium tabular-nums text-foreground sm:text-2xl">
+							{stats.activeDays}
+						</dd>
+					</div>
+
+					<div className="py-2 pr-4 sm:px-4 sm:py-0">
+						<dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+							{t(language, "about.githubBusiestDay")}
+						</dt>
+						<dd className="mt-1 flex items-baseline gap-2 font-mono text-xl font-medium tabular-nums text-foreground sm:text-2xl">
+							<span>{stats.busiestDay ? stats.busiestDay.count : "—"}</span>
+							{stats.busiestDay && (
+								<span className="text-[10px] font-normal text-muted">
+									{stats.busiestDay.date.slice(5)}
+								</span>
+							)}
+						</dd>
+					</div>
+
+					<div className="py-2 pl-4 sm:py-0 sm:pl-4">
+						<dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+							{t(language, "about.githubTotal")}
+						</dt>
+						<dd className="mt-1 font-mono text-xl font-medium tabular-nums text-foreground sm:text-2xl">
+							{activity.totalContributions.toLocaleString()}
+						</dd>
+					</div>
+				</dl>
+
+				<div className="no-scrollbar overflow-x-auto pb-1">
+					<div className="inline-flex min-w-max flex-col gap-1.5">
+						<div
+							className="relative h-4 font-mono text-[10px] text-muted/80"
+							style={{ width: `${weeks.length * 13 - 3}px` }}
+						>
+							{markers.map((marker) => (
 								<span
-									key={lvl}
-									aria-hidden="true"
-									className={`h-[9px] w-[9px] rounded-[2px] ${LEVEL_STYLES[lvl]}`}
-								/>
+									key={`${marker.col}-${marker.label}`}
+									className="absolute top-0"
+									style={{ left: `${marker.col * 13}px` }}
+								>
+									{marker.label}
+								</span>
 							))}
-							<span>{t(language, "about.githubMore")}</span>
 						</div>
+
+						<div
+							className="flex gap-[3px]"
+							role="img"
+							aria-label={`${activity.totalContributions} ${t(language, "about.githubSummary")}`}
+						>
+							{weeks.map((week, wIdx) => (
+								<div key={week[0]?.date ?? wIdx} className="flex flex-col gap-[3px]">
+									{week.map((day) => (
+										<span
+											key={day.date}
+											title={formatDayTooltip(day, language)}
+											className={`h-[10px] w-[10px] rounded-[2px] ${LEVEL_STYLES[day.level]}`}
+										/>
+									))}
+								</div>
+							))}
+						</div>
+					</div>
+				</div>
+
+				<div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] text-muted">
+					<span className="inline-flex items-center gap-2 tabular-nums">
+						{fetchError && (
+							<span className="inline-flex items-center gap-1 text-amber-500 dark:text-amber-400">
+								<span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+								{t(language, "about.githubError")} {fetchError}
+							</span>
+						)}
+						{!fetchError && (
+							<span>
+								{t(language, "about.githubSynced")} {activity.syncedAt}
+							</span>
+						)}
+						{isLive && (
+							<span className="inline-flex items-center gap-1 text-emerald-500 dark:text-emerald-400">
+								<span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+								{t(language, "about.githubLive")}
+							</span>
+						)}
+					</span>
+					<div className="flex items-center gap-1.5">
+						{fetchError || !isLive ? (
+							<button
+								onClick={retry}
+								disabled={isRetrying}
+								className="flex items-center gap-1 font-mono text-[10px] text-muted hover:text-foreground transition-colors disabled:opacity-50"
+								aria-label={t(language, "about.githubRetry")}
+							>
+								{isRetrying ? (
+									<span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-transparent border-t-current" />
+								) : (
+									<span>↻</span>
+								)}
+								{t(language, "about.githubRetry")}
+							</button>
+						) : (
+							<>
+								<span>{t(language, "about.githubLess")}</span>
+								{([0, 1, 2, 3, 4] as const).map((lvl) => (
+									<span
+										key={lvl}
+										aria-hidden="true"
+										className={`h-[9px] w-[9px] rounded-[2px] ${LEVEL_STYLES[lvl]}`}
+									/>
+								))}
+								<span>{t(language, "about.githubMore")}</span>
+							</>
+						)}
 					</div>
 				</div>
 			</div>

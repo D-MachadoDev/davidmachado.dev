@@ -1,0 +1,246 @@
+import { parseGitHubContributionsHtml } from "./app/lib/github-contributions";
+
+export interface SpotifyEnv {
+	SPOTIFY_CLIENT_ID?: string;
+	SPOTIFY_CLIENT_SECRET?: string;
+	SPOTIFY_REFRESH_TOKEN?: string;
+	GITHUB_USERNAME?: string;
+}
+
+export interface SpotifyTrackPayload {
+	status: "playing" | "last_played" | "unavailable";
+	isPlaying: boolean;
+	title?: string;
+	artist?: string;
+	album?: string;
+	albumImageUrl?: string | null;
+	spotifyUrl?: string | null;
+	playedAt?: string | null;
+}
+
+interface SpotifyArtistRaw {
+	name?: string;
+}
+
+interface SpotifyImageRaw {
+	url?: string;
+}
+
+interface SpotifyTrackRaw {
+	name?: string;
+	artists?: SpotifyArtistRaw[];
+	album?: {
+		name?: string;
+		images?: SpotifyImageRaw[];
+	};
+	external_urls?: {
+		spotify?: string;
+	};
+}
+
+const DEFAULT_GITHUB_USERNAME = "D-MachadoDev";
+
+const CORS_HEADERS: HeadersInit = {
+	"Access-Control-Allow-Origin": "*",
+	"Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+	"Access-Control-Allow-Headers": "Content-Type",
+};
+
+function jsonResponse(body: unknown, status = 200, cacheControl = "no-store"): Response {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: {
+			"Content-Type": "application/json; charset=utf-8",
+			"Cache-Control": cacheControl,
+			...CORS_HEADERS,
+		},
+	});
+}
+
+function mapSpotifyTrack(
+	track: SpotifyTrackRaw,
+	isPlaying: boolean,
+	playedAt?: string | null,
+): SpotifyTrackPayload | null {
+	if (!track.name) return null;
+	const artists = (track.artists ?? [])
+		.map((artist) => artist.name?.trim())
+		.filter((name): name is string => Boolean(name));
+
+	return {
+		status: isPlaying ? "playing" : "last_played",
+		isPlaying,
+		title: track.name,
+		artist: artists.join(", "),
+		album: track.album?.name ?? "",
+		albumImageUrl: track.album?.images?.[0]?.url ?? null,
+		spotifyUrl: track.external_urls?.spotify ?? null,
+		...(playedAt ? { playedAt } : {}),
+	};
+}
+
+async function safeParseJson(response: Response): Promise<unknown> {
+	const text = await response.text();
+	if (!text) return null;
+	try {
+		return JSON.parse(text);
+	} catch {
+		return null;
+	}
+}
+
+async function getSpotifyAccessToken(
+	env: SpotifyEnv,
+	fetchImpl: typeof fetch,
+): Promise<string | null> {
+	const clientId = env.SPOTIFY_CLIENT_ID?.trim();
+	const clientSecret = env.SPOTIFY_CLIENT_SECRET?.trim();
+	const refreshToken = env.SPOTIFY_REFRESH_TOKEN?.trim();
+
+	if (!clientId || !clientSecret || !refreshToken) {
+		return null;
+	}
+
+	const body = new URLSearchParams({
+		grant_type: "refresh_token",
+		refresh_token: refreshToken,
+	});
+
+	const res = await fetchImpl("https://accounts.spotify.com/api/token", {
+		method: "POST",
+		headers: {
+			Authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+			"Content-Type": "application/x-www-form-urlencoded",
+		},
+		body,
+	});
+
+	if (!res.ok) return null;
+	const data = (await safeParseJson(res)) as { access_token?: string } | null;
+	return data?.access_token ?? null;
+}
+
+export async function handleGitHubRequest(
+	env: SpotifyEnv,
+	fetchImpl: typeof fetch = fetch,
+): Promise<Response> {
+	const username = env.GITHUB_USERNAME?.trim() || DEFAULT_GITHUB_USERNAME;
+	try {
+		const res = await fetchImpl(
+			`https://github.com/users/${encodeURIComponent(username)}/contributions`,
+			{
+				headers: {
+					"User-Agent": "davidmachado-portfolio-worker",
+					Accept: "text/html",
+				},
+			},
+		);
+
+		if (!res.ok) {
+			return jsonResponse({ error: `GitHub returned ${res.status}` }, 502, "no-store");
+		}
+
+		const html = await res.text();
+		const snapshot = parseGitHubContributionsHtml(html, username);
+		if (snapshot.weeks.length === 0) {
+			return jsonResponse({ error: "Parsed 0 contribution weeks" }, 502, "no-store");
+		}
+
+		return jsonResponse(
+			snapshot,
+			200,
+			"public, max-age=1800, s-maxage=1800, stale-while-revalidate=3600",
+		);
+	} catch {
+		return jsonResponse({ error: "Failed to reach GitHub contributions" }, 502, "no-store");
+	}
+}
+
+export async function handleSpotifyRequest(
+	env: SpotifyEnv,
+	fetchImpl: typeof fetch = fetch,
+): Promise<Response> {
+	const unavailable: SpotifyTrackPayload = { status: "unavailable", isPlaying: false };
+
+	try {
+		const token = await getSpotifyAccessToken(env, fetchImpl);
+		if (!token) {
+			return jsonResponse(unavailable, 200, "no-store");
+		}
+
+		const currentRes = await fetchImpl(
+			"https://api.spotify.com/v1/me/player/currently-playing",
+			{
+				headers: { Authorization: `Bearer ${token}` },
+			},
+		);
+
+		if (currentRes.status === 200) {
+			const current = (await safeParseJson(currentRes)) as {
+				is_playing?: boolean;
+				item?: SpotifyTrackRaw;
+			} | null;
+			if (current?.item) {
+				const mapped = mapSpotifyTrack(current.item, Boolean(current.is_playing));
+				if (mapped) {
+					return jsonResponse(mapped, 200, "public, max-age=15, s-maxage=15");
+				}
+			}
+		}
+
+		const recentRes = await fetchImpl(
+			"https://api.spotify.com/v1/me/player/recently-played?limit=1",
+			{
+				headers: { Authorization: `Bearer ${token}` },
+			},
+		);
+
+		if (recentRes.ok) {
+			const recent = (await safeParseJson(recentRes)) as {
+				items?: { track?: SpotifyTrackRaw; played_at?: string }[];
+			} | null;
+			const first = recent?.items?.[0];
+			if (first?.track) {
+				const mapped = mapSpotifyTrack(first.track, false, first.played_at ?? null);
+				if (mapped) {
+					return jsonResponse(mapped, 200, "public, max-age=60, s-maxage=60");
+				}
+			}
+		}
+
+		return jsonResponse(unavailable, 200, "no-store");
+	} catch {
+		return jsonResponse(unavailable, 200, "no-store");
+	}
+}
+
+export async function handleApiRequest(
+	request: Request,
+	env: SpotifyEnv,
+	fetchImpl: typeof fetch = fetch,
+): Promise<Response | null> {
+	const url = new URL(request.url);
+	if (!url.pathname.startsWith("/api/")) {
+		return null;
+	}
+
+	if (request.method !== "GET" && request.method !== "HEAD") {
+		if (request.method === "OPTIONS") {
+			return new Response(null, {
+				status: 204,
+				headers: CORS_HEADERS,
+			});
+		}
+		return jsonResponse({ error: "Method not allowed" }, 405, "no-store");
+	}
+
+	if (url.pathname === "/api/github") {
+		return handleGitHubRequest(env, fetchImpl);
+	}
+
+	if (url.pathname === "/api/spotify") {
+		return handleSpotifyRequest(env, fetchImpl);
+	}
+
+	return jsonResponse({ error: "Not found" }, 404, "no-store");
+}
