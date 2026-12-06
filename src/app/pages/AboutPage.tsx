@@ -85,7 +85,7 @@ export function AboutPage({ language }: { language: Language }) {
         </p>
 
         <h1 className="mt-4 max-w-4xl text-balance font-sans text-[clamp(38px,6vw,72px)] font-medium leading-[0.98] tracking-[-0.045em]">
-          {t(language, "about.heading")}{" "}
+          {`${t(language, "about.heading")} `}
           <span className="font-editorial text-[1.06em] text-accent">
             {t(language, "about.headingAccent")}
           </span>

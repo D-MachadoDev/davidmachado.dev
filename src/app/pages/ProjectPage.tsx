@@ -327,8 +327,7 @@ export function ProjectPage({
           <Reveal delayMs={60}>
           <section className="mt-16 border-t border-foreground/10 pt-12">
             <h2 className="mb-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {project.showcase && project.showcase.length >= 2 ? "07" : "06"} /{" "}
-              {t(language, "projects.architectureViews")}
+              {`${project.showcase && project.showcase.length >= 2 ? "07" : "06"} / ${t(language, "projects.architectureViews")}`}
             </h2>
             <ProjectFeatureShowcases
               features={project.featureShowcases}
