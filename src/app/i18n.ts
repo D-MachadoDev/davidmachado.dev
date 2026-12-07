@@ -342,6 +342,8 @@ export const translations = {
 		"gallery.credential": "verify credential",
 		"gallery.note":
 			"Issued credentials will link to their verification page when available.",
+		"gallery.visualTitle": "Visual gallery",
+		"gallery.filterAll": "All",
 		"about.education": "Education",
 		"about.educationValue":
 			"Software Engineering, Universidad Pascual Bravo",
@@ -629,6 +631,8 @@ export const translations = {
 		"gallery.credential": "verificar credencial",
 		"gallery.note":
 			"Las credenciales emitidas enlazarán a su página de verificación cuando estén disponibles.",
+		"gallery.visualTitle": "Galería visual",
+		"gallery.filterAll": "Todos",
 		"about.education": "Formación",
 		"about.educationValue":
 			"Ingeniería de Software, Universidad Pascual Bravo",
@@ -916,6 +920,8 @@ export const translations = {
 		"gallery.credential": "verificar credencial",
 		"gallery.note":
 			"As credenciais emitidas terão link para a página de verificação quando disponíveis.",
+		"gallery.visualTitle": "Galeria visual",
+		"gallery.filterAll": "Todos",
 		"about.education": "Formação",
 		"about.educationValue":
 			"Engenharia de Software, Universidad Pascual Bravo",

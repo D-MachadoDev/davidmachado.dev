@@ -116,7 +116,7 @@ export function GalleryPage({ language }: { language: Language }) {
         <section className="mt-16 border-t border-foreground/10 pt-12">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              Galería Visual
+                {t(language, "gallery.visualTitle")}
             </h2>
             <div className="flex flex-wrap gap-2">
               <button
@@ -124,7 +124,7 @@ export function GalleryPage({ language }: { language: Language }) {
                 onClick={() => setFilterProjectId(null)}
                 className={`tactile px-2.5 py-1 font-mono text-[11px] border rounded-md transition-colors ${filterProjectId === null ? "border-accent text-foreground" : "border-foreground/15 text-muted hover:border-foreground/30"}`}
               >
-                All
+                {t(language, "gallery.filterAll")}
               </button>
               {projectNames.map((name) => {
                 const item = allViews.find((i) => i.projectTitle === name);
@@ -146,9 +146,9 @@ export function GalleryPage({ language }: { language: Language }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredViews.map((item, index) => (
               <button
+                type="button"
                 key={`${item.projectId}-${item.view.src}-${index}`}
                 onClick={() => openLightbox(index)}
-                onKeyDown={(e) => e.key === "Enter" && openLightbox(index)}
                 className="group cursor-pointer border border-transparent hover:border-accent/30 rounded-lg p-2 transition-colors"
               >
                 <img
