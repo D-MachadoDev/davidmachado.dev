@@ -193,7 +193,7 @@ export function ProjectPage({
             )}
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 self-end border-t border-foreground/10 pt-6 font-mono text-[11px] sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:self-start lg:mt-1 border-t border-foreground/10 pt-6 font-mono text-[11px] sm:grid-cols-3">
             <div>
               <dt className="uppercase tracking-[0.14em] text-muted/80">
                 {t(language, "projects.role")}
