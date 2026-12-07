@@ -6,6 +6,7 @@ import { Navbar } from "./components/Navbar";
 import { NeonPacmanCursor } from "./components/NeonPacmanCursor";
 import { projects } from "./data/projects";
 import { detectLanguage, persistLanguage, readStoredLanguage, t, type Language } from "./i18n";
+import { applyPlanetTheme } from "./lib/planet-theme";
 import { prefetchProjectCovers } from "./lib/prefetch-images";
 import { AboutPage } from "./pages/AboutPage";
 import { GalleryPage } from "./pages/GalleryPage";
@@ -180,6 +181,7 @@ export default function App({
   useEffect(() => {
     if (!themeHydrated) return;
     applyTheme(theme);
+    applyPlanetTheme(theme);
   }, [theme, themeHydrated]);
 
   useEffect(() => {
