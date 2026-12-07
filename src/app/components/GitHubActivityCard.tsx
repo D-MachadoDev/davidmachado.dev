@@ -238,13 +238,13 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 					<div className="inline-flex min-w-max flex-col gap-1.5">
 						<div
 							className="relative h-4 font-mono text-[10px] text-muted/80"
-							style={{ width: `${weeks.length * 13 - 3}px` }}
+							style={{ width: `${weeks.length * 18 - 3}px` }}
 						>
 							{markers.map((marker) => (
 								<span
 									key={`${marker.col}-${marker.label}`}
 									className="absolute top-0"
-									style={{ left: `${marker.col * 13}px` }}
+									style={{ left: `${marker.col * 18}px` }}
 								>
 									{marker.label}
 								</span>
@@ -260,15 +260,23 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 						>
 							{weeks.map((week, wIdx) => (
 								<div key={week[0]?.date ?? wIdx} className="flex flex-col gap-[3px]">
-									{week.map((day) => (
-										<button
-											key={day.date}
-											title={formatDayTooltip(day, language)}
-											onMouseEnter={() => setSelectedDay(day)}
-											onFocus={() => setSelectedDay(day)}
-											className={`appearance-none border-none bg-transparent p-0 m-0 font-inherit text-inherit cursor-default h-[10px] w-[10px] rounded-[2px] ${LEVEL_STYLES[day.level]}`}
-										/>
-									))}
+							{week.map((day) => {
+								const count = day.count ?? 0;
+								const isBusiest = count > 0 && stats.busiestDay?.date === day.date;
+								const textColor = day.level > 0 ? "text-emerald-900 dark:text-emerald-100" : "text-foreground";
+								const extra = `${isBusiest ? "ring-1 ring-accent" : ""} ${textColor}`;
+								return (
+									<button
+										key={day.date}
+										title={formatDayTooltip(day, language)}
+										onMouseEnter={() => setSelectedDay(day)}
+										onFocus={() => setSelectedDay(day)}
+										className={`appearance-none border-none bg-transparent p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]} ${extra}`}
+									>
+										{count > 0 ? count : ""}
+									</button>
+								);
+							})}
 								</div>
 							))}
 						</div>
@@ -317,7 +325,7 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 									<span
 										key={lvl}
 										aria-hidden="true"
-										className={`h-[9px] w-[9px] rounded-[2px] ${LEVEL_STYLES[lvl]}`}
+										className={`h-2.5 w-2.5 rounded-full ${LEVEL_STYLES[lvl]}`}
 									/>
 								))}
 								<span>{t(language, "about.githubMore")}</span>
