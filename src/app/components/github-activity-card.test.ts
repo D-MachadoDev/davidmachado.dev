@@ -85,4 +85,24 @@ describe("GitHubActivityCard", () => {
 		expect(html).toContain("Less");
 		expect(html).toContain("More");
 	});
+
+	it("uses role=group on the contribution grid and accessible button attributes with WCAG contrast classes", () => {
+		const html = renderToString(createElement(GitHubActivityCard, { language: "en" }));
+		expect(html).toContain('role="group"');
+		expect(html).not.toContain('role="img"');
+
+		const dayButtons = html.match(/<button\b[^>]*title="[^"]*contribution[^"]*"[^>]*>/g) ?? [];
+		expect(dayButtons.length).toBeGreaterThan(0);
+		for (const btn of dayButtons) {
+			expect(btn).toContain('type="button"');
+			expect(btn).toMatch(/aria-label="\d+ contributions? · \d{4}-\d{2}-\d{2}"/);
+		}
+
+		expect(html).toContain("bg-emerald-700");
+		expect(html).toContain("dark:bg-emerald-700");
+		expect(html).toContain("text-emerald-950 dark:text-emerald-100");
+		expect(html).toContain("text-emerald-950 dark:text-emerald-50");
+		expect(html).toContain("text-white dark:text-emerald-950");
+		expect(html).toMatch(/aria-label="0 contributions · \d{4}-\d{2}-\d{2}"[^>]*><\/button>/);
+	});
 });

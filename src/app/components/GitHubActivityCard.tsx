@@ -22,8 +22,16 @@ const LEVEL_STYLES: Record<ContributionLevel, string> = {
 	0: "bg-foreground/[0.06]",
 	1: "bg-emerald-500/30 dark:bg-emerald-500/25",
 	2: "bg-emerald-500/50 dark:bg-emerald-500/45",
-	3: "bg-emerald-500/75 dark:bg-emerald-500/70",
-	4: "bg-emerald-600 dark:bg-emerald-400",
+	3: "bg-emerald-500/75 dark:bg-emerald-700",
+	4: "bg-emerald-700 dark:bg-emerald-400",
+};
+
+const LEVEL_TEXT_STYLES: Record<ContributionLevel, string> = {
+	0: "text-foreground",
+	1: "text-emerald-950 dark:text-emerald-100",
+	2: "text-emerald-950 dark:text-emerald-50",
+	3: "text-emerald-950 dark:text-emerald-50",
+	4: "text-white dark:text-emerald-950",
 };
 
 function buildMonthMarkers(weeks: GitHubActivitySnapshot["weeks"], language: Language) {
@@ -251,9 +259,10 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 							))}
 						</div>
 
+						{/* biome-ignore lint/a11y/useSemanticElements: contribution grid is a non-form group of day buttons */}
 						<div
 							className="flex gap-[3px]"
-							role="img"
+							role="group"
 							aria-label={`${activity.totalContributions} ${t(language, "about.githubSummary")}`}
 							onMouseLeave={() => setSelectedDay(null)}
 							onBlur={() => setSelectedDay(null)}
@@ -263,15 +272,20 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 							{week.map((day) => {
 								const count = day.count ?? 0;
 								const isBusiest = count > 0 && stats.busiestDay?.date === day.date;
-								const textColor = day.level > 0 ? "text-emerald-900 dark:text-emerald-100" : "text-foreground";
-								const extra = `${isBusiest ? "ring-1 ring-accent" : ""} ${textColor}`;
+								const tooltip = formatDayTooltip(day, language);
+								const textColor = count > 0 ? LEVEL_TEXT_STYLES[day.level] : "";
+								const extra = [isBusiest ? "ring-1 ring-accent" : "", textColor]
+									.filter(Boolean)
+									.join(" ");
 								return (
 									<button
 										key={day.date}
-										title={formatDayTooltip(day, language)}
+										type="button"
+										aria-label={tooltip}
+										title={tooltip}
 										onMouseEnter={() => setSelectedDay(day)}
 										onFocus={() => setSelectedDay(day)}
-										className={`appearance-none border-none bg-transparent p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]} ${extra}`}
+										className={`appearance-none border-none bg-transparent p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
 									>
 										{count > 0 ? count : ""}
 									</button>
