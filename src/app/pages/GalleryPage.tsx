@@ -62,37 +62,35 @@ export function GalleryPage({ language }: { language: Language }) {
         <div className="mt-12 border-t border-foreground/10">
           {certifications.map((cert, index) => (
             <Reveal key={cert.id} delayMs={index * 55}>
-              <article className="border-b border-foreground/10 py-6 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[auto_4.5rem_1fr_auto] sm:items-center sm:gap-8 sm:py-7">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
+              <article className="flex flex-col gap-3 border-b border-foreground/10 py-6 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[2rem_6.5rem_1fr_auto] sm:items-center sm:gap-6 sm:py-7">
+                <div className="flex items-center gap-3 sm:contents">
                   <span className="font-mono text-[10px] text-muted/50">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span
-                    className="shrink-0 whitespace-nowrap sm:w-16 font-mono text-lg tracking-tight sm:text-2xl"
+                    className="shrink-0 whitespace-nowrap font-mono text-lg tracking-tight sm:text-2xl"
                     style={{ color: cert.accent }}
                   >
                     {cert.short}
                   </span>
-                  <div className="mt-2 sm:mt-0 flex flex-col items-end gap-1 sm:items-end sm:gap-2">
-                    <span className="border border-foreground/10 px-2 py-1 font-mono text-[10px] lowercase text-muted">
-                      {t(
-                        language,
-                        cert.status === "issued"
-                          ? "gallery.statusIssued"
-                          : "gallery.statusInProgress",
-                      )}
-                    </span>
-                    <span className="font-mono text-[10px] text-muted/80">{cert.year}</span>
-                  </div>
                 </div>
-                <div className="mt-3 sm:mt-0 min-w-0">
+                <div className="min-w-0">
                   <h2 className="text-pretty font-sans text-lg font-medium leading-snug tracking-tight sm:text-xl">
                     {cert.title}
                   </h2>
                   <p className="mt-1 font-mono text-[11px] text-muted">{cert.issuer}</p>
                 </div>
-                {cert.status === "issued" && cert.credentialUrl && (
-                  <div className="mt-2 sm:mt-0 flex flex-col items-end sm:flex-row sm:items-center gap-2">
+                <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
+                  <span className="border border-foreground/10 px-2 py-1 font-mono text-[10px] lowercase text-muted">
+                    {t(
+                      language,
+                      cert.status === "issued"
+                        ? "gallery.statusIssued"
+                        : "gallery.statusInProgress",
+                    )}
+                  </span>
+                  <span className="font-mono text-[10px] text-muted/80">{cert.year}</span>
+                  {cert.status === "issued" && cert.credentialUrl && (
                     <a
                       href={cert.credentialUrl}
                       target="_blank"
@@ -102,8 +100,8 @@ export function GalleryPage({ language }: { language: Language }) {
                     >
                       {t(language, "gallery.credential")} <span aria-hidden="true">↗</span>
                     </a>
-                  </div>
-                )}
+                  )}
+                </div>
               </article>
             </Reveal>
           ))}
@@ -149,18 +147,18 @@ export function GalleryPage({ language }: { language: Language }) {
                 type="button"
                 key={`${item.projectId}-${item.view.src}-${index}`}
                 onClick={() => openLightbox(index)}
-                className="group cursor-pointer border border-transparent hover:border-accent/30 rounded-lg p-2 transition-colors"
+                className="group flex cursor-pointer flex-col rounded-lg border border-transparent p-2 text-left transition-colors hover:border-accent/30"
               >
                 <img
                   src={item.view.src}
                   alt={item.view.alt[language]}
                   loading="lazy"
-                  className="aspect-[16/10] w-full object-cover object-top rounded-lg border border-foreground/10 bg-[#0c1018] group-hover:border-accent/40 transition-colors"
+                  className="aspect-[16/10] w-full rounded-lg border border-foreground/10 bg-card object-cover object-top transition-colors group-hover:border-accent/40"
                 />
-                <p className="mt-2 font-mono text-[11px] text-foreground/90">
+                <p className="mt-2.5 font-mono text-[11px] text-foreground/90">
                   {item.projectTitle.split(" — ")[0]}
                 </p>
-                <p className="mt-1 line-clamp-2 text-[10px] text-muted">
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
                   {item.view.caption[language]}
                 </p>
               </button>

@@ -165,7 +165,16 @@ npm run test:coverage    # vitest run --coverage
 npm run build            # vite build && node scripts/prerender.mjs
 ```
 
-### 11.4 Relación con `generic-sdd-agent` (dos modos, no una elección)
+### 11.4 Herramientas obligatorias por rol (personalización del repo)
+
+| Rol | Herramientas que debe ejecutar siempre |
+|---|---|
+| `sara` (Arquitecta) | Consultar `.codegraph/` antes de proponer cambios para medir dependencias |
+| `pablo` (TDD) | `.codegraph/` antes de editar → TDD → `npm run test:coverage` sobre lo tocado (`.husky/` valida commits) |
+| `marcos` (Auditor QA) | `git diff` + `npm run test:coverage` + `gitleaks` / `semgrep` + contraste WCAG 2.2 AA |
+| `veronica` (Diseño / UI) | `agent-browser` o `playwright-cli` en `1440×900` y `375×812` (claro y oscuro) inspeccionando capturas reales |
+
+### 11.5 Relación con `generic-sdd-agent` (dos modos, no una elección)
 
 `~/.agents/skills/generic-sdd-agent/SKILL.md` convive con este archivo. Regla de uso:
 
