@@ -23,7 +23,8 @@ import type { Theme } from "../theme";
  */
 const W = 192;
 const H = 120;
-const COLS = 24;
+export const BREAKOUT_COLS = 24;
+const COLS = BREAKOUT_COLS;
 // The field never goes deeper than 7 rows: with TOP 14 and CELL 8 the lowest
 // brick ends at y 70, leaving 40 px of air above the paddle at y 110.
 const ROWS = 7;
@@ -90,46 +91,46 @@ interface ScorePopup {
   maxLife: number;
 }
 
-const LEVELS: string[][] = [
+export const LEVELS: string[][] = [
   // 0: streamlined fish swimming right with clear tail fin
   [
-    ".........ooooooo........",
-    ".o.....ooooooooooo......",
-    ".oo..ooooooooooooooo....",
-    ".oooooooooooooooooooo...",
-    ".oo..ooooooooooooooo....",
-    ".o.....ooooooooooo......",
-    ".........ooooooo........",
+    "..........ooooooo.......",
+    "..o.....ooooooooooo.....",
+    "..oo..ooooooooooooooo...",
+    "..oooooooooooooooooooo..",
+    "..oo..ooooooooooooooo...",
+    "..o.....ooooooooooo.....",
+    "..........ooooooo.......",
   ],
   // 1: recognizable shark silhouette: forked tail, tall dorsal fin, sleek snout
   [
+    "............##..........",
+    "...........####.........",
+    "..#.......#######.......",
+    ".###....############....",
+    "..####################..",
+    ".###...#######..####....",
+    "..#......###............",
+  ],
+  // 2: gliding manta ray with swept wings and tail spine (centered, 24 cols)
+  [
+    "..........o..o..........",
+    ".........oooooo.........",
+    "......oooooooooooo......",
+    "...####oooooooooo####...",
+    ".#######oooooooo#######.",
+    ".....oooo..##..oooo.....",
     "...........##...........",
-    "..........####..........",
-    ".#.......#######........",
-    "###....############.....",
-    ".####################...",
-    "###...#######..####.....",
-    ".#......###.............",
   ],
-  // 2: gliding manta ray with swept wings and tail spine
+  // 3: kraken mantle and curling tentacles (centered, 24 cols)
   [
-    ".........o..o...........",
-    "........oooooo..........",
-    ".....oooooooooooo.......",
-    "..####oooooooooo####....",
-    "#######oooooooo#######..",
-    "....oooo..##..oooo......",
-    "..........##............",
-  ],
-  // 3: kraken mantle and curling tentacles
-  [
-    "........######..........",
-    ".......########.........",
-    "......##oo##oo##........",
-    "......##########........",
-    "....oo..oo..oo..oo......",
-    "..oo...oo....oo...oo....",
-    ".o....o........o....o...",
+    ".........######.........",
+    "........########........",
+    ".......##oo##oo##.......",
+    ".......##########.......",
+    ".....oo..oo..oo..oo.....",
+    "...oo...oo....oo...oo...",
+    "..o....o........o....o..",
   ],
   // 4: clean staggered tide waves
   [
