@@ -68,14 +68,25 @@ const ARCHITECTURE_NOTES: {
 const linkClass =
   "font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground";
 
+function StatItem({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <p className="font-mono text-3xl tabular-nums text-foreground sm:text-4xl">
+        <CountUp value={value} />
+      </p>
+      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{label}</p>
+    </div>
+  );
+}
+
 export function AboutPage({ language }: { language: Language }) {
   const openSourceCount = projects.filter((project) => project.status === "open_source").length;
-  const stats = [
+  const [leadStat, ...secondaryStats] = [
     { label: t(language, "about.statProjects"), value: projects.length },
     { label: t(language, "about.statTests"), value: 592 },
     { label: t(language, "about.statRepos"), value: 10 },
     { label: t(language, "about.statOpenSource"), value: openSourceCount },
-  ];
+  ] as const;
 
   return (
     <main id="main-content" className="pb-20 pt-24 sm:pt-28">
@@ -84,7 +95,7 @@ export function AboutPage({ language }: { language: Language }) {
           {t(language, "about.badge")}
         </p>
 
-        <h1 className="mt-4 max-w-4xl text-balance font-sans text-[clamp(38px,6vw,72px)] font-medium leading-[0.98] tracking-[-0.045em]">
+        <h1 className="mt-4 max-w-4xl text-balance font-sans text-[clamp(38px,6vw,72px)] font-medium leading-[1.08] tracking-[-0.045em] sm:leading-[0.98]">
           {`${t(language, "about.heading")} `}
           <span className="font-editorial text-[1.06em] text-accent">
             {t(language, "about.headingAccent")}
@@ -106,7 +117,12 @@ export function AboutPage({ language }: { language: Language }) {
             <p className="mt-4 font-mono text-[11px] text-muted">
               David Machado · {t(language, "contact.location")}
             </p>
-            <a href={CV_URL} target="_blank" rel="noopener noreferrer" className={`${linkClass} mt-3 inline-block`}>
+            <a
+              href={CV_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${linkClass} mt-1 inline-flex min-h-[44px] items-center gap-1`}
+            >
               {t(language, "about.downloadCv")} <span aria-hidden="true">↓</span>
             </a>
           </div>
@@ -127,17 +143,13 @@ export function AboutPage({ language }: { language: Language }) {
         </div>
 
         <Reveal className="mt-16">
-          <div className="grid grid-cols-2 gap-6 border-y border-foreground/10 py-8 sm:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <p className="font-mono text-3xl tabular-nums text-foreground sm:text-4xl">
-                  <CountUp value={stat.value} />
-                </p>
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                  {stat.label}
-                </p>
-              </div>
-            ))}
+          <div className="grid grid-cols-2 gap-6 border-y border-foreground/10 py-8 sm:grid-cols-4 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+            <StatItem label={leadStat.label} value={leadStat.value} />
+            <div className="contents lg:grid lg:grid-cols-3 lg:gap-6">
+              {secondaryStats.map((stat) => (
+                <StatItem key={stat.label} label={stat.label} value={stat.value} />
+              ))}
+            </div>
           </div>
         </Reveal>
 
