@@ -11,11 +11,11 @@ export function GalleryPage({ language }: { language: Language }) {
           {t(language, "gallery.badge")}
         </p>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="mt-4 flex flex-col lg:flex-row lg:items-end gap-2 lg:gap-4">
           <h1 className="text-balance font-sans text-[clamp(36px,5vw,60px)] font-medium leading-[0.98] tracking-[-0.04em]">
             {t(language, "gallery.heading")}
           </h1>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted lg:pb-2">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted lg:pb-2 text-right lg:text-right">
             {String(certifications.length).padStart(2, "0")} /{" "}
             {t(language, "gallery.credentials")}
           </p>
@@ -28,49 +28,49 @@ export function GalleryPage({ language }: { language: Language }) {
         <div className="mt-12 border-t border-foreground/10">
           {certifications.map((cert, index) => (
             <Reveal key={cert.id} delayMs={index * 55}>
-              <article className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-foreground/10 py-7 transition-colors duration-200 hover:bg-foreground/[0.015] sm:gap-8">
-              <span className="font-mono text-[10px] text-muted/50">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-
-              <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-                <span
-                  className="shrink-0 whitespace-nowrap font-mono text-lg tracking-tight sm:text-2xl"
-                  style={{ color: cert.accent }}
-                >
-                  {cert.short}
-                </span>
-                <div className="min-w-0">
+              <article className="border-b border-foreground/10 py-6 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[auto_w-16_1fr_auto] sm:items-center sm:gap-8 sm:py-7">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
+                  <span className="font-mono text-[10px] text-muted/50">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span
+                    className="shrink-0 whitespace-nowrap sm:w-16 font-mono text-lg tracking-tight sm:text-2xl"
+                    style={{ color: cert.accent }}
+                  >
+                    {cert.short}
+                  </span>
+                  <div className="mt-2 sm:mt-0 flex flex-col items-end gap-1 sm:items-end sm:gap-2">
+                    <span className="border border-foreground/10 px-2 py-1 font-mono text-[10px] lowercase text-muted">
+                      {t(
+                        language,
+                        cert.status === "issued"
+                          ? "gallery.statusIssued"
+                          : "gallery.statusInProgress",
+                      )}
+                    </span>
+                    <span className="font-mono text-[10px] text-muted/80">{cert.year}</span>
+                  </div>
+                </div>
+                <div className="mt-3 sm:mt-0 min-w-0">
                   <h2 className="text-pretty font-sans text-lg font-medium leading-snug tracking-tight sm:text-xl">
                     {cert.title}
                   </h2>
                   <p className="mt-1 font-mono text-[11px] text-muted">{cert.issuer}</p>
                 </div>
-              </div>
-
-              <div className="flex flex-col items-end gap-2">
-                <span className="border border-foreground/10 px-2 py-1 font-mono text-[10px] lowercase text-muted">
-                  {t(
-                    language,
-                    cert.status === "issued"
-                      ? "gallery.statusIssued"
-                      : "gallery.statusInProgress",
-                  )}
-                </span>
-                <span className="font-mono text-[10px] text-muted/80">{cert.year}</span>
                 {cert.status === "issued" && cert.credentialUrl && (
-                  <a
-                    href={cert.credentialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => playStardewSelect()}
-                    className="font-mono text-[10px] lowercase text-muted underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground"
-                  >
-                    {t(language, "gallery.credential")} <span aria-hidden="true">↗</span>
-                  </a>
+                  <div className="mt-2 sm:mt-0 flex flex-col items-end sm:flex-row sm:items-center gap-2">
+                    <a
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => playStardewSelect()}
+                      className="font-mono text-[10px] lowercase text-muted underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground"
+                    >
+                      {t(language, "gallery.credential")} <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
                 )}
-              </div>
-            </article>
+              </article>
             </Reveal>
           ))}
         </div>
