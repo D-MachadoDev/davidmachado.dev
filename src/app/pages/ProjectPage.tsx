@@ -76,17 +76,17 @@ export function ProjectPage({
         className="pointer-events-none fixed inset-x-0 top-0 z-[75] h-[2px] origin-left bg-accent/85"
         style={{ transform: "scaleX(0)" }}
       />
-      <section aria-label={project.title} className="relative w-full overflow-hidden">
+      <section aria-label={project.title} className="relative w-full overflow-hidden pt-16">
         {project.showcase && project.showcase.length >= 3 ? (
           <CinematicHeroCollage project={project} language={language} />
         ) : (
-          <div className="relative h-[280px] w-full overflow-hidden bg-[#07090e] sm:h-[380px] lg:h-[440px]">
+          <div className="relative h-[280px] w-full overflow-hidden bg-[#07090e] sm:h-[380px] lg:h-[360px]">
             <MeshStageBackdrop accent={project.accent} />
             <ProjectCover
               project={project}
               className="relative h-full w-full opacity-90 mix-blend-screen"
             />
-            <div className="pointer-events-none absolute left-5 top-20 z-20 flex items-center gap-3 sm:left-8 sm:top-24">
+            <div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-3 sm:left-8 sm:top-6">
               <ProjectLogo projectId={project.id} accent={project.accent} size="md" />
               <span className="font-sans text-xl font-medium tracking-tight text-white drop-shadow sm:text-2xl">
                 {shortTitle}
@@ -114,7 +114,7 @@ export function ProjectPage({
         )}
       </section>
 
-      <div className="mx-auto max-w-[1200px] px-5 pt-6 sm:px-8 sm:pt-8">
+      <div className="mx-auto max-w-[1200px] px-5 pt-4 sm:px-8 sm:pt-6">
         <Link
           href="/projects"
           onClick={() => playStardewNav()}
@@ -123,7 +123,7 @@ export function ProjectPage({
           <span aria-hidden="true">←</span> {t(language, "projects.back")}
         </Link>
 
-        <header className="mt-8 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
+        <header className="mt-5 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
