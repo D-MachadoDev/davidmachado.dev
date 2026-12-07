@@ -948,7 +948,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
             type="button"
             tabIndex={-1}
             onClick={act}
-            className={`inline-flex h-[16px] w-10 items-center justify-center rounded-[2.5px] border border-b-[2px] transition-colors ${
+            className={`inline-flex h-[16px] w-10 items-center justify-center rounded-[2.5px] border border-b-[2px] transition-colors duration-200 ${
               hud.mode === "ready" || hud.mode === "lost"
                 ? "border-foreground/30 bg-foreground/[0.05] text-foreground/80 hover:border-accent"
                 : hud.mode === "won"

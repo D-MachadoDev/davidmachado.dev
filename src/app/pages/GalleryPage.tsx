@@ -38,7 +38,7 @@ export function GalleryPage({ language }: { language: Language }) {
   };
 
   return (
-    <main id="main-content" className="pb-20 pt-24 sm:pt-28">
+    <main id="main-content" className="pb-20 pt-20 sm:pt-24">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
         <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
           {t(language, "gallery.badge")}
@@ -59,10 +59,10 @@ export function GalleryPage({ language }: { language: Language }) {
           </p>
         </div>
 
-        <div className="mt-12 border-t border-foreground/10">
+        <div className="mt-7 border-t border-foreground/10">
           {certifications.map((cert, index) => (
             <Reveal key={cert.id} delayMs={index * 55}>
-              <article className="flex flex-col gap-3 border-b border-foreground/10 py-6 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[2rem_6.5rem_1fr_auto] sm:items-center sm:gap-6 sm:py-7">
+              <article className="flex flex-col gap-3 border-b border-foreground/10 py-4 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[2rem_6.5rem_1fr_auto] sm:items-center sm:gap-6 sm:py-4">
                 <div className="flex items-center gap-3 sm:contents">
                   <span className="font-mono text-[10px] text-muted/50">
                     {String(index + 1).padStart(2, "0")}
@@ -107,12 +107,12 @@ export function GalleryPage({ language }: { language: Language }) {
           ))}
         </div>
 
-        <p className="mt-8 max-w-xl font-mono text-[11px] leading-relaxed text-muted/80">
+        <p className="mt-4 max-w-xl font-mono text-[11px] leading-relaxed text-muted/80">
           {t(language, "gallery.note")}
         </p>
 
-        <section className="mt-16 border-t border-foreground/10 pt-12">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <section className="mt-8 border-t border-foreground/10 pt-7">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                 {t(language, "gallery.visualTitle")}
             </h2>

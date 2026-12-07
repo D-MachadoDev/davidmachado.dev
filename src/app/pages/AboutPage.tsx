@@ -143,13 +143,11 @@ export function AboutPage({ language }: { language: Language }) {
         </div>
 
         <Reveal className="mt-16">
-          <div className="grid grid-cols-2 gap-6 border-y border-foreground/10 py-8 sm:grid-cols-4 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+          <div className="grid grid-cols-2 gap-6 border-y border-foreground/10 py-8 sm:grid-cols-4 sm:gap-8">
             <StatItem label={leadStat.label} value={leadStat.value} />
-            <div className="contents lg:grid lg:grid-cols-3 lg:gap-6">
-              {secondaryStats.map((stat) => (
-                <StatItem key={stat.label} label={stat.label} value={stat.value} />
-              ))}
-            </div>
+            {secondaryStats.map((stat) => (
+              <StatItem key={stat.label} label={stat.label} value={stat.value} />
+            ))}
           </div>
         </Reveal>
 
