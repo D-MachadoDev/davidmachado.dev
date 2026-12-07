@@ -183,7 +183,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <BuiltWithLine language={language} />
-            <MedellinClock className="text-[10px] text-muted/80" />
+            <MedellinClock language={language} className="text-[10px] text-muted/80" />
           </div>
         </div>
       </div>

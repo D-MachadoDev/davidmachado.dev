@@ -65,7 +65,7 @@ describe("planet-theme", () => {
 			symbol: "♄",
 			name: { en: "Saturn", es: "Saturno", pt: "Saturno" },
 			dark: { accent: "#FBBF24", selection: "rgba(251,191,36,0.26)" },
-			light: { accent: "#B45309", selection: "rgba(180,83,9,0.16)" },
+			light: { accent: "#92400E", selection: "rgba(180,83,9,0.16)" },
 		},
 	])("returns planetary theme for day $day ($name.en)", ({ date, ...expected }) => {
 		expect(getPlanetTheme(date)).toEqual(expected);
