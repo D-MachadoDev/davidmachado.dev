@@ -142,7 +142,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
 
         <div className="mt-12 flex flex-wrap items-end justify-between gap-4 border-t border-foreground/10 pt-5 font-mono text-[11px] text-muted">
           <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <div className="flex flex-wrap gap-x-3 gap-y-2 text-[10.5px] sm:gap-x-5 sm:text-[11px]">
               <a
                 href={GITHUB_URL}
                 target="_blank"

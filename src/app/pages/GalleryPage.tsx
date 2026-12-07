@@ -11,24 +11,25 @@ export function GalleryPage({ language }: { language: Language }) {
           {t(language, "gallery.badge")}
         </p>
 
-        <div className="mt-4 flex flex-col lg:flex-row lg:items-end gap-2 lg:gap-4">
-          <h1 className="text-balance font-sans text-[clamp(36px,5vw,60px)] font-medium leading-[0.98] tracking-[-0.04em]">
-            {t(language, "gallery.heading")}
-          </h1>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted lg:pb-2 text-right lg:text-right">
+        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+          <div className="max-w-2xl">
+            <h1 className="text-balance font-sans text-[clamp(36px,5vw,60px)] font-medium leading-[0.98] tracking-[-0.04em]">
+              {t(language, "gallery.heading")}
+            </h1>
+            <p className="mt-5 text-pretty text-base leading-relaxed text-muted">
+              {t(language, "gallery.lede")}
+            </p>
+          </div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted lg:shrink-0 lg:pb-1">
             {String(certifications.length).padStart(2, "0")} /{" "}
             {t(language, "gallery.credentials")}
           </p>
         </div>
 
-        <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted">
-          {t(language, "gallery.lede")}
-        </p>
-
         <div className="mt-12 border-t border-foreground/10">
           {certifications.map((cert, index) => (
             <Reveal key={cert.id} delayMs={index * 55}>
-              <article className="border-b border-foreground/10 py-6 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[auto_w-16_1fr_auto] sm:items-center sm:gap-8 sm:py-7">
+              <article className="border-b border-foreground/10 py-6 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[auto_4.5rem_1fr_auto] sm:items-center sm:gap-8 sm:py-7">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0">
                   <span className="font-mono text-[10px] text-muted/50">
                     {String(index + 1).padStart(2, "0")}

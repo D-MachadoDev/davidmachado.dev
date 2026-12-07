@@ -22,12 +22,15 @@ export function TechCarousel() {
 				className="tech-marquee-viewport relative overflow-hidden"
 				style={{
 					maskImage:
-						"linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
+						"linear-gradient(to right, transparent, black 2%, black 98%, transparent)",
 					WebkitMaskImage:
-						"linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
+						"linear-gradient(to right, transparent, black 2%, black 98%, transparent)",
 				}}
 			>
-				<div className="tech-marquee-track flex w-max items-center gap-2.5 py-0.5 pl-4">
+				<div
+					className="tech-marquee-track flex w-max items-center gap-2.5 py-0.5 pl-4"
+					style={{ animationDelay: "1.5s" }}
+				>
 					{repeated.map((item, index) => {
 						const duplicate = index >= STACK_CAROUSEL_ITEMS.length;
 						return (
