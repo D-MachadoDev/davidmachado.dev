@@ -209,16 +209,11 @@ export function WindowChrome({
 					: "flex items-center gap-1.5 border-b border-white/10 bg-[#14171f] px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5"
 			}
 		>
-			<div className="flex shrink-0 items-center gap-1 sm:gap-1.5" aria-hidden="true">
-				<span className="h-1.5 w-1.5 rounded-full bg-[#ff5f56]/90 sm:h-2 sm:w-2" />
-				<span className="h-1.5 w-1.5 rounded-full bg-[#ffbd2e]/90 sm:h-2 sm:w-2" />
-				<span className="h-1.5 w-1.5 rounded-full bg-[#27c93f]/90 sm:h-2 sm:w-2" />
-			</div>
 			<span
 				className={
 					isLight
-						? "ml-1.5 max-w-full truncate font-mono text-[8px] leading-none text-neutral-500 sm:ml-2 sm:text-[9px]"
-						: "ml-1.5 max-w-full truncate font-mono text-[8px] leading-none text-neutral-400 sm:ml-2 sm:text-[9px]"
+						? "max-w-full truncate font-mono text-[8px] leading-none text-neutral-500 sm:text-[9px]"
+						: "max-w-full truncate font-mono text-[8px] leading-none text-neutral-400 sm:text-[9px]"
 				}
 			>
 				{label}

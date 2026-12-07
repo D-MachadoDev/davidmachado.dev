@@ -101,6 +101,7 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 	const [isLive, setIsLive] = useState(false);
 	const [fetchError, setFetchError] = useState<string | null>(null);
 	const [isRetrying, setIsRetrying] = useState(false);
+	const [selectedDay, setSelectedDay] = useState<ContributionDay | null>(null);
 
 	const applySyncResult = useCallback((result: LiveGitHubSyncResult) => {
 		if (result.status === "live") {
@@ -254,14 +255,18 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 							className="flex gap-[3px]"
 							role="img"
 							aria-label={`${activity.totalContributions} ${t(language, "about.githubSummary")}`}
+							onMouseLeave={() => setSelectedDay(null)}
+							onBlur={() => setSelectedDay(null)}
 						>
 							{weeks.map((week, wIdx) => (
 								<div key={week[0]?.date ?? wIdx} className="flex flex-col gap-[3px]">
 									{week.map((day) => (
-										<span
+										<button
 											key={day.date}
 											title={formatDayTooltip(day, language)}
-											className={`h-[10px] w-[10px] rounded-[2px] ${LEVEL_STYLES[day.level]}`}
+											onMouseEnter={() => setSelectedDay(day)}
+											onFocus={() => setSelectedDay(day)}
+											className={`appearance-none border-none bg-transparent p-0 m-0 font-inherit text-inherit cursor-default h-[10px] w-[10px] rounded-[2px] ${LEVEL_STYLES[day.level]}`}
 										/>
 									))}
 								</div>
@@ -316,6 +321,11 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 									/>
 								))}
 								<span>{t(language, "about.githubMore")}</span>
+								{selectedDay && (
+									<span className="ml-2 tabular-nums">
+										{selectedDay.date} · {selectedDay.count ?? 0}
+									</span>
+								)}
 							</>
 						)}
 					</div>
