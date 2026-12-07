@@ -119,7 +119,7 @@ function ProjectCard({
               {project.category} · {project.year}
             </span>
           </div>
-          <p className="mt-1.5 line-clamp-2 max-w-xl text-sm leading-relaxed text-muted">
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
             {project.summary[language]}
           </p>
         </Link>
@@ -227,8 +227,8 @@ export function ProjectsPage({ language }: { language: Language }) {
           }}
           disabled={!scrollState.canLeft}
           aria-label="Scroll projects left"
-          className={`tactile absolute left-4 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/88 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
-            scrollState.canLeft ? "opacity-90" : "pointer-events-none opacity-0"
+          className={`tactile absolute left-2 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-background/95 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
+            scrollState.canLeft ? "opacity-95" : "pointer-events-none opacity-0"
           }`}
         >
           <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
@@ -250,8 +250,8 @@ export function ProjectsPage({ language }: { language: Language }) {
           }}
           disabled={!scrollState.canRight}
           aria-label="Scroll projects right"
-          className={`tactile absolute right-4 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/88 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
-            scrollState.canRight ? "opacity-90" : "pointer-events-none opacity-0"
+          className={`tactile absolute right-2 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-background/95 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
+            scrollState.canRight ? "opacity-95" : "pointer-events-none opacity-0"
           }`}
         >
           <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
