@@ -95,8 +95,11 @@ describe("GitHubActivityCard", () => {
 		expect(dayButtons.length).toBeGreaterThan(0);
 		for (const btn of dayButtons) {
 			expect(btn).toContain('type="button"');
+			expect(btn).toContain("appearance-none border-0 p-0 m-0");
+			expect(btn).not.toContain("bg-transparent");
 			expect(btn).toMatch(/aria-label="\d+ contributions? · \d{4}-\d{2}-\d{2}"/);
 		}
+		expect(html).toContain("inline-flex min-w-0 items-center gap-2 tabular-nums");
 
 		expect(html).toContain("bg-emerald-700");
 		expect(html).toContain("dark:bg-emerald-700");

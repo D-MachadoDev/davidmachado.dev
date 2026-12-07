@@ -285,7 +285,7 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 										title={tooltip}
 										onMouseEnter={() => setSelectedDay(day)}
 										onFocus={() => setSelectedDay(day)}
-										className={`appearance-none border-none bg-transparent p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
+										className={`appearance-none border-0 p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
 									>
 										{count > 0 ? count : ""}
 									</button>
@@ -298,23 +298,26 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 				</div>
 
 				<div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] text-muted">
-					<span className="inline-flex items-center gap-2 tabular-nums">
-						{fetchError && (
+					<span className="inline-flex min-w-0 items-center gap-2 tabular-nums">
+						{fetchError ? (
 							<span className="inline-flex items-center gap-1 text-amber-500 dark:text-amber-400">
 								<span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
 								{t(language, "about.githubError")} {fetchError}
 							</span>
-						)}
-						{!fetchError && (
-							<span>
-								{t(language, "about.githubSynced")} {activity.syncedAt}
-							</span>
-						)}
-						{isLive && (
-							<span className="inline-flex items-center gap-1 text-emerald-500 dark:text-emerald-400">
-								<span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-								{t(language, "about.githubLive")}
-							</span>
+						) : selectedDay ? (
+							<span className="text-foreground">{formatDayTooltip(selectedDay, language)}</span>
+						) : (
+							<>
+								<span>
+									{t(language, "about.githubSynced")} {activity.syncedAt}
+								</span>
+								{isLive && (
+									<span className="inline-flex items-center gap-1 text-emerald-500 dark:text-emerald-400">
+										<span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+										{t(language, "about.githubLive")}
+									</span>
+								)}
+							</>
 						)}
 					</span>
 					<div className="flex items-center gap-1.5">
@@ -343,11 +346,6 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 									/>
 								))}
 								<span>{t(language, "about.githubMore")}</span>
-								{selectedDay && (
-									<span className="ml-2 tabular-nums">
-										{selectedDay.date} · {selectedDay.count ?? 0}
-									</span>
-								)}
 							</>
 						)}
 					</div>
