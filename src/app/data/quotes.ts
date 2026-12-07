@@ -13,22 +13,49 @@ export interface HeroQuote {
  */
 export const HERO_QUOTES: HeroQuote[] = [
 	{
+		id: "dijkstra-simplicity",
+		author: "Edsger W. Dijkstra",
+		text: {
+			en: "Simplicity is prerequisite for reliability.",
+			es: "La simplicidad es un requisito previo para la fiabilidad.",
+			pt: "A simplicidade é um pré-requisito para a confiabilidade.",
+		},
+	},
+	{
+		id: "feynman-fool",
+		author: "Richard Feynman",
+		text: {
+			en: "The first principle is that you must not fool yourself — and you are the easiest person to fool.",
+			es: "El primer principio es no engañarte a ti mismo, y tú eres la persona más fácil de engañar.",
+			pt: "O primeiro princípio é não enganar a si mesmo — e você é a pessoa mais fácil de enganar.",
+		},
+	},
+	{
+		id: "gall-complex-systems",
+		author: "John Gall",
+		source: "Systemantics",
+		text: {
+			en: "A complex system that works is invariably found to have evolved from a simple system that worked.",
+			es: "Todo sistema complejo que funciona nació inevitablemente de un sistema simple que ya funcionaba.",
+			pt: "Todo sistema complexo que funciona evoluiu invariavelmente de um sistema simples que já funcionava.",
+		},
+	},
+	{
+		id: "hoare-design",
+		author: "Tony Hoare",
+		text: {
+			en: "Make a design so simple there are obviously no deficiencies, rather than so complicated there are no obvious deficiencies.",
+			es: "Haz un diseño tan simple que no tenga fallos evidentes, en lugar de uno tan complejo que los oculte.",
+			pt: "Faça um design tão simples que não tenha falhas óbvias, em vez de um tão complexo que as esconda.",
+		},
+	},
+	{
 		id: "jung-unconscious",
 		author: "Carl Jung",
 		text: {
 			en: "Until you make the unconscious conscious, it will direct your life and you will call it fate.",
 			es: "Hasta que lo inconsciente no se haga consciente, seguirá dirigiendo tu vida y tú lo llamarás destino.",
 			pt: "Até você tornar o inconsciente consciente, ele dirigirá sua vida e você o chamará de destino.",
-		},
-	},
-	{
-		id: "zoro-pirates",
-		author: "Roronoa Zoro",
-		source: "One Piece",
-		text: {
-			en: "We're not playing pirates here.",
-			es: "No estamos jugando a ser piratas.",
-			pt: "Não estamos brincando de ser piratas.",
 		},
 	},
 	{
@@ -52,26 +79,6 @@ export const HERO_QUOTES: HeroQuote[] = [
 		},
 	},
 	{
-		id: "marcus-be-one",
-		author: "Marco Aurelio",
-		source: "Meditations",
-		text: {
-			en: "Waste no more time arguing about what a good man should be. Be one.",
-			es: "No pierdas más tiempo discutiendo cómo debe ser un buen hombre. Sé uno.",
-			pt: "Não perca mais tempo discutindo como deve ser um bom homem. Seja um.",
-		},
-	},
-	{
-		id: "hiriluk-forgotten",
-		author: "Dr. Hiriluk",
-		source: "One Piece",
-		text: {
-			en: "When does a man die? Not when a bullet pierces his heart... but when he is forgotten.",
-			es: "¿Cuándo muere un hombre? No cuando una bala atraviesa su corazón... sino cuando es olvidado.",
-			pt: "Quando um homem morre? Não quando uma bala atravessa seu coração... mas quando é esquecido.",
-		},
-	},
-	{
 		id: "erwin-sacrifice",
 		author: "Erwin Smith",
 		source: "Attack on Titan",
@@ -79,16 +86,6 @@ export const HERO_QUOTES: HeroQuote[] = [
 			en: "Someone who cannot sacrifice anything cannot change anything.",
 			es: "Quien no es capaz de abandonar nada, tampoco es capaz de cambiar nada.",
 			pt: "Quem não é capaz de sacrificar nada também não é capaz de mudar nada.",
-		},
-	},
-	{
-		id: "thorfinn-enemies",
-		author: "Thorfinn",
-		source: "Vinland Saga",
-		text: {
-			en: "You have no enemies. Nobody has any enemies.",
-			es: "No tienes enemigos. Nadie tiene enemigos en este mundo.",
-			pt: "Você não tem inimigos. Ninguém tem inimigos neste mundo.",
 		},
 	},
 	{
@@ -120,34 +117,6 @@ export const HERO_QUOTES: HeroQuote[] = [
 		},
 	},
 	{
-		id: "pain-understand",
-		author: "Nagato / Pain",
-		source: "Naruto Shippuden",
-		text: {
-			en: "If you don't share someone's pain, you can never truly understand them.",
-			es: "Si no compartes el dolor de alguien, nunca podrás entenderlo de verdad.",
-			pt: "Se você não compartilha a dor de alguém, nunca poderá compreendê-lo de verdade.",
-		},
-	},
-	{
-		id: "nietzsche-why",
-		author: "Friedrich Nietzsche",
-		text: {
-			en: "He who has a why to live can bear almost any how.",
-			es: "Quien tiene un porqué para vivir puede soportar casi cualquier cómo.",
-			pt: "Quem tem um porquê para viver pode suportar quase qualquer como.",
-		},
-	},
-	{
-		id: "seneca-time",
-		author: "Seneca",
-		text: {
-			en: "It is not that we have a short time to live, but that we waste a great deal of it.",
-			es: "No es que tengamos poco tiempo; es que perdemos mucho sin darnos cuenta.",
-			pt: "Não é que tenhamos pouco tempo; é que desperdiçamos muito dele.",
-		},
-	},
-	{
 		id: "dostoevsky-meaning",
 		author: "Fyodor Dostoevsky",
 		text: {
@@ -157,12 +126,21 @@ export const HERO_QUOTES: HeroQuote[] = [
 		},
 	},
 	{
-		id: "bruce-water",
-		author: "Bruce Lee",
+		id: "camus-summer",
+		author: "Albert Camus",
 		text: {
-			en: "Empty your mind, be formless, shapeless — like water.",
-			es: "Vacía tu mente, sé amorfo, moldeable, como el agua.",
-			pt: "Esvazie sua mente, seja amorfo, moldável, como a água.",
+			en: "In the midst of winter, I found there was, within me, an invincible summer.",
+			es: "En medio del invierno descubrí que había, dentro de mí, un verano invencible.",
+			pt: "No meio do inverno, descobri que havia dentro de mim um verão invencível.",
+		},
+	},
+	{
+		id: "schopenhauer-target",
+		author: "Arthur Schopenhauer",
+		text: {
+			en: "Talent hits a target no one else can hit; genius hits a target no one else can see.",
+			es: "El talento acierta un blanco que nadie más puede alcanzar; el genio acierta un blanco que nadie más puede ver.",
+			pt: "O talento acerta um alvo que ninguém mais alcança; o gênio acerta um alvo que ninguém mais vê.",
 		},
 	},
 ];

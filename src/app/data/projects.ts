@@ -58,30 +58,6 @@ export interface Project {
 	architectureBadge: string;
 }
 
-const constructionTimelineLabel: Record<Language, string> = {
-	en: "In construction · Q1 2027 pilot",
-	es: "En construcción · Piloto Q1 2027",
-	pt: "Em construção · Piloto Q1 2027",
-};
-
-const hitlLabel: Record<Language, string> = {
-	en: "exception & proof review",
-	es: "revisión con evidencia citada",
-	pt: "revisão com evidência citada",
-};
-
-const ledgerLabel: Record<Language, string> = {
-	en: ".NET 10 + PostgreSQL engine",
-	es: "motor .NET 10 + PostgreSQL",
-	pt: "motor .NET 10 + PostgreSQL",
-};
-
-const extractionLabel: Record<Language, string> = {
-	en: "structured schema + citations",
-	es: "esquema JSON + citas de origen",
-	pt: "esquema JSON + citações",
-};
-
 const testLabel: Record<Language, string> = {
 	en: "automated tests",
 	es: "pruebas automatizadas",
@@ -1268,57 +1244,6 @@ export const projects: Project[] = [
 		accent: "#4F46E5",
 		status: "private",
 		architectureBadge: "Serverless · D1 + R2 + Queues",
-	},
-	{
-		id: "traza-ai",
-		title: "Traza AI — B2B Document & Dispute Reconciliation",
-		category: "AI Systems & FinOps",
-		role: "Backend & Applied AI Engineer",
-		inConstruction: true,
-		timeline: constructionTimelineLabel,
-		summary: {
-			en: "In construction (Q1 2027 pilot): B2B AI reconciliation engine solving mismatched supplier invoices, delivery slips, and WhatsApp/PDF claims without letting an LLM touch accounting math.",
-			es: "En construcción (piloto Q1 2027): motor B2B con IA que concilia facturas, remisiones de entrega y reclamos por WhatsApp/PDF sin dejar que el modelo altere cálculos contables.",
-			pt: "Em construção (piloto Q1 2027): motor B2B com IA que concilia faturas, romaneios e contestações via WhatsApp/PDF sem permitir que o LLM toque nos cálculos contábeis.",
-		},
-		description: {
-			en: "Most SMB distributors and B2B finance teams lose hours every week matching scanned supplier invoices, handwritten delivery receipts (remisiones), tax withholdings (IVA / retefuente), and WhatsApp dispute messages against ERP purchase orders. Generic AI wrappers fail because they either hallucinate line totals directly into ledgers or hide why a charge failed audit. Traza AI isolates AI strictly to schema-validated Vision/LLM extraction with character-level source citations, while a deterministic .NET 10 + PostgreSQL engine verifies quantities, SKU tolerances, tax rules, and duplicate hashes before routing uncertain lines to a side-by-side human review queue.",
-			es: "La mayoría de distribuidoras y equipos administrativos B2B pierden horas cada semana cruzando facturas escaneadas, remisiones físicas, retenciones (IVA y retefuente) y reclamos por WhatsApp o correo contra órdenes de compra. Los wrappers genéricos de IA fallan en producción porque alucinan totales o no justifican cada diferencia en auditoría. Traza AI confina la IA a extracción estructurada con citas verificables del documento fuente, mientras un motor determinista en .NET 10 + PostgreSQL valida cantidades, tolerancias por SKU, impuestos y duplicados antes de enviar excepciones a revisión humana.",
-			pt: "Equipes financeiras B2B perdem horas conciliando faturas escaneadas, comprovantes de entrega, impostos e contestações no WhatsApp com pedidos de compra. Wrappers genéricos de IA falham porque alucinam totais ou perdem a trilha de auditoria. Traza AI restringe a IA à extração estruturada com citações da fonte, enquanto um motor determinístico em .NET 10 + PostgreSQL valida quantidades, tolerâncias por SKU, impostos e duplicidades antes de enviar exceções para revisão humana.",
-		},
-		architectureHighlights: {
-			en: [
-				"Solved B2B bottleneck: 3-way matching across purchase orders, scanned delivery slips, and PDF invoices",
-				"Zero LLM arithmetic: AI emits strict JSON candidates + source bounding coordinates; .NET 10 runs all ledger math",
-				"Idempotent document ingestion via SHA-256 content hashes and transactional PostgreSQL audit trails",
-				"Human-in-the-loop discrepancy inbox flagging short shipments, unit-price drift, and missing tax retention",
-				"Milestone roadmap: Extraction schemas & 3-way matcher core (Q4 2026) -> Pilot with Medellín distributors (Q1 2027)",
-			],
-			es: [
-				"Problema real B2B: cruce automático a 3 puntas entre orden de compra, remisión firmada y factura PDF",
-				"Cero aritmética en LLM: la IA solo extrae JSON con coordenadas fuente; .NET 10 ejecuta cada validación contable",
-				"Ingesta idempotente con hash SHA-256 por documento y bitácora transaccional en PostgreSQL",
-				"Bandeja de discrepancias con evidencia lado a lado para faltantes, cambios de tarifa y retenciones",
-				"Hoja de ruta con tiempo: esquemas de extracción y motor a 3 puntas (Q4 2026) -> Piloto B2B (Q1 2027)",
-			],
-			pt: [
-				"Problema real B2B: conciliação automática em 3 pontas entre pedido, comprovante de entrega e fatura PDF",
-				"Zero aritmética em LLM: IA extrai JSON com coordenadas da fonte; .NET 10 executa toda a validação contábil",
-				"Ingestão idempotente via hash SHA-256 e trilha transacional auditável no PostgreSQL",
-				"Caixa de exceções com evidência lado a lado para divergências de quantidade, preço e impostos",
-				"Cronograma: esquema de extração e motor 3-way (Q4 2026) -> Piloto com distribuidores B2B (Q1 2027)",
-			],
-		},
-		evidence: [
-			{ value: "JSON + Citations", label: extractionLabel },
-			{ value: "Deterministic", label: ledgerLabel },
-			{ value: "HITL Queue", label: hitlLabel },
-		],
-		tags: [".NET 10", "PostgreSQL", "Applied AI", "Structured Output", "FinOps", "In Construction"],
-		year: "2026–2027",
-		accent: "#06B6D4",
-		status: "private",
-		architectureBadge: "In Construction · B2B Applied AI",
 	},
 	{
 		id: "chefnutri",

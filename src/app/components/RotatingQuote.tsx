@@ -5,14 +5,28 @@ import { playUiClick } from "../lib/sound";
 
 const ROTATION_MS = 15_000;
 
+function pickRandomIndex(length: number, exclude?: number): number {
+	if (length <= 1) return 0;
+	let next = Math.floor(Math.random() * length);
+	if (exclude !== undefined && next === exclude) {
+		next = (next + 1 + Math.floor(Math.random() * (length - 1))) % length;
+	}
+	return next;
+}
+
 /**
  * Quiet editorial quote block replacing status badges in Pond.
  * Uses a locked box height so changing quote lengths never shift the footer below,
- * rotates calmly every 15s, pauses on hover, and advances on click.
+ * picks a random quote after mount (preserving SSR hydration), rotates every 15s,
+ * pauses on hover, and advances randomly on click.
  */
 export function RotatingQuote({ language }: { language: Language }) {
 	const [index, setIndex] = useState(0);
 	const [paused, setPaused] = useState(false);
+
+	useEffect(() => {
+		setIndex(pickRandomIndex(HERO_QUOTES.length));
+	}, []);
 
 	useEffect(() => {
 		if (paused || HERO_QUOTES.length <= 1) return;
@@ -20,7 +34,7 @@ export function RotatingQuote({ language }: { language: Language }) {
 
 		const timer = window.setInterval(() => {
 			if (!document.hidden) {
-				setIndex((prev) => (prev + 1) % HERO_QUOTES.length);
+				setIndex((prev) => pickRandomIndex(HERO_QUOTES.length, prev));
 			}
 		}, ROTATION_MS);
 
@@ -45,7 +59,7 @@ export function RotatingQuote({ language }: { language: Language }) {
 				type="button"
 				onClick={() => {
 					playUiClick();
-					setIndex((prev) => (prev + 1) % HERO_QUOTES.length);
+					setIndex((prev) => pickRandomIndex(HERO_QUOTES.length, prev));
 				}}
 				className="group block w-full cursor-pointer text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent"
 			>

@@ -55,7 +55,6 @@ describe("static SEO routes", () => {
 			"/projects/zentric",
 			"/projects/faroo",
 			"/projects/negozio",
-			"/projects/traza-ai",
 			"/projects/chefnutri",
 			"/projects/retail-analytics",
 			"/gallery",
