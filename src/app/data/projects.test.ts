@@ -5,13 +5,12 @@ const languages = ["en", "es", "pt"] as const;
 
 describe("featured projects", () => {
 	it("lists the featured projects in order", () => {
-		expect(projects).toHaveLength(5);
+		expect(projects).toHaveLength(4);
 		expect(projects.map((project) => project.id)).toEqual([
 			"zentric",
 			"faroo",
 			"negozio",
 			"chefnutri",
-			"retail-analytics",
 		]);
 	});
 

@@ -76,24 +76,6 @@ const runtimeLabel: Record<Language, string> = {
 	pt: "Full-Stack (.NET 10 + React 19)",
 };
 
-const etlLabel: Record<Language, string> = {
-	en: "incremental pipeline",
-	es: "pipeline incremental",
-	pt: "pipeline incremental",
-};
-
-const starLabel: Record<Language, string> = {
-	en: "dimensional schema",
-	es: "esquema dimensional",
-	pt: "esquema dimensional",
-};
-
-const biLabel: Record<Language, string> = {
-	en: "Power BI dashboards",
-	es: "dashboards en Power BI",
-	pt: "dashboards no Power BI",
-};
-
 const sqlLabel: Record<Language, string> = {
 	en: "PostgreSQL + Hangfire + S3",
 	es: "PostgreSQL + Hangfire + S3",
@@ -1293,51 +1275,5 @@ export const projects: Project[] = [
 		accent: "#F97316",
 		status: "private",
 		architectureBadge: "Product design + hybrid AI",
-	},
-	{
-		id: "retail-analytics",
-		title: "Retail Analytics — Data Pipeline & BI",
-		category: "Data Engineering & BI",
-		role: "Data Analyst / Analytics Engineer",
-		summary: {
-			en: "Private case study: an incremental ETL pipeline, a dimensional model, and Power BI dashboards that trace every retail KPI back to source rows.",
-			es: "Caso de estudio privado: pipeline ETL incremental, modelo dimensional y dashboards en Power BI que rastrean cada KPI de retail hasta las filas de origen.",
-			pt: "Estudo de caso privado: pipeline ETL incremental, modelo dimensional e dashboards no Power BI que rastreiam cada KPI de varejo até as linhas de origem.",
-		},
-		description: {
-			en: "Raw retail transactions go through an incremental ETL process with data-quality checks, land in a star schema, and feed dashboards for revenue, cohorts, and regional trends. The focus is traceability: every metric can be followed back to the source rows and the transformation that produced it.",
-			es: "Las transacciones retail crudas pasan por un ETL incremental con validaciones de calidad, aterrizan en un modelo estrella y alimentan dashboards de ingresos, cohortes y tendencias regionales. El foco es la trazabilidad: cada métrica se puede seguir hasta las filas de origen y la transformación que la produjo.",
-			pt: "As transações de varejo brutas passam por um ETL incremental com validações de qualidade, chegam a um modelo estrela e alimentam dashboards de receita, coortes e tendências regionais. O foco é a rastreabilidade: cada métrica pode ser seguida até as linhas de origem e a transformação que a produziu.",
-		},
-		architectureHighlights: {
-			en: [
-				"Incremental ETL with data-quality validation and error handling",
-				"Star schema separating facts from dimensions",
-				"Power BI dashboards for revenue, cohorts, and regional trends",
-				"Private case study; a walkthrough is available on request",
-			],
-			es: [
-				"ETL incremental con validación de calidad y manejo de errores",
-				"Modelo estrella que separa hechos de dimensiones",
-				"Dashboards en Power BI para ingresos, cohortes y tendencias regionales",
-				"Caso de estudio privado; recorrido disponible a solicitud",
-			],
-			pt: [
-				"ETL incremental com validação de qualidade e tratamento de erros",
-				"Modelo estrela separando fatos de dimensões",
-				"Dashboards no Power BI para receita, coortes e tendências regionais",
-				"Estudo de caso privado; apresentação disponível sob solicitação",
-			],
-		},
-		evidence: [
-			{ value: "ETL", label: etlLabel },
-			{ value: "Star", label: starLabel },
-			{ value: "BI", label: biLabel },
-		],
-		tags: ["Python", "SQL", "PostgreSQL", "Power BI", "Docker"],
-		year: "2026",
-		accent: "#F59E0B",
-		status: "private",
-		architectureBadge: "ETL + star schema",
 	},
 ];
