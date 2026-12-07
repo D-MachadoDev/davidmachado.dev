@@ -19,7 +19,7 @@ export function MedellinClock({
 
 	return (
 		<span className={className}>
-			{prefix ?? "medellín, co"} · {time ? `${time} (utc-5)` : "utc-5"}
+			{prefix ?? "Medellín, Colombia"} · {time ? `${time} (utc-5)` : "utc-5"}
 		</span>
 	);
 }
