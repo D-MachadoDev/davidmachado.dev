@@ -24,8 +24,8 @@ describe("planet-theme", () => {
 			date: new Date(2026, 11, 7),
 			symbol: "☽",
 			name: { en: "Moon", es: "Luna", pt: "Lua" },
-			dark: { accent: "#94A3B8", selection: "rgba(148,163,184,0.28)" },
-			light: { accent: "#475569", selection: "rgba(71,85,105,0.16)" },
+			dark: { accent: "#818CF8", selection: "rgba(129,140,248,0.28)" },
+			light: { accent: "#4338CA", selection: "rgba(67,56,202,0.16)" },
 		},
 		{
 			day: 2,
