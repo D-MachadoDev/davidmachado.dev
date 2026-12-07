@@ -2,13 +2,13 @@ import type { Language } from "../i18n";
 
 export interface HeroQuote {
 	id: string;
-	author: string;
+	author?: string;
 	source?: string;
 	text: Record<Language, string>;
 }
 
 /**
- * Curated rotating philosophy & iconic anime reflections shown in the Pond hero.
+ * Curated rotating engineering, philosophy & iconic reflections shown in the Pond hero.
  * Edit, add, or reorder entries freely without touching UI components.
  */
 export const HERO_QUOTES: HeroQuote[] = [
@@ -22,31 +22,59 @@ export const HERO_QUOTES: HeroQuote[] = [
 		},
 	},
 	{
-		id: "feynman-fool",
-		author: "Richard Feynman",
+		id: "fowler-humans",
+		author: "Martin Fowler",
+		source: "Refactoring",
 		text: {
-			en: "The first principle is that you must not fool yourself — and you are the easiest person to fool.",
-			es: "El primer principio es no engañarte a ti mismo, y tú eres la persona más fácil de engañar.",
-			pt: "O primeiro princípio é não enganar a si mesmo — e você é a pessoa mais fácil de enganar.",
+			en: "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
+			es: "Cualquiera puede escribir código que una máquina entienda. Los buenos programadores escriben código que entienden las personas.",
+			pt: "Qualquer um pode escrever código que um computador entenda. Bons programadores escrevem código que humanos entendem.",
 		},
 	},
 	{
-		id: "gall-complex-systems",
-		author: "John Gall",
-		source: "Systemantics",
+		id: "torvalds-data",
+		author: "Linus Torvalds",
 		text: {
-			en: "A complex system that works is invariably found to have evolved from a simple system that worked.",
-			es: "Todo sistema complejo que funciona nació inevitablemente de un sistema simple que ya funcionaba.",
-			pt: "Todo sistema complexo que funciona evoluiu invariavelmente de um sistema simples que já funcionava.",
+			en: "Bad programmers worry about the code. Good programmers worry about data structures and their relationships.",
+			es: "Los malos programadores se preocupan por el código. Los buenos se preocupan por las estructuras de datos y sus relaciones.",
+			pt: "Maus programadores se preocupam com o código. Bons programadores se preocupam com as estruturas de dados e suas relações.",
 		},
 	},
 	{
-		id: "hoare-design",
-		author: "Tony Hoare",
+		id: "lamport-writing",
+		author: "Leslie Lamport",
 		text: {
-			en: "Make a design so simple there are obviously no deficiencies, rather than so complicated there are no obvious deficiencies.",
-			es: "Haz un diseño tan simple que no tenga fallos evidentes, en lugar de uno tan complejo que los oculte.",
-			pt: "Faça um design tão simples que não tenha falhas óbvias, em vez de um tão complexo que as esconda.",
+			en: "If you're thinking without writing, you only think you're thinking.",
+			es: "Si estás pensando sin escribirlo, solo crees que estás pensando.",
+			pt: "Se você está pensando sem escrever, apenas acha que está pensando.",
+		},
+	},
+	{
+		id: "pike-clear",
+		author: "Rob Pike",
+		text: {
+			en: "Clear is better than clever.",
+			es: "Lo claro es mejor que lo ingenioso.",
+			pt: "Claro é melhor do que engenhoso.",
+		},
+	},
+	{
+		id: "aurelius-way",
+		author: "Marcus Aurelius",
+		source: "Meditations",
+		text: {
+			en: "The impediment to action advances action. What stands in the way becomes the way.",
+			es: "El obstáculo a la acción impulsa la acción. Lo que se interpone en el camino se convierte en el camino.",
+			pt: "O obstáculo à ação impulsiona a ação. O que fica no caminho torna-se o caminho.",
+		},
+	},
+	{
+		id: "seneca-luck",
+		author: "Seneca",
+		text: {
+			en: "Luck is what happens when preparation meets opportunity.",
+			es: "La suerte es lo que ocurre cuando la preparación se encuentra con la oportunidad.",
+			pt: "A sorte é o que acontece quando a preparação encontra a oportunidade.",
 		},
 	},
 	{
@@ -69,9 +97,7 @@ export const HERO_QUOTES: HeroQuote[] = [
 		},
 	},
 	{
-		id: "itachi-reality",
-		author: "Itachi Uchiha",
-		source: "Naruto Shippuden",
+		id: "reality-perception",
 		text: {
 			en: "People live their lives bound by what they accept as correct and true. That is how they define reality.",
 			es: "La gente vive atada a lo que acepta como correcto y verdadero; a eso lo llaman realidad.",
@@ -123,15 +149,6 @@ export const HERO_QUOTES: HeroQuote[] = [
 			en: "The mystery of human existence lies not in just staying alive, but in finding something to live for.",
 			es: "El misterio de la existencia no consiste solo en vivir, sino en saber para qué se vive.",
 			pt: "O mistério da existência humana não está apenas em viver, mas em saber para que viver.",
-		},
-	},
-	{
-		id: "camus-summer",
-		author: "Albert Camus",
-		text: {
-			en: "In the midst of winter, I found there was, within me, an invincible summer.",
-			es: "En medio del invierno descubrí que había, dentro de mí, un verano invencible.",
-			pt: "No meio do inverno, descobri que havia dentro de mim um verão invencível.",
 		},
 	},
 	{

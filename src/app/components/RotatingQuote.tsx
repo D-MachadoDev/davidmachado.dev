@@ -44,9 +44,11 @@ export function RotatingQuote({ language }: { language: Language }) {
 	const active = HERO_QUOTES[index] ?? HERO_QUOTES[0];
 	if (!active) return null;
 
-	const attribution = active.source
-		? `${active.author} · ${active.source}`
-		: active.author;
+	const attribution = active.author
+		? active.source
+			? `${active.author} · ${active.source}`
+			: active.author
+		: null;
 
 	return (
 		<figure
@@ -67,9 +69,11 @@ export function RotatingQuote({ language }: { language: Language }) {
 					<blockquote className="text-pretty font-editorial text-[17px] italic leading-snug text-foreground/85 transition-colors duration-150 group-hover:text-foreground sm:text-[18px]">
 						“{active.text[language]}”
 					</blockquote>
-					<figcaption className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-						— {attribution}
-					</figcaption>
+					{attribution && (
+						<figcaption className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+							— {attribution}
+						</figcaption>
+					)}
 				</div>
 			</button>
 		</figure>
