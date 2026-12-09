@@ -97,17 +97,17 @@ describe("planet-theme", () => {
 
 		// Tuesday (Mars) dark
 		applyPlanetTheme("dark", new Date(2026, 11, 8));
-		expect(properties.get("--accent")).toBe("#EF4444");
-		expect(properties.get("--primary")).toBe("#EF4444");
-		expect(properties.get("--ring")).toBe("#EF4444");
-		expect(properties.get("--selection")).toBe("rgba(239,68,68,0.28)");
+		expect(properties.get("--accent")).toBe("#C9A66B");
+		expect(properties.get("--primary")).toBe("#C9A66B");
+		expect(properties.get("--ring")).toBe("#C9A66B");
+		expect(properties.get("--selection")).toBe("rgba(201,166,107,0.28)");
 
 		// Friday (Venus) light
 		applyPlanetTheme("light", new Date(2026, 11, 11));
-		expect(properties.get("--accent")).toBe("#047857");
-		expect(properties.get("--primary")).toBe("#047857");
-		expect(properties.get("--ring")).toBe("#047857");
-		expect(properties.get("--selection")).toBe("rgba(4,120,87,0.16)");
+		expect(properties.get("--accent")).toBe("#806039");
+		expect(properties.get("--primary")).toBe("#806039");
+		expect(properties.get("--ring")).toBe("#806039");
+		expect(properties.get("--selection")).toBe("rgba(128,96,57,0.16)");
 	});
 
 	it("renders deterministic SSR output in MedellinClock without post-mount planet state", () => {

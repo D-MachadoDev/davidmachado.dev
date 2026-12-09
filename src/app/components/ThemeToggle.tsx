@@ -25,7 +25,7 @@ export function ThemeLamp({
 			aria-pressed={lit}
 			aria-label={label}
 			title={label}
-			className={`nav-lamp ${lit ? "is-lit" : ""} ${className ?? ""}`}
+			className={`tactile nav-lamp ${lit ? "is-lit" : ""} ${className ?? ""}`}
 		>
 			<span aria-hidden="true" className="nav-lamp__wire" />
 			<span aria-hidden="true" className="nav-lamp__shade" />
@@ -40,11 +40,13 @@ export function ThemeToggle({
 	preference,
 	onChange,
 	className,
+	inDrawer = false,
 }: {
 	language: Language;
 	preference: ThemePreference;
 	onChange: (preference: ThemePreference) => void;
 	className?: string;
+	inDrawer?: boolean;
 }) {
 	return (
 		<fieldset
@@ -61,10 +63,14 @@ export function ThemeToggle({
 							onChange(value);
 						}}
 						aria-pressed={value === preference}
-						className={`font-mono text-[11px] lowercase transition-colors ${
+						className={`tactile font-mono text-[11px] lowercase transition-colors ${
+							inDrawer
+								? "inline-flex min-h-[44px] items-center px-1.5"
+								: "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 after:content-['']"
+						} ${
 							value === preference
 								? "text-foreground"
-								: "text-muted/80 hover:text-foreground"
+								: "text-muted hover:text-foreground"
 						}`}
 					>
 						{THEME_LABELS[value]}

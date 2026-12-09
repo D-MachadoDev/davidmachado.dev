@@ -100,13 +100,14 @@
 	transition: transform 240ms var(--ease-out-expo);
 }
 
-.nav-underline:hover::after,
 .nav-underline:focus-visible::after {
 	transform: scaleX(1);
 }
 
-.glow-hover:hover {
-	box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 42%, transparent);
+@media (hover: hover) and (pointer: fine) {
+	.nav-underline:hover::after {
+		transform: scaleX(1);
+	}
 }
 
 .copy-check-in {
@@ -115,7 +116,7 @@
 
 .card-stagger {
 	animation: view-enter 520ms var(--ease-out-expo) both;
-	animation-delay: calc(var(--stagger-index, 0) * 65ms);
+	animation-delay: calc(var(--stagger-index, 0) * 40ms);
 }
 
 .stage-layer {
@@ -133,6 +134,10 @@
 
 .cmd-panel-enter {
 	animation: modal-panel-in 240ms var(--ease-out-expo) both;
+}
+
+.peek-stage-fade {
+	animation: modal-backdrop-in 150ms ease-out both;
 }
 
 .reveal-block {
@@ -172,7 +177,7 @@
 }
 
 .tactile:active {
-	transform: scale(0.975);
+	transform: scale(0.97);
 }
 
 .tactile-lift {
@@ -184,12 +189,14 @@
 		opacity var(--duration-quick) ease;
 }
 
-.tactile-lift:hover {
-	transform: translate3d(0, -2px, 0);
+@media (hover: hover) and (pointer: fine) {
+	.tactile-lift:hover {
+		transform: translate3d(0, -2px, 0);
+	}
 }
 
 .tactile-lift:active {
-	transform: translate3d(0, 0, 0) scale(0.985);
+	transform: translate3d(0, 0, 0) scale(0.97);
 }
 
 .tech-marquee-track {
@@ -198,8 +205,8 @@
 	will-change: transform;
 }
 
-.tech-marquee-viewport:hover .tech-marquee-track,
-.tech-marquee-track:hover {
+.tech-marquee-track:hover,
+.tech-marquee-viewport:hover .tech-marquee-track {
 	animation-play-state: paused;
 }
 
@@ -211,7 +218,10 @@
 	.card-stagger,
 	.drawer-stagger,
 	.cmd-backdrop-enter,
-	.cmd-panel-enter {
+	.cmd-panel-enter,
+	.peek-stage-fade,
+	.cover-row,
+	.cover-scan {
 		animation: none !important;
 		filter: none !important;
 	}
