@@ -482,9 +482,9 @@ export const projects: Project[] = [
 		category: "Full-Stack & Domain",
 		role: "Full-Stack Developer",
 		summary: {
-			en: "An academic rental operations platform for independent landlords. Faroo brings contracts, scheduled charges, payment reconciliation, and arrears follow-up into one traceable workflow.",
-			es: "Plataforma académica de operación de alquileres para propietarios independientes. Faroo reúne contratos, cobros programados, conciliación de pagos y seguimiento de mora en un flujo trazable.",
-			pt: "Plataforma acadêmica de operação de aluguéis para proprietários independentes. Faroo reúne contratos, cobranças programadas, conciliação de pagamentos e acompanhamento de atrasos em um fluxo rastreável.",
+			en: "Manages rental contracts, charges, and payments for independent landlords, with a public listing and an operations console.",
+			es: "Gestiona contratos, cobros y pagos de arriendos para propietarios independientes, con vitrina pública y consola operativa.",
+			pt: "Gerencia contratos, cobranças e pagamentos de aluguéis para proprietários independentes, com vitrine pública e console operacional.",
 		},
 		description: {
 			en: "Faroo is a monorepo with a .NET 10 backend and a React 19, Vite, and TypeScript frontend. It models rental contracts, scheduled Hangfire billing jobs, AWS S3 receipts, photo-based payment reconciliation, and an operational arrears traffic light. Clean Architecture keeps domain rules independent from infrastructure; versioned SQL migrations and automated unit and integration tests make the system easier to evolve and verify.",
