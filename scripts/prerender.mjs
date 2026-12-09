@@ -43,10 +43,19 @@ try {
 		generated.push(path);
 	}
 
+	const notFoundMeta = getSeoMetadata({ name: "notFound" }, "en");
+	const notFoundSsrHtml = renderToString(
+		createElement(App, { initialPath: "/404", initialLanguage: "en" }),
+	);
+	const notFoundHtml = applySeoToHtml(template, notFoundMeta, {
+		ssrHtml: notFoundSsrHtml,
+	});
+	await writeFile(join(dist, "404.html"), notFoundHtml, "utf8");
+
 	await writeFile(join(dist, "sitemap.xml"), buildSitemapXml(), "utf8");
 
 	console.log(
-		`Prerendered ${generated.length} full-HTML SSR SEO documents + sitemap.xml: ${generated.join(", ")}`,
+		`Prerendered ${generated.length} full-HTML SSR SEO documents + 404.html + sitemap.xml: ${generated.join(", ")}`,
 	);
 } finally {
 	await server.close();

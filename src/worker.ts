@@ -8,12 +8,59 @@ interface WorkerEnv extends SpotifyEnv {
 	ASSETS: AssetsBinding;
 }
 
+const BASE_SPA_ROUTES = [
+	"/",
+	"/projects",
+	"/projects/zentric",
+	"/projects/faroo",
+	"/projects/negozio",
+	"/projects/chefnutri",
+	"/gallery",
+	"/about",
+] as const;
+
+const KNOWN_SPA_ROUTES = new Set<string>([
+	...BASE_SPA_ROUTES,
+	...BASE_SPA_ROUTES.map((route) => (route === "/" ? "/es" : `/es${route}`)),
+]);
+
+function isAssetPath(pathname: string): boolean {
+	const lastSegment = pathname.split("/").pop() ?? "";
+	return /\.[a-z0-9]+$/i.test(lastSegment);
+}
+
 export default {
 	async fetch(request: Request, env: WorkerEnv): Promise<Response> {
 		const apiResponse = await handleApiRequest(request, env);
 		if (apiResponse) {
 			return apiResponse;
 		}
-		return env.ASSETS.fetch(request);
+
+		const url = new URL(request.url);
+		const normalizedPath = url.pathname.replace(/\/+$/, "") || "/";
+
+		if (KNOWN_SPA_ROUTES.has(normalizedPath) || isAssetPath(url.pathname)) {
+			return env.ASSETS.fetch(request);
+		}
+
+		const notFoundUrl = new URL("/404.html", url.origin);
+		const notFoundRes = await env.ASSETS.fetch(
+			new Request(notFoundUrl.toString(), {
+				method: request.method === "HEAD" ? "HEAD" : "GET",
+			}),
+		);
+
+		if (notFoundRes.ok) {
+			return new Response(notFoundRes.body, {
+				status: 404,
+				statusText: "Not Found",
+				headers: notFoundRes.headers,
+			});
+		}
+
+		return new Response("Not Found", {
+			status: 404,
+			headers: { "Content-Type": "text/plain; charset=utf-8" },
+		});
 	},
 };

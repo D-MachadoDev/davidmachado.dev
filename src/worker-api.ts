@@ -39,6 +39,20 @@ interface SpotifyTrackRaw {
 }
 
 const DEFAULT_GITHUB_USERNAME = "D-MachadoDev";
+const SPOTIFY_EXPIRY_BUFFER_SECONDS = 60;
+const DEFAULT_SPOTIFY_EXPIRES_IN_SECONDS = 3600;
+
+interface CachedSpotifyToken {
+	cacheKey: string;
+	token: string;
+	expiresAt: number;
+}
+
+let cachedSpotifyToken: CachedSpotifyToken | null = null;
+
+export function resetSpotifyTokenCache(): void {
+	cachedSpotifyToken = null;
+}
 
 const CORS_HEADERS: HeadersInit = {
 	"Access-Control-Allow-Origin": "*",
@@ -101,6 +115,16 @@ async function getSpotifyAccessToken(
 		return null;
 	}
 
+	const cacheKey = `${clientId}\0${clientSecret}\0${refreshToken}`;
+	const now = Date.now();
+	if (
+		cachedSpotifyToken &&
+		cachedSpotifyToken.cacheKey === cacheKey &&
+		cachedSpotifyToken.expiresAt > now
+	) {
+		return cachedSpotifyToken.token;
+	}
+
 	const body = new URLSearchParams({
 		grant_type: "refresh_token",
 		refresh_token: refreshToken,
@@ -116,8 +140,29 @@ async function getSpotifyAccessToken(
 	});
 
 	if (!res.ok) return null;
-	const data = (await safeParseJson(res)) as { access_token?: string } | null;
-	return data?.access_token ?? null;
+	const data = (await safeParseJson(res)) as {
+		access_token?: string;
+		expires_in?: number;
+	} | null;
+	const token = data?.access_token;
+	if (!token) return null;
+
+	const expiresInSeconds =
+		typeof data.expires_in === "number" && Number.isFinite(data.expires_in)
+			? data.expires_in
+			: DEFAULT_SPOTIFY_EXPIRES_IN_SECONDS;
+	const ttlMs = Math.max(0, expiresInSeconds - SPOTIFY_EXPIRY_BUFFER_SECONDS) * 1000;
+	if (ttlMs > 0) {
+		cachedSpotifyToken = {
+			cacheKey,
+			token,
+			expiresAt: Date.now() + ttlMs,
+		};
+	} else {
+		cachedSpotifyToken = null;
+	}
+
+	return token;
 }
 
 export async function handleGitHubRequest(
@@ -175,7 +220,9 @@ export async function handleSpotifyRequest(
 			},
 		);
 
-		if (currentRes.status === 200) {
+		if (currentRes.status === 401) {
+			resetSpotifyTokenCache();
+		} else if (currentRes.status === 200) {
 			const current = (await safeParseJson(currentRes)) as {
 				is_playing?: boolean;
 				item?: SpotifyTrackRaw;

@@ -8,6 +8,8 @@ export const SITE_URL = (
 ).replace(/\/+$/, "");
 export const OG_IMAGE_PATH = "/og-image-v2.png";
 export const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;
+export const DEFAULT_ROBOTS =
+	"index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 export interface SeoAlternates {
 	en: string;
@@ -26,6 +28,7 @@ export interface SeoMetadata {
 	image: string;
 	locale: string;
 	htmlLang: Language;
+	robots: string;
 	alternates?: SeoAlternates;
 }
 
@@ -73,6 +76,13 @@ function localeFor(language: Language): string {
 	return "en_US";
 }
 
+function getLocaleAlternates(meta: SeoMetadata): string[] {
+	if (!meta.alternates) return [];
+	if (meta.locale === "es_CO") return ["en_US"];
+	if (meta.locale === "en_US") return ["es_CO"];
+	return ["en_US", "es_CO"];
+}
+
 function notFoundMetadata(language: Language): SeoMetadata {
 	return {
 		title: `404 — David Machado`,
@@ -81,6 +91,7 @@ function notFoundMetadata(language: Language): SeoMetadata {
 		image: OG_IMAGE_URL,
 		locale: localeFor(language),
 		htmlLang: language,
+		robots: "noindex, nofollow",
 	};
 }
 
@@ -107,6 +118,7 @@ export function getSeoMetadata(
 			image: OG_IMAGE_URL,
 			locale: localeFor(language),
 			htmlLang: language,
+			robots: DEFAULT_ROBOTS,
 			alternates,
 		};
 	}
@@ -136,6 +148,7 @@ export function getSeoMetadata(
 		image: OG_IMAGE_URL,
 		locale: localeFor(language),
 		htmlLang: language,
+		robots: DEFAULT_ROBOTS,
 		alternates,
 	};
 }
@@ -381,10 +394,22 @@ export function applySeoToHtml(
 		`<meta property="og:image:secure_url" content="${image}" />`,
 		"og:image:secure_url",
 	);
+	html = html.replace(
+		/\s*<meta property="og:locale:alternate" content="[^"]*"[^>]*\/>/g,
+		"",
+	);
+	const localeAlternates = getLocaleAlternates(meta);
+	const localeMetaBlock = [
+		`<meta property="og:locale" content="${locale}" />`,
+		...localeAlternates.map(
+			(alt) =>
+				`    <meta property="og:locale:alternate" content="${escapeHtml(alt)}" />`,
+		),
+	].join("\n");
 	html = replaceRequired(
 		html,
 		/<meta property="og:locale" content="[^"]*" \/>/,
-		`<meta property="og:locale" content="${locale}" />`,
+		localeMetaBlock,
 		"og:locale",
 	);
 	html = replaceRequired(
@@ -409,6 +434,12 @@ export function applySeoToHtml(
 	html = html.replace(/\s*<link rel="alternate" hreflang="[^"]*"[^>]*\/>/g, "");
 
 	const headAdditions: string[] = [];
+	const robotsTag = `<meta name="robots" content="${escapeHtml(meta.robots || DEFAULT_ROBOTS)}" />`;
+	if (/<meta name="robots" content="[^"]*" \/>/.test(html)) {
+		html = html.replace(/<meta name="robots" content="[^"]*" \/>/, robotsTag);
+	} else {
+		headAdditions.push(`    ${robotsTag}`);
+	}
 	if (meta.alternates) {
 		headAdditions.push(
 			`    <link rel="alternate" hreflang="en" href="${escapeHtml(meta.alternates.en)}" />`,
@@ -480,6 +511,7 @@ export function updateDocumentSeo(
 	document.title = meta.title;
 	document.documentElement.lang = meta.htmlLang;
 
+	setMeta("name", "robots", meta.robots || DEFAULT_ROBOTS);
 	setMeta("name", "description", meta.description);
 	setMeta("property", "og:title", meta.title);
 	setMeta("property", "og:description", meta.description);
@@ -487,6 +519,17 @@ export function updateDocumentSeo(
 	setMeta("property", "og:image", meta.image);
 	setMeta("property", "og:image:secure_url", meta.image);
 	setMeta("property", "og:locale", meta.locale);
+	for (const el of document.head.querySelectorAll(
+		'meta[property="og:locale:alternate"]',
+	)) {
+		el.remove();
+	}
+	for (const alt of getLocaleAlternates(meta)) {
+		const altMeta = document.createElement("meta");
+		altMeta.setAttribute("property", "og:locale:alternate");
+		altMeta.content = alt;
+		document.head.append(altMeta);
+	}
 	setMeta("name", "twitter:title", meta.title);
 	setMeta("name", "twitter:description", meta.description);
 	setMeta("name", "twitter:image", meta.image);
@@ -505,5 +548,34 @@ export function updateDocumentSeo(
 		setAlternateLink("en", meta.alternates.en);
 		setAlternateLink("es", meta.alternates.es);
 		setAlternateLink("x-default", meta.alternates.xDefault);
+	} else {
+		for (const el of document.head.querySelectorAll(
+			'link[rel="alternate"][hreflang]',
+		)) {
+			el.remove();
+		}
+	}
+
+	const isNotFound =
+		route.name === "notFound" ||
+		(route.name === "project" &&
+			!projects.some((entry) => entry.id === route.id));
+	let routeScript = document.head.querySelector<HTMLScriptElement>(
+		'script[data-route-seo="true"]',
+	);
+	if (isNotFound) {
+		routeScript?.remove();
+	} else {
+		const structuredData = buildStructuredData(route, language, options);
+		if (!routeScript) {
+			routeScript = document.createElement("script");
+			routeScript.type = "application/ld+json";
+			routeScript.setAttribute("data-route-seo", "true");
+			document.head.append(routeScript);
+		}
+		routeScript.textContent = JSON.stringify(structuredData).replaceAll(
+			"<",
+			"\\u003c",
+		);
 	}
 }

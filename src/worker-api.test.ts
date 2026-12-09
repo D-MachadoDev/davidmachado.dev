@@ -1,7 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { handleApiRequest, handleGitHubRequest, handleSpotifyRequest } from "./worker-api";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+	handleApiRequest,
+	handleGitHubRequest,
+	handleSpotifyRequest,
+	resetSpotifyTokenCache,
+} from "./worker-api";
 
 describe("worker API routes", () => {
+	beforeEach(() => {
+		resetSpotifyTokenCache();
+	});
 	it("returns unavailable when Spotify credentials are not configured", async () => {
 		const res = await handleSpotifyRequest({});
 		expect(res.status).toBe(200);
@@ -158,5 +166,60 @@ describe("worker API routes", () => {
 		expect(optionsRes?.headers.get("access-control-allow-origin")).toBe("*");
 		expect(optionsRes?.headers.get("access-control-allow-methods")).toContain("GET");
 		expect(optionsRes?.headers.get("access-control-allow-headers")).toContain("Content-Type");
+	});
+
+	it("caches the Spotify access token across warm requests and refreshes after TTL", async () => {
+		vi.useFakeTimers();
+		try {
+			vi.setSystemTime(new Date("2026-12-09T00:00:00Z"));
+			let tokenCalls = 0;
+			let playerCalls = 0;
+
+			const mockFetch: typeof fetch = async (input) => {
+				const url = String(input);
+				if (url.includes("accounts.spotify.com/api/token")) {
+					tokenCalls += 1;
+					return new Response(
+						JSON.stringify({ access_token: `tok_${tokenCalls}`, expires_in: 120 }),
+						{ status: 200 },
+					);
+				}
+				if (url.includes("/currently-playing")) {
+					playerCalls += 1;
+					return new Response(
+						JSON.stringify({
+							is_playing: true,
+							item: {
+								name: "Nude",
+								artists: [{ name: "Radiohead" }],
+								album: { name: "In Rainbows", images: [] },
+								external_urls: { spotify: "https://open.spotify.com/track/123" },
+							},
+						}),
+						{ status: 200 },
+					);
+				}
+				return new Response("", { status: 404 });
+			};
+
+			const env = {
+				SPOTIFY_CLIENT_ID: "id",
+				SPOTIFY_CLIENT_SECRET: "secret",
+				SPOTIFY_REFRESH_TOKEN: "refresh",
+			};
+
+			await handleSpotifyRequest(env, mockFetch);
+			await handleSpotifyRequest(env, mockFetch);
+			expect(tokenCalls).toBe(1);
+			expect(playerCalls).toBe(2);
+
+			// TTL is expires_in (120s) - 60s buffer = 60s; advance past expiry.
+			vi.advanceTimersByTime(61_000);
+			await handleSpotifyRequest(env, mockFetch);
+			expect(tokenCalls).toBe(2);
+			expect(playerCalls).toBe(3);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
