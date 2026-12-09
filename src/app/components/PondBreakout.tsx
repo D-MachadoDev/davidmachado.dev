@@ -195,6 +195,7 @@ function createPaddleBall(paddleX: number, paddleW: number): Ball {
 export function PondBreakout({ language, theme }: { language: Language; theme: Theme }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startStageRef = useRef(0);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
   const [hud, setHud] = useState({
     score: 0,
     lives: 3,
@@ -258,6 +259,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       g.speed = 66 + (stage % LEVELS.length) * 6;
       g.mode = "ready";
       publish();
+      wakeLoopRef.current?.();
     },
     [publish],
   );
@@ -273,6 +275,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     g.mode = "playing";
     playUiClick();
     publish();
+    wakeLoopRef.current?.();
   }, [publish]);
 
   const reset = useCallback(() => {
@@ -338,6 +341,12 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
 
     let raf = 0;
     let last = 0;
+
+    const motionQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    let reducedMotion = motionQuery?.matches ?? false;
 
     const capsuleColors: Record<PowerKind, string> = {
       multi: theme === "dark" ? "#38BDF8" : "#0284C7",
@@ -406,7 +415,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
 
       // Hovering aerial drone glider above paddle
       if (g.droneLeft > 0) {
-        const blink = g.droneLeft < 2 && Math.floor(g.droneLeft * 8) % 2 === 0;
+        const blink = !reducedMotion && g.droneLeft < 2 && Math.floor(g.droneLeft * 8) % 2 === 0;
         ctx.globalAlpha = blink ? 0.45 : 1;
         const dx = Math.round(g.droneX);
         ctx.fillStyle = gold;
@@ -421,15 +430,17 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       }
 
       // Ball trails and balls
-      ctx.fillStyle = accent;
-      for (const ball of g.balls) {
-        for (let index = 0; index < ball.trail.length; index += 1) {
-          const point = ball.trail[index];
-          ctx.globalAlpha = 0.04 + (index / ball.trail.length) * 0.18;
-          ctx.fillRect(Math.round(point.x), Math.round(point.y), 2, 2);
+      if (!reducedMotion) {
+        ctx.fillStyle = accent;
+        for (const ball of g.balls) {
+          for (let index = 0; index < ball.trail.length; index += 1) {
+            const point = ball.trail[index];
+            ctx.globalAlpha = 0.04 + (index / ball.trail.length) * 0.18;
+            ctx.fillRect(Math.round(point.x), Math.round(point.y), 2, 2);
+          }
         }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
 
       ctx.fillStyle = g.wideLeft > 0 ? capsuleColors.wide : ink;
       ctx.fillRect(Math.round(g.paddleX), PADDLE_Y, g.paddleW, PADDLE_H);
@@ -459,8 +470,6 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         ctx.globalAlpha = 1;
       }
     };
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const pushPopup = (x: number, y: number, text: string) => {
       const g = game.current;
@@ -729,7 +738,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         if (lost) {
           g.balls.splice(bi, 1);
           hudDirty = true;
-        } else {
+        } else if (!reducedMotion) {
           ball.trail.push({ x: ball.x, y: ball.y });
           if (ball.trail.length > 8) ball.trail.shift();
         }
@@ -770,21 +779,87 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       }
     };
 
+    const isIdle = () => {
+      const g = game.current;
+      return (
+        g.mode !== "playing" &&
+        g.sparks.length === 0 &&
+        g.popups.length === 0 &&
+        !g.pressed.left &&
+        !g.pressed.right
+      );
+    };
+
     const frame = (time: number) => {
-      raf = requestAnimationFrame(frame);
+      raf = 0;
+      if (document.hidden) {
+        last = 0;
+        return;
+      }
       if (!last) {
         last = time;
         draw();
-        return;
+      } else {
+        const dt = Math.min((time - last) / 1000, 1 / 30);
+        last = time;
+        update(dt);
+        draw();
       }
-      const dt = Math.min((time - last) / 1000, 1 / 30);
-      last = time;
-      update(dt);
-      draw();
+      if (!isIdle()) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        last = 0;
+      }
     };
 
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    const scheduleFrame = () => {
+      if (raf || document.hidden || isIdle()) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    };
+
+    const wakeLoop = () => {
+      if (document.hidden) return;
+      draw();
+      scheduleFrame();
+    };
+    wakeLoopRef.current = wakeLoop;
+
+    const onMotionChange = () => {
+      reducedMotion = motionQuery?.matches ?? false;
+      if (reducedMotion) {
+        for (const ball of game.current.balls) {
+          ball.trail = [];
+        }
+        game.current.sparks = [];
+      }
+      if (!document.hidden) draw();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+        last = 0;
+      } else {
+        wakeLoop();
+      }
+    };
+
+    motionQuery?.addEventListener("change", onMotionChange);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    wakeLoop();
+
+    return () => {
+      if (wakeLoopRef.current === wakeLoop) {
+        wakeLoopRef.current = null;
+      }
+      motionQuery?.removeEventListener("change", onMotionChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [visible, ready, publish, theme]);
 
   const act = useCallback(() => {
@@ -836,6 +911,13 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     const rect = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * W;
     g.paddleX = clamp(x - g.paddleW / 2, 0, W - g.paddleW);
+    if (g.mode === "ready") {
+      const primary = g.balls[0];
+      if (primary) {
+        primary.x = g.paddleX + g.paddleW / 2;
+      }
+      wakeLoopRef.current?.();
+    }
   };
 
   // Keys only while the board has focus, so the page still scrolls everywhere
@@ -845,9 +927,11 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     if (event.key === "ArrowLeft" || event.key === "a") {
       g.pressed.left = true;
       event.preventDefault();
+      wakeLoopRef.current?.();
     } else if (event.key === "ArrowRight" || event.key === "d") {
       g.pressed.right = true;
       event.preventDefault();
+      wakeLoopRef.current?.();
     } else if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       act();
@@ -883,6 +967,13 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
   const nudgePaddle = (dir: -1 | 1) => {
     const g = game.current;
     g.paddleX = clamp(g.paddleX + dir * 22, 0, W - g.paddleW);
+    if (g.mode === "ready") {
+      const primary = g.balls[0];
+      if (primary) {
+        primary.x = g.paddleX + g.paddleW / 2;
+      }
+    }
+    wakeLoopRef.current?.();
   };
 
   return (
@@ -893,7 +984,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
           onClick={cycleFigure}
           title={figureTitle}
           aria-label={figureTitle}
-          className="tactile inline-flex cursor-pointer items-center gap-1.5 text-foreground/80 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="tactile -mx-1.5 -my-1 inline-flex cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-1 text-foreground/80 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-[1px] bg-accent" />
           <span className="tabular-nums text-[9px] tracking-[0.14em]">
@@ -939,9 +1030,9 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
             type="button"
             tabIndex={-1}
             onClick={() => nudgePaddle(-1)}
-            className="inline-flex h-[16px] w-[16px] items-center justify-center rounded-[2.5px] border border-foreground/22 border-b-[2px] bg-foreground/[0.03] text-foreground/70 transition-colors hover:border-foreground/45 hover:text-foreground"
+            className="relative inline-flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-[2.5px] border border-foreground/22 border-b-[2px] bg-foreground/[0.03] text-foreground/70 transition-[transform,border-color,color,background-color] before:absolute before:-inset-1.5 before:content-[''] hover:border-foreground/45 hover:text-foreground active:translate-y-px active:border-b"
           >
-            <svg viewBox="0 0 8 8" className="h-2 w-2 fill-current" aria-hidden="true">
+            <svg viewBox="0 0 8 8" className="h-2 w-2 -translate-x-[0.5px] fill-current" aria-hidden="true">
               <path d="M5.5 1.5 2.5 4l3 2.5V1.5Z" />
             </svg>
           </button>
@@ -949,7 +1040,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
             type="button"
             tabIndex={-1}
             onClick={act}
-            className={`inline-flex h-[16px] w-10 items-center justify-center rounded-[2.5px] border border-b-[2px] transition-colors duration-200 ${
+            className={`relative inline-flex h-[18px] w-10 cursor-pointer items-center justify-center rounded-[2.5px] border border-b-[2px] transition-[transform,border-color,color,background-color] duration-200 before:absolute before:-inset-1.5 before:content-[''] active:translate-y-px active:border-b ${
               hud.mode === "ready" || hud.mode === "lost"
                 ? "border-foreground/30 bg-foreground/[0.05] text-foreground/80 hover:border-accent"
                 : hud.mode === "won"
@@ -965,9 +1056,9 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
             type="button"
             tabIndex={-1}
             onClick={() => nudgePaddle(1)}
-            className="inline-flex h-[16px] w-[16px] items-center justify-center rounded-[2.5px] border border-foreground/22 border-b-[2px] bg-foreground/[0.03] text-foreground/70 transition-colors hover:border-foreground/45 hover:text-foreground"
+            className="relative inline-flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-[2.5px] border border-foreground/22 border-b-[2px] bg-foreground/[0.03] text-foreground/70 transition-[transform,border-color,color,background-color] before:absolute before:-inset-1.5 before:content-[''] hover:border-foreground/45 hover:text-foreground active:translate-y-px active:border-b"
           >
-            <svg viewBox="0 0 8 8" className="h-2 w-2 fill-current" aria-hidden="true">
+            <svg viewBox="0 0 8 8" className="h-2 w-2 translate-x-[0.5px] fill-current" aria-hidden="true">
               <path d="M2.5 1.5 5.5 4l-3 2.5V1.5Z" />
             </svg>
           </button>

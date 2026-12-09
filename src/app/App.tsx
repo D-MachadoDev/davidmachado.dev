@@ -1,13 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { CommandPalette } from "./components/CommandPalette";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
-import { NeonPacmanCursor } from "./components/NeonPacmanCursor";
 import { projects } from "./data/projects";
 import { detectLanguage, persistLanguage, readStoredLanguage, t, type Language } from "./i18n";
 import { applyPlanetTheme } from "./lib/planet-theme";
-import { prefetchProjectCovers } from "./lib/prefetch-images";
 import { AboutPage } from "./pages/AboutPage";
 import { GalleryPage } from "./pages/GalleryPage";
 import { HomePage } from "./pages/HomePage";
@@ -32,6 +29,31 @@ import {
 	type ThemePreference,
 } from "./theme";
 
+const CommandPalette = lazy(() =>
+  import("./components/CommandPalette").then((module) => ({ default: module.CommandPalette })),
+);
+const NeonPacmanCursor = lazy(() =>
+  import("./components/NeonPacmanCursor").then((module) => ({ default: module.NeonPacmanCursor })),
+);
+
+function suppressTransitions(update: () => void) {
+  if (typeof document === "undefined") {
+    update();
+    return;
+  }
+  const style = document.createElement("style");
+  style.textContent =
+    "*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }";
+  document.head.appendChild(style);
+  flushSync(update);
+  void document.documentElement.offsetHeight;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      style.remove();
+    });
+  });
+}
+
 function Site({
   language,
   onLanguageChange,
@@ -47,6 +69,7 @@ function Site({
 }) {
   const { route, path, pathLanguage, replacePath } = useRouter();
   const [commandOpen, setCommandOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const currentKey = routeKey(route);
   const initialKeyRef = useRef<string | null>(null);
   if (initialKeyRef.current === null) {
@@ -66,6 +89,10 @@ function Site({
     },
     [onLanguageChange, path, pathLanguage, replacePath],
   );
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -128,22 +155,30 @@ function Site({
         {page}
       </div>
 
-      <NeonPacmanCursor
-        enabled={route.name !== "home"}
-        theme={theme}
-        routeAccent={project?.accent}
-      />
+      {mounted && route.name !== "home" && (
+        <Suspense fallback={null}>
+          <NeonPacmanCursor
+            enabled
+            theme={theme}
+            routeAccent={project?.accent}
+          />
+        </Suspense>
+      )}
 
       {route.name !== "home" && route.name !== "projects" && <Footer language={language} />}
 
-      <CommandPalette
-        open={commandOpen}
-        onClose={() => setCommandOpen(false)}
-        language={language}
-        onLanguageChange={handleLanguageChange}
-        themePreference={themePreference}
-        onThemeChange={onThemeChange}
-      />
+      {commandOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={commandOpen}
+            onClose={() => setCommandOpen(false)}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+            themePreference={themePreference}
+            onThemeChange={onThemeChange}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -185,21 +220,6 @@ export default function App({
   }, [theme, themeHydrated]);
 
   useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof win.requestIdleCallback === "function") {
-      const id = win.requestIdleCallback(() => prefetchProjectCovers(projects), {
-        timeout: 1800,
-      });
-      return () => win.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(() => prefetchProjectCovers(projects), 750);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => setSystemTheme(media.matches ? "dark" : "light");
@@ -224,7 +244,7 @@ export default function App({
     ).startViewTransition;
 
     if (typeof start !== "function" || reduceMotion) {
-      setThemePreference(preference);
+      suppressTransitions(() => setThemePreference(preference));
       return;
     }
 

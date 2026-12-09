@@ -45,6 +45,7 @@ export class OceanEngine {
     this.intersectionObserver.observe(canvas);
 
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
     window.addEventListener("resize", this.onWindowResize, { passive: true });
     window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     window.addEventListener("pointerdown", this.onPointerDown, { passive: true });
@@ -65,6 +66,7 @@ export class OceanEngine {
     this.resizeObserver.disconnect();
     this.intersectionObserver.disconnect();
     this.reducedMotion.removeEventListener("change", this.onMotionPreference);
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
     window.removeEventListener("resize", this.onWindowResize);
     window.removeEventListener("pointermove", this.onPointerMove);
     window.removeEventListener("pointerdown", this.onPointerDown);
@@ -86,7 +88,7 @@ export class OceanEngine {
     this.world.resize(width, height, this.renderer.cellWidth, this.renderer.cellHeight);
     if (this.reducedMotion.matches) {
       this.drawStill();
-    } else if (this.visible) {
+    } else if (this.visible && !document.hidden) {
       // Paint immediately on resize so browser canvas size resets never flash blank.
       this.renderer.render(this.world, 0);
     }
@@ -94,7 +96,8 @@ export class OceanEngine {
 
   private schedule() {
     cancelAnimationFrame(this.raf);
-    if (this.disposed || !this.visible || this.reducedMotion.matches) return;
+    this.raf = 0;
+    if (this.disposed || !this.visible || document.hidden || this.reducedMotion.matches) return;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -131,7 +134,17 @@ export class OceanEngine {
   private onMotionPreference = () => {
     if (this.reducedMotion.matches) {
       cancelAnimationFrame(this.raf);
+      this.raf = 0;
       this.drawStill();
+    } else {
+      this.schedule();
+    }
+  };
+
+  private onVisibilityChange = () => {
+    if (document.hidden) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
     } else {
       this.schedule();
     }

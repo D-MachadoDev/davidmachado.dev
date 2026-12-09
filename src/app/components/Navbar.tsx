@@ -1,6 +1,8 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { projects } from "../data/projects";
 import { languageOrder, t, type Language, type TranslationKey } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { prefetchProjectCovers } from "../lib/prefetch-images";
 import { playStardewNav, playStardewSelect, playUiClick, toggleSoundMuted, useSoundMuted } from "../lib/sound";
 import { Link, useRouter, type Route } from "../router";
 import type { ThemePreference } from "../theme";
@@ -26,10 +28,9 @@ function SoundToggle({
       aria-pressed={!muted}
       aria-label={t(language, "nav.soundLabel")}
       title={label}
-      className={`tactile inline-flex items-center justify-center rounded-full border border-foreground/12 p-1.5 text-muted transition-colors hover:border-foreground/35 hover:text-foreground ${className ?? ""}`}
+      className={`tactile relative inline-flex items-center justify-center rounded-full border border-foreground/12 p-1.5 text-muted transition-colors hover:border-foreground/35 hover:text-foreground after:absolute after:-inset-2 after:content-[''] ${className ?? ""}`}
     >
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-        <title>{label}</title>
         <path
           d="M2.5 6.2H5L8.2 3.4V12.6L5 9.8H2.5V6.2Z"
           stroke="currentColor"
@@ -86,10 +87,12 @@ function LanguagePicker({
   language,
   onChange,
   className,
+  inDrawer = false,
 }: {
   language: Language;
   onChange: (language: Language) => void;
   className?: string;
+  inDrawer?: boolean;
 }) {
   return (
     <fieldset
@@ -106,8 +109,12 @@ function LanguagePicker({
               onChange(code);
             }}
             aria-pressed={code === language}
-            className={`font-mono text-[11px] lowercase transition-colors ${
-              code === language ? "text-foreground" : "text-muted/80 hover:text-foreground"
+            className={`tactile font-mono text-[11px] lowercase transition-colors ${
+              inDrawer
+                ? "inline-flex min-h-[44px] items-center px-1.5"
+                : "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 after:content-['']"
+            } ${
+              code === language ? "text-foreground" : "text-muted hover:text-foreground"
             }`}
           >
             {code}
@@ -174,7 +181,7 @@ export function Navbar({
     };
 
     document.addEventListener("keydown", onKeyDown);
-    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
     const onViewportChange = () => {
       if (desktopQuery.matches) setOpen(false);
     };
@@ -198,16 +205,20 @@ export function Navbar({
         </Link>
 
         <nav
-          aria-label="Primary"
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex"
+          aria-label={t(language, "a11y.primaryNav")}
+          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(route, item);
+            const prefetchProjects =
+              item.href === "/projects" ? () => prefetchProjectCovers(projects) : undefined;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => playStardewNav()}
+                onMouseEnter={prefetchProjects}
+                onFocus={prefetchProjects}
                 aria-current={active ? "page" : undefined}
                 className={`group nav-underline inline-flex items-baseline gap-1.5 font-mono text-[12px] lowercase transition-colors ${
                   active ? "text-foreground" : "text-muted hover:text-foreground"
@@ -231,17 +242,19 @@ export function Navbar({
           <LanguagePicker
             language={language}
             onChange={onLanguageChange}
-            className="hidden items-center sm:flex"
+            className="hidden items-center lg:flex"
           />
-          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 sm:block" />
+          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 lg:block" />
           <ThemeToggle
             language={language}
             preference={themePreference}
             onChange={onThemeChange}
-            className="hidden items-center sm:flex"
+            className="hidden items-center lg:flex"
           />
-          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 sm:block" />
-          <SoundToggle language={language} />
+          <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 lg:block" />
+          <span className="hidden lg:inline-flex">
+            <SoundToggle language={language} />
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -251,7 +264,7 @@ export function Navbar({
               onLanguageChange(nextLang);
             }}
             aria-label={t(language, "nav.language")}
-            className="tactile inline-flex items-center rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] lowercase text-muted hover:border-foreground/35 hover:text-foreground sm:hidden"
+            className="tactile relative inline-flex items-center rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] lowercase text-muted hover:border-foreground/35 hover:text-foreground after:absolute after:-inset-2 after:content-[''] sm:hidden"
           >
             {language}
           </button>
@@ -263,7 +276,7 @@ export function Navbar({
                 onOpenCommandPalette();
               }}
               title="Command palette (Ctrl+K)"
-              className="tactile hidden items-center gap-1 rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] text-muted transition-colors hover:border-foreground/35 hover:text-foreground sm:inline-flex"
+            className="tactile relative hidden items-center gap-1 rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] text-muted transition-colors hover:border-foreground/35 hover:text-foreground after:absolute after:-inset-2 after:content-[''] lg:inline-flex"
             >
               <span>⌘K</span>
             </button>
@@ -272,7 +285,7 @@ export function Navbar({
             href={GMAIL_COMPOSE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="nav-underline hidden font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground lg:inline-flex lg:items-center lg:gap-1"
+            className="nav-underline hidden font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground lg:inline-flex lg:items-center lg:gap-1"
           >
             {t(language, "nav.sayHi")} <span aria-hidden="true">↗</span>
           </a>
@@ -285,7 +298,7 @@ export function Navbar({
             }}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="-mr-2 inline-flex min-h-[40px] items-center px-2 py-2 font-mono text-[11px] lowercase text-muted/90 transition-colors hover:text-foreground md:hidden"
+            className="tactile -mr-2 inline-flex min-h-[44px] items-center px-2 py-2 font-mono text-[11px] lowercase text-muted/90 transition-colors hover:text-foreground lg:hidden"
           >
             {open ? t(language, "nav.closeMenu") : t(language, "nav.openMenu")}
           </button>
@@ -299,7 +312,7 @@ export function Navbar({
           role="dialog"
           aria-modal="true"
           aria-label={t(language, "a11y.mobileMenu")}
-          className="cmd-backdrop-enter fixed inset-0 z-[70] bg-background md:hidden"
+          className="cmd-backdrop-enter fixed inset-0 z-[70] bg-background lg:hidden"
         >
           <div ref={panelRef} className="flex h-dvh flex-col px-5 pb-8 pt-4">
             <div className="flex h-10 items-center justify-between border-b border-foreground/[0.06] pb-2">
@@ -312,15 +325,17 @@ export function Navbar({
                   playUiClick();
                   close();
                 }}
-                className="-mr-2 inline-flex min-h-[40px] items-center px-2 py-2 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
+                className="tactile -mr-2 inline-flex min-h-[44px] items-center px-2 py-2 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
               >
                 {t(language, "nav.closeMenu")} <span aria-hidden="true">×</span>
               </button>
             </div>
 
-            <nav aria-label="Mobile" className="mt-10 flex flex-col gap-5">
+            <nav aria-label={t(language, "a11y.mobileNav")} className="mt-10 flex flex-col gap-5">
               {NAV_ITEMS.map((item, index) => {
                 const active = isActive(route, item);
+                const prefetchProjects =
+                  item.href === "/projects" ? () => prefetchProjectCovers(projects) : undefined;
                 return (
                   <Link
                     key={item.href}
@@ -329,9 +344,11 @@ export function Navbar({
                       playUiClick();
                       close();
                     }}
+                    onMouseEnter={prefetchProjects}
+                    onFocus={prefetchProjects}
                     style={{ "--stagger-index": index } as CSSProperties}
                     aria-current={active ? "page" : undefined}
-                    className={`drawer-stagger flex min-h-[48px] items-baseline gap-4 font-sans text-3xl lowercase tracking-tight transition-colors ${
+                    className={`tactile drawer-stagger flex min-h-[48px] items-baseline gap-4 font-sans text-3xl lowercase tracking-tight transition-colors ${
                   active ? "text-foreground" : "text-muted/85 hover:text-foreground"
                     }`}
                   >
@@ -351,9 +368,10 @@ export function Navbar({
                   preference={themePreference}
                   onChange={onThemeChange}
                   className="flex items-center"
+                  inDrawer
                 />
                 <div className="flex items-center gap-2">
-                  <SoundToggle language={language} />
+                  <SoundToggle language={language} className="min-h-[44px] min-w-[44px]" />
                   {onOpenCommandPalette && (
                     <button
                       type="button"
@@ -362,7 +380,7 @@ export function Navbar({
                         close();
                         onOpenCommandPalette();
                       }}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1 font-mono text-[11px] text-muted transition-colors hover:border-foreground/40 hover:text-foreground"
+                      className="tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-foreground/15 px-3.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-foreground/40 hover:text-foreground"
                     >
                       <span>⌘K</span>
                     </button>
@@ -374,12 +392,13 @@ export function Navbar({
                   language={language}
                   onChange={onLanguageChange}
                   className="flex items-center"
+                  inDrawer
                 />
                 <a
                   href={GMAIL_COMPOSE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] items-center font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
+                  className="tactile inline-flex min-h-[44px] items-center font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
                 >
                   {t(language, "nav.sayHi")} <span aria-hidden="true">↗</span>
                 </a>

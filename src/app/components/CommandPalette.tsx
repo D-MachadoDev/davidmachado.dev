@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { languageMeta, languageOrder, t, type Language } from "../i18n";
@@ -6,7 +6,7 @@ import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { playUiClick } from "../lib/sound";
 import { useRouter } from "../router";
 import { THEME_LABELS, THEME_ORDER, type ThemePreference } from "../theme";
-import { formatDemoHost, MeshStageBackdrop } from "./ProjectShowcase";
+import { formatDemoHost } from "./ProjectShowcase";
 
 export interface CommandItem {
 	id: string;
@@ -29,6 +29,8 @@ export function filterCommands(items: CommandItem[], query: string): CommandItem
 	);
 }
 
+const COMMAND_GROUPS: readonly CommandItem["group"][] = ["demos", "cases", "pages", "actions"];
+
 export function CommandPalette({
 	open,
 	onClose,
@@ -49,6 +51,11 @@ export function CommandPalette({
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [copiedEmail, setCopiedEmail] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const panelRef = useRef<HTMLDivElement>(null);
+	const previousFocusRef = useRef<HTMLElement | null>(null);
+	const onCloseRef = useRef(onClose);
+	onCloseRef.current = onClose;
+	const listboxId = useId();
 
 	const openExternal = useCallback((url: string) => {
 		window.open(url, "_blank", "noopener,noreferrer");
@@ -193,6 +200,21 @@ export function CommandPalette({
 
 	const filtered = useMemo(() => filterCommands(items, query), [items, query]);
 
+	const groupedSections = useMemo(() => {
+		const buckets: Record<CommandItem["group"], { item: CommandItem; flatIndex: number }[]> = {
+			demos: [],
+			cases: [],
+			pages: [],
+			actions: [],
+		};
+		filtered.forEach((item, flatIndex) => {
+			buckets[item.group].push({ item, flatIndex });
+		});
+		return COMMAND_GROUPS.map((group) => ({ group, entries: buckets[group] })).filter(
+			(section) => section.entries.length > 0,
+		);
+	}, [filtered]);
+
 	useEffect(() => {
 		if (!open) {
 			setQuery("");
@@ -200,12 +222,51 @@ export function CommandPalette({
 			setCopiedEmail(false);
 			return;
 		}
+		previousFocusRef.current =
+			document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		const previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = "hidden";
 		window.requestAnimationFrame(() => inputRef.current?.focus());
 
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				event.preventDefault();
+				onCloseRef.current();
+				return;
+			}
+			if (event.key !== "Tab" || !panelRef.current) return;
+
+			const focusable = Array.from(
+				panelRef.current.querySelectorAll<HTMLElement>(
+					"input:not([disabled]), button:not([disabled]):not([tabindex='-1']), a[href], [tabindex]:not([tabindex='-1'])",
+				),
+			);
+			if (focusable.length === 0) return;
+
+			const first = focusable[0];
+			const last = focusable[focusable.length - 1];
+			const active = document.activeElement;
+
+			if (event.shiftKey) {
+				if (active === first || !panelRef.current.contains(active)) {
+					event.preventDefault();
+					last.focus();
+				}
+			} else if (active === last || !panelRef.current.contains(active)) {
+				event.preventDefault();
+				first.focus();
+			}
+		};
+
+		document.addEventListener("keydown", onKeyDown);
 		return () => {
 			document.body.style.overflow = previousOverflow;
+			document.removeEventListener("keydown", onKeyDown);
+			const previousFocus = previousFocusRef.current;
+			previousFocusRef.current = null;
+			if (previousFocus?.isConnected) {
+				previousFocus.focus();
+			}
 		};
 	}, [open]);
 
@@ -235,7 +296,8 @@ export function CommandPalette({
 		actions: t(language, "cmd.groupActions"),
 	};
 
-	const groups: CommandItem["group"][] = ["demos", "cases", "pages", "actions"];
+	const activeItem = filtered[activeIndex];
+	const activeDescendantId = activeItem ? `${listboxId}-${activeItem.id}` : undefined;
 
 	return (
 		<div
@@ -246,29 +308,36 @@ export function CommandPalette({
 		>
 			<button
 				type="button"
+				tabIndex={-1}
 				aria-label={t(language, "cmd.close")}
 				onClick={onClose}
-				className="cmd-backdrop-enter fixed inset-0 bg-black/60 backdrop-blur-sm"
+				className="fixed inset-0 bg-black/55 backdrop-blur-sm"
 			/>
 
-			<div className="cmd-panel-enter relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#0b0d14] text-white shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)]">
-				<div className="relative overflow-hidden border-b border-white/10 px-4 py-3.5">
-					<MeshStageBackdrop accent="#3B82F6" />
+			<div
+				ref={panelRef}
+				className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-[0_24px_70px_-16px_rgba(0,0,0,0.45)] dark:shadow-[0_32px_90px_-12px_rgba(0,0,0,0.9)]"
+			>
+				<div className="relative border-b border-border px-4 py-3.5">
 					<div className="relative flex items-center gap-3">
-						<span className="font-mono text-xs text-white/60">⌘K</span>
+						<span aria-hidden="true" className="font-mono text-xs text-muted">
+							⌘K
+						</span>
 						<input
 							ref={inputRef}
 							type="text"
+							role="combobox"
+							aria-expanded={open}
+							aria-controls={listboxId}
+							aria-autocomplete="list"
+							aria-activedescendant={activeDescendantId}
 							value={query}
 							onChange={(event) => {
 								setQuery(event.target.value);
 								setActiveIndex(0);
 							}}
 							onKeyDown={(event) => {
-								if (event.key === "Escape") {
-									event.preventDefault();
-									onClose();
-								} else if (event.key === "ArrowDown") {
+								if (event.key === "ArrowDown") {
 									event.preventDefault();
 									setActiveIndex((prev) =>
 										filtered.length === 0 ? 0 : (prev + 1) % filtered.length,
@@ -286,56 +355,69 @@ export function CommandPalette({
 								}
 							}}
 							placeholder={t(language, "cmd.placeholder")}
-							className="w-full bg-transparent font-mono text-sm text-white placeholder:text-white/45 focus:outline-none"
+							className="w-full bg-transparent font-mono text-sm text-foreground placeholder:text-muted focus:outline-none"
 						/>
 						<button
 							type="button"
 							onClick={onClose}
-							className="rounded border border-white/15 bg-black/35 px-2 py-0.5 font-mono text-[10px] lowercase text-white/70 transition-colors hover:text-white"
+							aria-label={t(language, "cmd.close")}
+							className="tactile inline-flex min-h-[32px] shrink-0 items-center justify-center rounded-md border border-border bg-foreground/[0.04] px-2.5 py-1 font-mono text-[10px] lowercase text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
 						>
 							esc
 						</button>
 					</div>
 				</div>
 
-				<div className="max-h-[54vh] overflow-y-auto p-2">
-					{filtered.length === 0 ? (
-						<p className="px-3 py-8 text-center font-mono text-xs text-white/55">
+				<div
+					id={listboxId}
+					role="listbox"
+					aria-label={t(language, "cmd.placeholder")}
+					className="max-h-[54vh] overflow-y-auto p-2"
+				>
+					{groupedSections.length === 0 ? (
+						<p className="px-3 py-8 text-center font-mono text-xs text-muted">
 							{t(language, "cmd.empty")}
 						</p>
 					) : (
-						groups.map((group) => {
-							const groupItems = filtered.filter((item) => item.group === group);
-							if (groupItems.length === 0) return null;
+						groupedSections.map(({ group, entries }) => {
+							const groupLabelId = `${listboxId}-group-${group}`;
 							return (
-								<div key={group} className="mb-2 last:mb-0">
-									<p className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
+								/* biome-ignore lint/a11y/useSemanticElements: listbox group is a non-form ARIA group of options */
+								<div key={group} role="group" aria-labelledby={groupLabelId} className="mb-2 last:mb-0">
+									<p
+										id={groupLabelId}
+										className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+									>
 										{groupLabels[group]}
 									</p>
-									{groupItems.map((item) => {
-										const flatIndex = filtered.indexOf(item);
+									{entries.map(({ item, flatIndex }) => {
 										const selected = flatIndex === activeIndex;
 										return (
 											<button
 												key={item.id}
+												id={`${listboxId}-${item.id}`}
 												type="button"
+												role="option"
+												aria-selected={selected}
 												onMouseEnter={() => setActiveIndex(flatIndex)}
 												onClick={() => execute(item)}
 												className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-													selected ? "bg-white/10 text-white" : "text-white/75 hover:bg-white/5"
+													selected
+														? "bg-foreground/10 text-foreground"
+														: "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground"
 												}`}
 											>
 												<span className="flex min-w-0 items-center gap-2.5">
 													{item.badge && (
-														<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] uppercase text-emerald-300">
-															<span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+														<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] uppercase text-emerald-700 dark:text-emerald-300">
+															<span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
 															{item.badge}
 														</span>
 													)}
 													<span className="truncate font-sans text-sm">{item.label}</span>
 												</span>
 												{item.hint && (
-													<span className="max-w-[14rem] shrink-0 truncate font-mono text-[10px] text-white/45">
+													<span className="max-w-[14rem] shrink-0 truncate font-mono text-[10px] text-muted">
 														{item.hint}
 													</span>
 												)}
@@ -348,7 +430,7 @@ export function CommandPalette({
 					)}
 				</div>
 
-				<div className="flex items-center justify-between border-t border-white/10 px-4 py-2 font-mono text-[10px] text-white/45">
+				<div className="flex items-center justify-between border-t border-border px-4 py-2 font-mono text-[10px] text-muted">
 					<span>↑↓ {t(language, "cmd.hint")} · ↵ open</span>
 					<span>esc {t(language, "cmd.close")}</span>
 				</div>

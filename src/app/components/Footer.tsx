@@ -7,7 +7,7 @@ import { MedellinClock } from "./MedellinClock";
 import { SpotifyWidget } from "./SpotifyWidget";
 
 const linkClass =
-  "font-mono text-[11px] lowercase text-muted/80 transition-colors hover:text-foreground";
+  "tactile inline-flex min-h-[32px] items-center gap-1 py-1 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground";
 
 export function Footer({ language }: { language: Language }) {
   return (
@@ -19,7 +19,7 @@ export function Footer({ language }: { language: Language }) {
           <SpotifyWidget language={language} className="mt-3 -ml-2" />
         </div>
 
-        <nav aria-label="Footer" className="flex flex-col gap-2.5">
+        <nav aria-label={t(language, "a11y.footerNav")} className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <a
               href={GMAIL_COMPOSE_URL}

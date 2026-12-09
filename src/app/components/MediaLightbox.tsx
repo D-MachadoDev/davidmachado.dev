@@ -86,11 +86,30 @@ export function MediaLightbox({
 	const safeIndex = isOpen ? ((index % views.length) + views.length) % views.length : 0;
 	const activeView = isOpen ? views[safeIndex] : null;
 	const total = views.length;
+	const dialogRef = useRef<HTMLDivElement>(null);
+	const closeBtnRef = useRef<HTMLButtonElement>(null);
+	const previousFocusRef = useRef<HTMLElement | null>(null);
 
 	useEffect(() => {
 		if (!isOpen) return;
+		previousFocusRef.current =
+			document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		const previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = "hidden";
+		window.requestAnimationFrame(() => closeBtnRef.current?.focus());
+
+		return () => {
+			document.body.style.overflow = previousOverflow;
+			const previousFocus = previousFocusRef.current;
+			previousFocusRef.current = null;
+			if (previousFocus?.isConnected) {
+				previousFocus.focus();
+			}
+		};
+	}, [isOpen]);
+
+	useEffect(() => {
+		if (!isOpen) return;
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
@@ -104,12 +123,31 @@ export function MediaLightbox({
 				e.preventDefault();
 				playUiClick();
 				onSelectIndex((safeIndex + 1) % total);
+			} else if (e.key === "Tab" && dialogRef.current) {
+				const focusable = Array.from(
+					dialogRef.current.querySelectorAll<HTMLElement>(
+						"button:not([disabled]):not([tabindex='-1']), a[href], [tabindex]:not([tabindex='-1'])",
+					),
+				);
+				if (focusable.length === 0) return;
+				const first = focusable[0];
+				const last = focusable[focusable.length - 1];
+				const active = document.activeElement;
+
+				if (e.shiftKey) {
+					if (active === first || !dialogRef.current.contains(active)) {
+						e.preventDefault();
+						last.focus();
+					}
+				} else if (active === last || !dialogRef.current.contains(active)) {
+					e.preventDefault();
+					first.focus();
+				}
 			}
 		};
 
 		window.addEventListener("keydown", onKeyDown);
 		return () => {
-			document.body.style.overflow = previousOverflow;
 			window.removeEventListener("keydown", onKeyDown);
 		};
 	}, [isOpen, onClose, onSelectIndex, safeIndex, total]);
@@ -130,10 +168,11 @@ export function MediaLightbox({
 
 	return createPortal(
 		<div
+			ref={dialogRef}
 			role="dialog"
 			aria-modal="true"
 			aria-label={activeView.caption[language]}
-			className="cmd-backdrop-enter fixed inset-0 z-[120] flex flex-col items-center justify-center bg-background/80 p-4 backdrop-blur-xl sm:p-8"
+			className="cmd-backdrop-enter fixed inset-0 z-[120] flex flex-col items-center justify-center bg-background/90 p-4 backdrop-blur-md sm:p-8"
 		>
 			<button
 				type="button"
@@ -155,7 +194,7 @@ export function MediaLightbox({
 									type="button"
 									onClick={stepPrev}
 									aria-label={t(language, "projects.previous")}
-									className="tactile inline-flex h-8 w-8 items-center justify-center rounded-md border border-foreground/15 bg-background/60 text-foreground transition-colors hover:border-foreground/40"
+									className="tactile inline-flex h-11 w-11 items-center justify-center rounded-md border border-foreground/15 bg-background/60 text-foreground transition-colors hover:border-foreground/40"
 								>
 									←
 								</button>
@@ -166,20 +205,21 @@ export function MediaLightbox({
 									type="button"
 									onClick={stepNext}
 									aria-label={t(language, "projects.next")}
-									className="tactile inline-flex h-8 w-8 items-center justify-center rounded-md border border-foreground/15 bg-background/60 text-foreground transition-colors hover:border-foreground/40"
+									className="tactile inline-flex h-11 w-11 items-center justify-center rounded-md border border-foreground/15 bg-background/60 text-foreground transition-colors hover:border-foreground/40"
 								>
 									→
 								</button>
 							</>
 						)}
 						<button
+							ref={closeBtnRef}
 							type="button"
 							onClick={() => {
 								playUiClick();
 								onClose();
 							}}
 							aria-label={t(language, "projects.closeModal")}
-							className="tactile inline-flex h-8 w-8 items-center justify-center rounded-md border border-foreground/15 bg-background/60 text-sm text-foreground transition-colors hover:border-foreground/40"
+							className="tactile inline-flex h-11 w-11 items-center justify-center rounded-md border border-foreground/15 bg-background/60 text-sm text-foreground transition-colors hover:border-foreground/40"
 						>
 							×
 						</button>
@@ -194,16 +234,11 @@ export function MediaLightbox({
 								: "flex items-center gap-2 border-b border-white/10 bg-[#14171f] px-3 py-1.5"
 						}
 					>
-						<div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-							<span className="h-2 w-2 rounded-full bg-[#ff5f56]/90" />
-							<span className="h-2 w-2 rounded-full bg-[#ffbd2e]/90" />
-							<span className="h-2 w-2 rounded-full bg-[#27c93f]/90" />
-						</div>
 						<span
 							className={
 								(activeView.theme ?? "dark") === "light"
-									? "ml-2 max-w-full truncate font-mono text-[10px] leading-none text-neutral-500"
-									: "ml-2 max-w-full truncate font-mono text-[10px] leading-none text-neutral-400"
+									? "max-w-full truncate font-mono text-[10px] leading-none text-neutral-500"
+									: "max-w-full truncate font-mono text-[10px] leading-none text-neutral-400"
 							}
 						>
 							{(activeView.url ?? `${fallbackAppId}.app`).replace(/^https?:\/\//, "").replace(/\/+$/, "")}
@@ -214,7 +249,7 @@ export function MediaLightbox({
 							src={activeView.src}
 							alt={activeView.alt[language]}
 							decoding="async"
-							className="mx-auto block max-h-[78vh] w-full object-contain"
+							className="mx-auto block max-h-[78vh] w-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
 						/>
 					</div>
 				</div>

@@ -307,7 +307,7 @@ export function ProjectStackIcons({
 					<span
 						key={spec.id}
 						title={spec.detail ? `${spec.label} — ${spec.detail}` : spec.label}
-						className="tactile inline-flex h-7 w-7 items-center justify-center rounded-full border border-foreground/15 bg-card p-1 ring-2 ring-background transition-transform hover:z-10 hover:-translate-y-0.5"
+						className="tactile inline-flex h-7 w-7 items-center justify-center rounded-full border border-foreground/15 bg-card p-1 ring-2 ring-background hover:z-10 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5"
 					>
 						{renderTechSvg(spec.id)}
 					</span>

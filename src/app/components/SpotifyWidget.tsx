@@ -41,6 +41,7 @@ export function SpotifyWidget({
 	className?: string;
 }) {
 	const [track, setTrack] = useState<SpotifyTrackData | null>(null);
+	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -59,6 +60,10 @@ export function SpotifyWidget({
 				}
 			} catch {
 				// Ignore network/offline errors; widget remains hidden cleanly.
+			} finally {
+				if (!cancelled) {
+					setLoading(false);
+				}
 			}
 		};
 
@@ -75,6 +80,10 @@ export function SpotifyWidget({
 		};
 	}, []);
 
+	if (loading) {
+		return <div aria-hidden="true" className={`min-h-[28px] ${className}`} />;
+	}
+
 	if (!track || track.status === "unavailable" || !track.title) {
 		return null;
 	}
@@ -89,7 +98,7 @@ export function SpotifyWidget({
 					{track.title}
 				</p>
 				{track.artist && (
-					<p className="truncate font-sans text-[11px] leading-tight text-muted/85">
+					<p className="truncate font-sans text-[11px] leading-tight text-muted">
 						{track.artist}
 					</p>
 				)}
@@ -105,12 +114,12 @@ export function SpotifyWidget({
 				rel="noopener noreferrer"
 				onClick={() => playStardewSelect()}
 				aria-label={`${label}: ${track.title}${track.artist ? ` — ${track.artist}` : ""}`}
-				className={`group inline-flex max-w-full rounded-lg border border-transparent px-2 py-1.5 transition-colors hover:border-foreground/10 hover:bg-foreground/[0.03] ${className}`}
+				className={`group inline-flex min-h-[28px] max-w-full rounded-lg border border-transparent px-2 py-1.5 transition-colors hover:border-foreground/10 hover:bg-foreground/[0.03] ${className}`}
 			>
 				{content}
 			</a>
 		);
 	}
 
-	return <div className={`inline-flex max-w-full py-1.5 ${className}`}>{content}</div>;
+	return <div className={`inline-flex min-h-[28px] max-w-full py-1.5 ${className}`}>{content}</div>;
 }

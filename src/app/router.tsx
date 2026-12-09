@@ -110,6 +110,19 @@ export function RouterProvider({
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  useEffect(() => {
+    // A fixed navbar must never cover the first heading after a reload or
+    // browser scroll restoration. Internal links already reset immediately;
+    // this also handles direct loads and back/forward navigation.
+    void path;
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, [path]);
+
   const pathLanguage = extractPathLanguage(path);
 
   const navigate = useCallback((to: string) => {

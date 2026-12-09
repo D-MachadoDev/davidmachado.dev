@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import activityData from "../data/github-activity.json";
 import { GITHUB_URL } from "../data/links";
 import { t, type Language } from "../i18n";
@@ -100,6 +100,73 @@ export async function fetchLiveGitHubActivity(
 	}
 }
 
+const ContributionGrid = memo(function ContributionGrid({
+	weeks,
+	busiestDate,
+	totalContributions,
+	language,
+	dayByDate,
+	onSelectDay,
+}: {
+	weeks: GitHubActivitySnapshot["weeks"];
+	busiestDate: string | undefined;
+	totalContributions: number;
+	language: Language;
+	dayByDate: Map<string, ContributionDay>;
+	onSelectDay: (day: ContributionDay | null) => void;
+}) {
+	const selectFromTarget = (target: EventTarget | null) => {
+		if (!(target instanceof HTMLElement)) return;
+		const button = target.closest<HTMLButtonElement>("button[data-date]");
+		const date = button?.dataset.date;
+		if (!date) return;
+		onSelectDay(dayByDate.get(date) ?? null);
+	};
+
+	return (
+		/* biome-ignore lint/a11y/useSemanticElements: contribution grid is a non-form group of day buttons */
+		<div
+			className="flex gap-[3px]"
+			role="group"
+			aria-label={`${totalContributions} ${t(language, "about.githubSummary")}`}
+			onMouseOver={(event) => selectFromTarget(event.target)}
+			onFocus={(event) => selectFromTarget(event.target)}
+			onMouseLeave={() => onSelectDay(null)}
+			onBlur={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget)) {
+					onSelectDay(null);
+				}
+			}}
+		>
+			{weeks.map((week, wIdx) => (
+				<div key={week[0]?.date ?? wIdx} className="flex flex-col gap-[3px]">
+					{week.map((day) => {
+						const count = day.count ?? 0;
+						const isBusiest = count > 0 && busiestDate === day.date;
+						const tooltip = formatDayTooltip(day, language);
+						const textColor = count > 0 ? LEVEL_TEXT_STYLES[day.level] : "";
+						const extra = [isBusiest ? "ring-1 ring-accent" : "", textColor]
+							.filter(Boolean)
+							.join(" ");
+						return (
+							<button
+								key={day.date}
+								type="button"
+								data-date={day.date}
+								aria-label={tooltip}
+								title={tooltip}
+								className={`appearance-none border-0 p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
+							>
+								{count > 0 ? count : ""}
+							</button>
+						);
+					})}
+				</div>
+			))}
+		</div>
+	);
+});
+
 /**
  * Displays verified GitHub contribution history from `github-activity.json`
  * and hydrates live updates from `/api/github` when running on Cloudflare Workers.
@@ -156,6 +223,15 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 		() => activity.stats ?? computeGitHubStats(weeks),
 		[activity.stats, weeks],
 	);
+	const dayByDate = useMemo(() => {
+		const map = new Map<string, ContributionDay>();
+		for (const week of weeks) {
+			for (const day of week) {
+				map.set(day.date, day);
+			}
+		}
+		return map;
+	}, [weeks]);
 
 	if (weeks.length === 0) return null;
 
@@ -163,12 +239,9 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 		<section aria-labelledby="github-activity-heading" className="mt-12 border-b border-foreground/10 pb-10">
 			<div className="flex flex-wrap items-end justify-between gap-4">
 				<div>
-					<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-						{t(language, "about.githubBadge")}
-					</p>
 					<h2
 						id="github-activity-heading"
-						className="mt-2 font-sans text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+						className="font-sans text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
 					>
 						<span className="font-editorial text-[1.12em] font-normal">GitHub</span>
 						{` ${language === "en" ? "Activity" : language === "es" ? "en vivo" : "ao vivo"}`}
@@ -259,41 +332,14 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 							))}
 						</div>
 
-						{/* biome-ignore lint/a11y/useSemanticElements: contribution grid is a non-form group of day buttons */}
-						<div
-							className="flex gap-[3px]"
-							role="group"
-							aria-label={`${activity.totalContributions} ${t(language, "about.githubSummary")}`}
-							onMouseLeave={() => setSelectedDay(null)}
-							onBlur={() => setSelectedDay(null)}
-						>
-							{weeks.map((week, wIdx) => (
-								<div key={week[0]?.date ?? wIdx} className="flex flex-col gap-[3px]">
-							{week.map((day) => {
-								const count = day.count ?? 0;
-								const isBusiest = count > 0 && stats.busiestDay?.date === day.date;
-								const tooltip = formatDayTooltip(day, language);
-								const textColor = count > 0 ? LEVEL_TEXT_STYLES[day.level] : "";
-								const extra = [isBusiest ? "ring-1 ring-accent" : "", textColor]
-									.filter(Boolean)
-									.join(" ");
-								return (
-									<button
-										key={day.date}
-										type="button"
-										aria-label={tooltip}
-										title={tooltip}
-										onMouseEnter={() => setSelectedDay(day)}
-										onFocus={() => setSelectedDay(day)}
-										className={`appearance-none border-0 p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
-									>
-										{count > 0 ? count : ""}
-									</button>
-								);
-							})}
-								</div>
-							))}
-						</div>
+						<ContributionGrid
+							weeks={weeks}
+							busiestDate={stats.busiestDay?.date}
+							totalContributions={activity.totalContributions}
+							language={language}
+							dayByDate={dayByDate}
+							onSelectDay={setSelectedDay}
+						/>
 					</div>
 				</div>
 

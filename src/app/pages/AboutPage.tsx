@@ -1,9 +1,8 @@
-import { CopyEmailButton } from "../components/CopyEmailButton";
 import { CountUp } from "../components/CountUp";
 import { GitHubActivityCard } from "../components/GitHubActivityCard";
 import { Reveal } from "../components/Reveal";
 import { TechBadgeIcon, resolveTechSpecs } from "../components/TechIcons";
-import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
+import { CV_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language, type TranslationKey } from "../i18n";
 import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
@@ -81,10 +80,11 @@ function StatItem({ label, value }: { label: string; value: number }) {
 
 export function AboutPage({ language }: { language: Language }) {
   const openSourceCount = projects.filter((project) => project.status === "open_source").length;
+  const liveDemoCount = projects.filter((project) => Boolean(project.link)).length;
   const [leadStat, ...secondaryStats] = [
     { label: t(language, "about.statProjects"), value: projects.length },
     { label: t(language, "about.statTests"), value: 592 },
-    { label: t(language, "about.statRepos"), value: 10 },
+    { label: t(language, "about.statLiveDemos"), value: liveDemoCount },
     { label: t(language, "about.statOpenSource"), value: openSourceCount },
   ] as const;
 
@@ -110,7 +110,9 @@ export function AboutPage({ language }: { language: Language }) {
                 alt="David Machado"
                 width={320}
                 height={320}
-                loading="lazy"
+                loading="eager"
+                decoding="async"
+                {...({ fetchpriority: "high" } as Record<string, string>)}
                 className="aspect-square w-full object-cover grayscale transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]"
               />
             </div>
@@ -151,8 +153,7 @@ export function AboutPage({ language }: { language: Language }) {
           </div>
         </Reveal>
 
-        <Reveal delayMs={40}>
-          <div className="mt-10 grid gap-2 border-b border-foreground/10 pb-8 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
+        <div className="mt-10 grid gap-2 border-b border-foreground/10 pb-8 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             {t(language, "about.education")}
           </p>
@@ -162,14 +163,12 @@ export function AboutPage({ language }: { language: Language }) {
               {t(language, "about.educationMeta")}
             </p>
           </div>
-          </div>
-        </Reveal>
+        </div>
 
-        <Reveal delayMs={60}>
-          <section
-            aria-labelledby="experience-heading"
-            className="mt-10 border-b border-foreground/10 pb-8"
-          >
+        <section
+          aria-labelledby="experience-heading"
+          className="mt-10 border-b border-foreground/10 pb-8"
+        >
           <div className="grid gap-2 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {t(language, "exp.badge")}
@@ -194,125 +193,109 @@ export function AboutPage({ language }: { language: Language }) {
               </p>
             </div>
           </div>
-          </section>
-        </Reveal>
+        </section>
 
-        <Reveal delayMs={70}>
+        <Reveal delayMs={40}>
           <GitHubActivityCard language={language} />
         </Reveal>
 
-        <Reveal delayMs={60}>
-          <section className="mt-16">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
-                {t(language, "about.workTitle")}
-              </h2>
-              <p className="max-w-sm text-sm text-muted">{t(language, "about.workLede")}</p>
-            </div>
-            <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-              {WORK_ITEMS.map((item, index) => (
-                <div key={item.titleKey} className="border-t border-foreground/10 py-5">
-                  <p className="font-mono text-[10px] text-muted/65">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-2 font-sans text-lg font-medium tracking-tight">
-                    {t(language, item.titleKey)}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {t(language, item.descKey)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        <Reveal delayMs={80}>
-          <section className="mt-16">
+        <section className="mt-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
-              {t(language, "about.competencies")}
+              {t(language, "about.workTitle")}
             </h2>
-            <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-              {COMPETENCIES.map((group) => {
-                const iconSpecs = resolveTechSpecs(group.items);
-                return (
-                  <div key={group.labelKey} className="border-t border-foreground/10 py-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                        {t(language, group.labelKey)}
-                      </p>
-                      {iconSpecs.length > 0 && (
-                        <div className="flex items-center gap-1.5">
-                          {iconSpecs.map((spec) => (
-                            <TechBadgeIcon
-                              key={spec.id}
-                              id={spec.id}
-                              label={spec.label}
-                              className="h-3.5 w-3.5 opacity-80"
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <p className="mt-1.5 text-sm text-foreground/80">{group.items.join(" · ")}</p>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-muted/85">
-              {t(language, "about.philosophy")}: {t(language, "about.phil1Title")} ·{" "}
-              {t(language, "about.phil2Title")} · {t(language, "about.phil3Title")}
-            </p>
-          </section>
-        </Reveal>
-
-        <Reveal delayMs={90}>
-          <section aria-labelledby="architecture-notes-heading" className="mt-16">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                  {t(language, "about.notesBadge")}
+            <p className="max-w-sm text-sm text-muted">{t(language, "about.workLede")}</p>
+          </div>
+          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
+            {WORK_ITEMS.map((item) => (
+              <div key={item.titleKey} className="border-t border-foreground/10 py-5">
+                <h3 className="font-sans text-lg font-medium tracking-tight">
+                  {t(language, item.titleKey)}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {t(language, item.descKey)}
                 </p>
-                <h2
-                  id="architecture-notes-heading"
-                  className="mt-2 font-editorial text-4xl tracking-tight sm:text-5xl"
-                >
-                  {t(language, "about.notesTitle")}
-                </h2>
               </div>
-              <p className="max-w-sm text-sm text-muted">{t(language, "about.notesLede")}</p>
-            </div>
-            <div className="mt-8 grid gap-x-10 sm:grid-cols-3">
-              {ARCHITECTURE_NOTES.map((note, index) => (
-                <Link
-                  key={note.href}
-                  href={note.href}
-                  onClick={() => playStardewNav()}
-                  className="group tactile border-t border-foreground/10 py-5 transition-colors hover:border-foreground/35"
-                >
-                  <div className="flex items-center justify-between font-mono text-[10px] text-muted/65">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    >
-                      ↗
-                    </span>
-                  </div>
-                  <h3 className="mt-2 font-sans text-base font-medium leading-snug tracking-tight text-foreground transition-colors group-hover:text-accent">
-                    {t(language, note.titleKey)}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {t(language, note.descKey)}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </Reveal>
+            ))}
+          </div>
+        </section>
 
-        <Reveal delayMs={100}>
-          <section className="mt-20 border-t border-foreground/10 pt-10">
+        <section className="mt-16">
+          <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
+            {t(language, "about.competencies")}
+          </h2>
+          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
+            {COMPETENCIES.map((group) => {
+              const iconSpecs = resolveTechSpecs(group.items);
+              return (
+                <div key={group.labelKey} className="border-t border-foreground/10 py-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                      {t(language, group.labelKey)}
+                    </p>
+                    {iconSpecs.length > 0 && (
+                      <div className="flex items-center gap-1.5">
+                        {iconSpecs.map((spec) => (
+                          <TechBadgeIcon
+                            key={spec.id}
+                            id={spec.id}
+                            label={spec.label}
+                            className="h-3.5 w-3.5 opacity-80"
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-sm text-foreground/80">{group.items.join(" · ")}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section aria-labelledby="architecture-notes-heading" className="mt-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                {t(language, "about.notesBadge")}
+              </p>
+              <h2
+                id="architecture-notes-heading"
+                className="mt-2 font-editorial text-4xl tracking-tight sm:text-5xl"
+              >
+                {t(language, "about.notesTitle")}
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm text-muted">{t(language, "about.notesLede")}</p>
+          </div>
+          <div className="mt-8 grid gap-x-10 sm:grid-cols-3">
+            {ARCHITECTURE_NOTES.map((note) => (
+              <Link
+                key={note.href}
+                href={note.href}
+                onClick={() => playStardewNav()}
+                className="group tactile border-t border-foreground/10 py-5 transition-colors hover:border-foreground/35"
+              >
+                <div className="flex items-center justify-end font-mono text-[10px] text-muted/65">
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  >
+                    ↗
+                  </span>
+                </div>
+                <h3 className="mt-1 font-sans text-base font-medium leading-snug tracking-tight text-foreground transition-colors group-hover:text-accent">
+                  {t(language, note.titleKey)}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {t(language, note.descKey)}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-20 border-t border-foreground/10 pt-10">
           <h2 className="max-w-3xl text-balance font-sans text-[clamp(30px,4.4vw,52px)] font-medium leading-[1.02] tracking-[-0.04em]">
             {t(language, "about.contactTitle")}
           </h2>
@@ -328,34 +311,8 @@ export function AboutPage({ language }: { language: Language }) {
             >
               {CONTACT_EMAIL} <span aria-hidden="true">↗</span>
             </a>
-            <CopyEmailButton
-              language={language}
-              className="rounded-full border border-foreground/15 px-3 py-1 font-mono text-[11px] lowercase text-muted transition-colors hover:border-foreground/40 hover:text-foreground"
-            />
           </div>
-          <div className="mt-6 flex flex-wrap gap-6">
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              github <span aria-hidden="true">↗</span>
-            </a>
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              linkedin <span aria-hidden="true">↗</span>
-            </a>
-            <a href={CV_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              cv <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-          </section>
-        </Reveal>
+        </section>
       </div>
     </main>
   );

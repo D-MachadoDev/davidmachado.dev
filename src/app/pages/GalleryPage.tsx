@@ -1,4 +1,3 @@
-import { Reveal } from "../components/Reveal";
 import { certifications } from "../data/certifications";
 import { t, type Language } from "../i18n";
 import { playStardewSelect } from "../lib/sound";
@@ -27,50 +26,46 @@ export function GalleryPage({ language }: { language: Language }) {
         </div>
 
         <div className="mt-7 border-t border-foreground/10">
-          {certifications.map((cert, index) => (
-            <Reveal key={cert.id} delayMs={index * 55}>
-              <article className="flex flex-col gap-3 border-b border-foreground/10 py-4 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[2rem_6.5rem_1fr_auto] sm:items-center sm:gap-6 sm:py-4">
-                <div className="flex items-center gap-3 sm:contents">
-                  <span className="font-mono text-[10px] text-muted/50">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className="shrink-0 whitespace-nowrap font-mono text-lg tracking-tight sm:text-2xl"
-                    style={{ color: cert.accent }}
-                  >
-                    {cert.short}
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-pretty font-sans text-lg font-medium leading-snug tracking-tight sm:text-xl">
-                    {cert.title}
-                  </h2>
-                  <p className="mt-1 font-mono text-[11px] text-muted">{cert.issuer}</p>
-                </div>
-                <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
-                  <span className="border border-foreground/10 px-2 py-1 font-mono text-[10px] lowercase text-muted">
-                    {t(
-                      language,
-                      cert.status === "issued"
-                        ? "gallery.statusIssued"
-                        : "gallery.statusInProgress",
-                    )}
-                  </span>
-                  <span className="font-mono text-[10px] text-muted/80">{cert.year}</span>
-                  {cert.status === "issued" && cert.credentialUrl && (
-                    <a
-                      href={cert.credentialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => playStardewSelect()}
-                      className="font-mono text-[10px] lowercase text-muted underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground"
-                    >
-                      {t(language, "gallery.credential")} <span aria-hidden="true">↗</span>
-                    </a>
+          {certifications.map((cert) => (
+            <article
+              key={cert.id}
+              className="flex flex-col gap-3 border-b border-foreground/10 py-4 transition-colors duration-200 hover:bg-foreground/[0.015] sm:grid sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-6 sm:py-4"
+            >
+              <span
+                className="shrink-0 whitespace-nowrap font-mono text-lg tracking-tight sm:text-2xl"
+                style={{ color: cert.accent }}
+              >
+                {cert.short}
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-pretty font-sans text-lg font-medium leading-snug tracking-tight sm:text-xl">
+                  {cert.title}
+                </h2>
+                <p className="mt-1 font-mono text-[11px] text-muted">{cert.issuer}</p>
+              </div>
+              <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
+                <span className="border border-foreground/10 px-2 py-1 font-mono text-[10px] lowercase text-muted">
+                  {t(
+                    language,
+                    cert.status === "issued"
+                      ? "gallery.statusIssued"
+                      : "gallery.statusInProgress",
                   )}
-                </div>
-              </article>
-            </Reveal>
+                </span>
+                <span className="font-mono text-[10px] text-muted/80">{cert.year}</span>
+                {cert.status === "issued" && cert.credentialUrl && (
+                  <a
+                    href={cert.credentialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => playStardewSelect()}
+                    className="font-mono text-[10px] lowercase text-muted underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground"
+                  >
+                    {t(language, "gallery.credential")} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </article>
           ))}
         </div>
 

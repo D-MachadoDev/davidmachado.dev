@@ -42,6 +42,13 @@ describe("translations", () => {
 				"hero.subtitle2",
 				"hero.subtitle3",
 				"hero.subtitle4",
+				"a11y.primaryNav",
+				"a11y.mobileNav",
+				"a11y.footerNav",
+				"a11y.scrollProjectsLeft",
+				"a11y.scrollProjectsRight",
+				"a11y.projectNav",
+				"a11y.techStack",
 			] as const) {
 				expect(translations[language][key].trim().length).toBeGreaterThan(0);
 			}
