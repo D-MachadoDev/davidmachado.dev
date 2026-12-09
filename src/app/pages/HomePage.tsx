@@ -4,7 +4,6 @@ import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
-import { RotatingQuote } from "../components/RotatingQuote";
 import { SpotifyWidget } from "../components/SpotifyWidget";
 import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
@@ -133,9 +132,6 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               />
             </div>
 
-            <div style={{ "--stagger-index": 6 } as CSSProperties} className="hero-stagger">
-              <RotatingQuote language={language} />
-            </div>
           </div>
         </div>
 
