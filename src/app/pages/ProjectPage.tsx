@@ -2,13 +2,13 @@ import { useEffect, useRef } from "react";
 import { AccordionPeekShowcase } from "../components/AccordionPeekShowcase";
 import { ProjectCover } from "../components/ProjectCover";
 import { ProjectLogo } from "../components/ProjectLogo";
+import { ProjectNextPreview } from "../components/ProjectNextPreview";
 import { Reveal } from "../components/Reveal";
 import {
   CinematicHeroCollage,
   formatDemoHost,
   MeshStageBackdrop,
   ProjectFeatureShowcases,
-  ProjectThumbnailMosaic,
 } from "../components/ProjectShowcase";
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
@@ -32,7 +32,6 @@ export function ProjectPage({
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const prevShortTitle = prev.title.split(" — ")[0];
   const next = projects[(index + 1) % projects.length];
-  const nextShortTitle = next.title.split(" — ")[0];
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -76,7 +75,10 @@ export function ProjectPage({
         className="pointer-events-none fixed inset-x-0 top-0 z-[75] h-[2px] origin-left bg-accent/85"
         style={{ transform: "scaleX(0)" }}
       />
-      <section aria-label={project.title} className="relative w-full overflow-hidden pt-16">
+      <section
+        aria-label={project.title}
+        className="relative w-full scroll-mt-20 overflow-hidden pt-20 sm:scroll-mt-24 sm:pt-24"
+      >
         {project.showcase && project.showcase.length >= 3 ? (
           <CinematicHeroCollage project={project} language={language} />
         ) : (
@@ -92,8 +94,8 @@ export function ProjectPage({
                 {shortTitle}
               </span>
               {project.inConstruction && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-950/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-amber-300 backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 motion-safe:animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-950/90 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-amber-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                   {t(language, "projects.buildingBadge")}
                 </span>
               )}
@@ -131,8 +133,8 @@ export function ProjectPage({
                 <span className="text-muted/40">/</span> {project.category}
               </p>
               {project.inConstruction && project.timeline && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-[#181206] px-2.5 py-0.5 font-mono text-[10px] lowercase text-amber-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 motion-safe:animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-card px-2.5 py-0.5 font-mono text-[10px] lowercase text-accent">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
                   {project.timeline[language]}
                 </span>
               )}
@@ -154,7 +156,7 @@ export function ProjectPage({
                       playStardewSelect();
                       trackEvent("demo_click", { project: project.id });
                     }}
-                    className="group/demo tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md bg-foreground px-4 py-2 font-mono text-[11px] font-medium lowercase text-background shadow-sm hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
+                    className="group/demo tactile inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-md bg-foreground px-4 py-2 font-mono text-[11px] font-medium lowercase text-background shadow-sm hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
                   >
                     <span>{t(language, "projects.demo")}</span>
                     <span
@@ -174,17 +176,17 @@ export function ProjectPage({
                       playStardewSelect();
                       trackEvent("repo_click", { project: project.id });
                     }}
-                    className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md border border-foreground/15 px-4 py-2 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
+                    className="tactile inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-md border border-foreground/15 px-4 py-2 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
                   </a>
                 )}
-                {project.status === "private" && !project.link && (
+                {project.status === "private" && !project.github && (
                   <a
                     href={GMAIL_COMPOSE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tactile inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-full border border-foreground/15 px-4 py-2.5 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
+                    className="tactile inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-md border border-foreground/15 px-4 py-2 font-mono text-[11px] lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.requestWalkthrough")} <span aria-hidden="true">↗</span>
                   </a>
@@ -333,6 +335,7 @@ export function ProjectPage({
               features={project.featureShowcases}
               accent={project.accent}
               language={language}
+              sectionNumber={project.showcase && project.showcase.length >= 2 ? "07" : "06"}
             />
           </section>
           </Reveal>
@@ -340,18 +343,17 @@ export function ProjectPage({
 
         {(project.link || project.github) && (
           <Reveal delayMs={80}>
-          <section className="relative mt-16 overflow-hidden rounded-xl border border-foreground/10 bg-[#07090e] p-6 sm:p-8">
-            <MeshStageBackdrop accent={project.accent} />
+          <section className="relative mt-16 overflow-hidden rounded-xl border border-border bg-card p-6 text-foreground sm:p-8">
             <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/80">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                   {t(language, "projects.tryLive")}
                 </p>
-                <p className="mt-1.5 font-sans text-xl font-medium tracking-tight text-white sm:text-2xl">
+                <p className="mt-1.5 font-sans text-xl font-medium tracking-tight text-foreground sm:text-2xl">
                   {project.title.split(" — ")[0]}
                 </p>
                 {project.link && (
-                  <p className="mt-1 truncate font-mono text-[11px] text-white/80">
+                  <p className="mt-1 truncate font-mono text-[11px] text-muted">
                     {formatDemoHost(project.link)}
                   </p>
                 )}
@@ -364,7 +366,7 @@ export function ProjectPage({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => playStardewSelect()}
-                    className="group/demo tactile inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 font-medium lowercase text-[#090b10] shadow-[0_10px_28px_-8px_rgba(255,255,255,0.35)] hover:-translate-y-0.5 hover:bg-neutral-100"
+                    className="group/demo tactile inline-flex min-h-[44px] items-center gap-2 rounded-md bg-foreground px-4 py-2 font-medium lowercase text-background shadow-xs hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
                   >
                     <span>{t(language, "projects.demo")}</span>
                     <span
@@ -381,9 +383,20 @@ export function ProjectPage({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => playStardewSelect()}
-                    className="tactile inline-flex items-center gap-2 rounded-md border border-white/25 bg-black/35 px-4 py-2 lowercase text-white backdrop-blur-md hover:-translate-y-0.5 hover:border-white/55"
+                    className="tactile inline-flex min-h-[44px] items-center gap-2 rounded-md border border-foreground/20 px-4 py-2 lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
                   >
                     {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {project.status === "private" && !project.github && (
+                  <a
+                    href={GMAIL_COMPOSE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => playStardewSelect()}
+                    className="tactile inline-flex min-h-[44px] items-center gap-2 rounded-md border border-foreground/20 px-4 py-2 lowercase text-foreground hover:-translate-y-0.5 hover:border-foreground/45 hover:bg-foreground/[0.04] sm:min-h-0"
+                  >
+                    {t(language, "projects.requestWalkthrough")} <span aria-hidden="true">↗</span>
                   </a>
                 )}
               </div>
@@ -393,7 +406,7 @@ export function ProjectPage({
         )}
 
         <nav
-          aria-label="Project navigation"
+          aria-label={t(language, "a11y.projectNav")}
           className="mt-16 grid grid-cols-2 items-end gap-6 border-t border-foreground/10 pt-8"
         >
           <div className="min-w-0">
@@ -423,63 +436,7 @@ export function ProjectPage({
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {t(language, "projects.next")}
             </p>
-            <Link
-              href={`/projects/${next.id}`}
-              data-project-accent={next.accent}
-              onMouseEnter={() => prefetchProjectGallery(next)}
-              onClick={() => playStardewNav()}
-              className="group relative mt-2.5 inline-flex max-w-full items-baseline gap-2.5"
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-full right-0 z-40 mb-9 hidden w-[320px] origin-bottom-right rounded-xl border border-foreground/15 bg-card p-2.5 text-left shadow-[0_24px_56px_-14px_rgba(0,0,0,0.52)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-3 rotate-[1.5deg] scale-95 opacity-0 group-hover:translate-y-0 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:rotate-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 md:block"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e]">
-                  {next.showcase?.[0] ? (
-                    <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.035]">
-                      <ProjectThumbnailMosaic project={next} language={language} compact />
-                    </div>
-                  ) : (
-                    <div className="relative h-full w-full">
-                      <MeshStageBackdrop accent={next.accent} />
-                      <ProjectCover
-                        project={next}
-                        className="relative h-full w-full opacity-95 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                      />
-                      <div className="absolute left-3 top-3 flex items-center gap-2">
-                        <ProjectLogo projectId={next.id} accent={next.accent} size="sm" />
-                        <span className="font-sans text-xs font-medium text-white drop-shadow">
-                          {nextShortTitle}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="px-1 pt-2.5 pb-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-sans text-sm font-medium tracking-tight text-foreground">
-                      {nextShortTitle}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                      {next.year}
-                    </span>
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted">
-                    {next.summary[language]}
-                  </p>
-                </div>
-              </div>
-
-              <span className="truncate font-sans text-2xl tracking-tight underline-offset-8 decoration-foreground/25 transition-colors group-hover:text-muted group-hover:underline sm:text-4xl">
-                {nextShortTitle}
-              </span>
-              <span
-                aria-hidden="true"
-                className="font-mono text-lg text-muted transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-foreground sm:text-xl"
-              >
-                →
-              </span>
-            </Link>
+            <ProjectNextPreview project={next} language={language} />
           </div>
         </nav>
       </div>

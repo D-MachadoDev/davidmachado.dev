@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type {
 	Project,
 	ProjectFeatureHighlightCard,
@@ -62,7 +62,7 @@ export function StageImage({
 			{!loaded && (
 				<div
 					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.04] via-white/[0.08] to-white/[0.03]"
+					className="pointer-events-none absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.04] via-white/[0.08] to-white/[0.03] motion-reduce:animate-none"
 				/>
 			)}
 			<img
@@ -94,22 +94,15 @@ const AURA_PALETTES: Record<string, AuraPalette> = {
 		base: "#060812",
 		primary: "#2563EB",
 		warm: "#F59E0B",
-		deep: "#4338CA",
+		deep: "#1E3A8A",
 		highlight: "#06B6D4",
 	},
 	"#C59B27": {
 		base: "#0A0806",
 		primary: "#D4A338",
 		warm: "#EA580C",
-		deep: "#312E81",
+		deep: "#2A2112",
 		highlight: "#10B981",
-	},
-	"#4F46E5": {
-		base: "#070713",
-		primary: "#6366F1",
-		warm: "#EC4899",
-		deep: "#3B0764",
-		highlight: "#0EA5E9",
 	},
 	"#F97316": {
 		base: "#0B0706",
@@ -122,7 +115,7 @@ const AURA_PALETTES: Record<string, AuraPalette> = {
 		base: "#08080A",
 		primary: "#F59E0B",
 		warm: "#3B82F6",
-		deep: "#1E1B4B",
+		deep: "#0F172A",
 		highlight: "#14B8A6",
 	},
 	"#06B6D4": {
@@ -135,11 +128,16 @@ const AURA_PALETTES: Record<string, AuraPalette> = {
 	"#0EA5E9": {
 		base: "#060B14",
 		primary: "#0EA5E9",
-		warm: "#6366F1",
+		warm: "#F59E0B",
 		deep: "#0F172A",
 		highlight: "#22D3EE",
 	},
 };
+
+// Tiny seamless monochrome grain. It adds the tactile film texture visible in
+// the reference without shipping another image or animating a canvas.
+const GRAIN_TEXTURE =
+	"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.72'/%3E%3C/svg%3E\")";
 
 export function formatDemoHost(url: string): string {
 	try {
@@ -159,10 +157,10 @@ export function formatDemoHost(url: string): string {
 export function MeshStageBackdrop({ accent }: { accent: string }) {
 	const palette = AURA_PALETTES[accent] ?? {
 		base: "#07090E",
-		primary: accent,
+		primary: "#0EA5E9",
 		warm: "#F59E0B",
-		deep: "#4F46E5",
-		highlight: "#0EA5E9",
+		deep: "#0F172A",
+		highlight: "#38BDF8",
 	};
 
 	return (
@@ -179,7 +177,13 @@ export function MeshStageBackdrop({ accent }: { accent: string }) {
 					"radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.48) 100%)",
 				].join(", "),
 			}}
+		>
+		<div
+			aria-hidden="true"
+			className="pointer-events-none absolute inset-0 mix-blend-soft-light opacity-[0.16]"
+			style={{ backgroundImage: GRAIN_TEXTURE, backgroundSize: "180px 180px" }}
 		/>
+		</div>
 	);
 }
 
@@ -231,10 +235,12 @@ export function ProjectThumbnailMosaic({
 	project,
 	language,
 	compact = false,
+	eager = false,
 }: {
 	project: Project;
 	language: Language;
 	compact?: boolean;
+	eager?: boolean;
 }) {
 	const primary = project.showcase?.[0];
 	const secondary = compact ? undefined : project.showcase?.[1];
@@ -249,7 +255,7 @@ export function ProjectThumbnailMosaic({
 				<>
 					<div
 						aria-hidden="true"
-						className="pointer-events-none absolute inset-x-0 top-0 z-15 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
+						className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
 					/>
 
 					<div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
@@ -266,7 +272,7 @@ export function ProjectThumbnailMosaic({
 					className={
 						compact
 							? "absolute inset-x-3 bottom-0 top-3 overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-2xl"
-							: "absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-xl border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[12%] sm:top-[20%]"
+							: "absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-[1.015] sm:left-[12%] sm:top-[20%]"
 					}
 				>
 					<WindowChrome
@@ -276,14 +282,14 @@ export function ProjectThumbnailMosaic({
 					<StageImage
 						src={primary.src}
 						alt={primary.alt[language]}
-						loading="eager"
-						priority="high"
+						loading={eager ? "eager" : "lazy"}
+						priority={eager ? "high" : undefined}
 						className="block aspect-[16/10] w-full object-cover object-top"
 					/>
 				</div>
 
 				{secondary && (
-					<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-5 sm:right-5 sm:w-[54%] sm:rounded-xl">
+					<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1 group-hover:-translate-y-1.5 sm:bottom-5 sm:right-5 sm:w-[54%]">
 						<WindowChrome
 							url={secondary.url ?? `${project.id}.app`}
 							theme={secondary.theme ?? "light"}
@@ -291,7 +297,7 @@ export function ProjectThumbnailMosaic({
 						<StageImage
 							src={secondary.src}
 							alt={secondary.alt[language]}
-							loading="eager"
+							loading={eager ? "eager" : "lazy"}
 							className="block aspect-[16/10] w-full object-cover object-top"
 						/>
 					</div>
@@ -385,7 +391,7 @@ export function CinematicHeroCollage({
 				className="pointer-events-none absolute -inset-x-px -bottom-1 z-10 h-4 bg-background"
 			/>
 
-			<div className="pointer-events-none absolute left-4 top-5 z-20 inline-flex items-center gap-2.5 rounded-lg border border-white/20 bg-[#07090e]/90 backdrop-blur-md px-2.5 py-1.5 sm:left-8 sm:top-6 sm:gap-3">
+			<div className="pointer-events-none absolute left-4 top-5 z-20 inline-flex items-center gap-2.5 rounded-[14px] border border-white/20 bg-[#07090e]/92 px-2.5 py-1.5 sm:left-8 sm:top-6 sm:gap-3">
 				<ProjectLogo projectId={project.id} accent={project.accent} size="md" />
 				<span className="font-sans text-lg font-medium tracking-tight text-white sm:text-2xl">
 					{shortTitle}
@@ -434,14 +440,14 @@ function StackedLayeredStage({
 }) {
 	const [back, middle, front] = feature.views;
 	return (
-		<div className="group/stage relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
+		<div className="group/stage relative overflow-hidden rounded-xl border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
 			<MeshStageBackdrop accent={accent} />
 
 			<div className="relative mx-auto flex max-w-5xl flex-col items-center">
 				{back && (
 					<InspectableLayer
 						onInspect={() => onInspectView(0)}
-						className="stage-layer w-[86%] self-end overflow-hidden rounded-t-xl border border-white/15 bg-[#11141d] opacity-85 shadow-2xl group-hover/stage:-translate-y-2 group-hover/stage:opacity-95 sm:w-[78%]"
+						className="stage-layer w-[86%] self-end overflow-hidden rounded-t-lg border border-white/15 bg-[#11141d] opacity-85 shadow-2xl group-hover/stage:-translate-y-2 group-hover/stage:opacity-95 sm:w-[78%]"
 					>
 						<WindowChrome
 							url={back.url ?? "app"}
@@ -450,7 +456,7 @@ function StackedLayeredStage({
 						<StageImage
 							src={back.src}
 							alt={back.alt[language]}
-							loading="eager"
+							loading="lazy"
 							className="block aspect-[16/9] w-full object-cover object-top"
 						/>
 					</InspectableLayer>
@@ -459,7 +465,7 @@ function StackedLayeredStage({
 				{middle && (
 					<InspectableLayer
 						onInspect={() => onInspectView(1)}
-						className={`stage-layer relative z-10 -mt-12 w-[92%] self-center overflow-hidden rounded-t-xl border border-white/20 shadow-[0_24px_70px_-10px_rgba(0,0,0,0.9)] group-hover/stage:-translate-y-1 sm:-mt-28 sm:w-[86%] ${
+						className={`stage-layer relative z-10 -mt-12 w-[92%] self-center overflow-hidden rounded-t-lg border border-white/20 shadow-[0_24px_70px_-10px_rgba(0,0,0,0.9)] group-hover/stage:-translate-y-1 sm:-mt-28 sm:w-[86%] ${
 							middle.theme === "light" ? "bg-[#f8f8f8]" : "bg-[#10131a]"
 						}`}
 					>
@@ -479,7 +485,7 @@ function StackedLayeredStage({
 				{front && (
 					<InspectableLayer
 						onInspect={() => onInspectView(2)}
-						className={`stage-layer relative z-20 -mt-12 w-full self-start overflow-hidden rounded-xl border border-white/25 shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.012] sm:-mt-28 sm:w-[94%] ${
+						className={`stage-layer relative z-20 -mt-12 w-full self-start overflow-hidden rounded-lg border border-white/25 shadow-[0_32px_90px_-12px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.012] sm:-mt-28 sm:w-[94%] ${
 							front.theme === "light" ? "bg-[#f8f8f8]" : "bg-[#10131a]"
 						}`}
 					>
@@ -508,25 +514,25 @@ function FloatingCardInspector({
 	language: Language;
 }) {
 	return (
-		<div className="rounded-xl border border-white/15 bg-[#11141c]/98 p-4 text-left shadow-[0_25px_65px_-12px_rgba(0,0,0,0.9)]">
-			<div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
-				<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber-300">
+		<div className="rounded-xl border border-border bg-popover/95 p-4 text-left text-popover-foreground shadow-[0_25px_65px_-12px_rgba(0,0,0,0.45)]">
+			<div className="flex items-center justify-between gap-3 border-b border-border pb-2.5">
+				<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
 					{card.eyebrow[language]}
 				</span>
-				<span className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[9px] text-white/80">
+				<span className="rounded border border-border bg-foreground/[0.05] px-1.5 py-0.5 font-mono text-[9px] text-muted">
 					{card.badge}
 				</span>
 			</div>
-			<p className="mt-3 font-sans text-sm font-medium text-white">
+			<p className="mt-3 font-sans text-sm font-medium text-popover-foreground">
 				{card.title[language]}
 			</p>
 			<ul className="mt-2.5 space-y-1.5">
 				{card.items[language].map((item) => (
 					<li
 						key={item}
-						className="flex items-start gap-2 font-mono text-[10px] leading-relaxed text-neutral-300"
+						className="flex items-start gap-2 font-mono text-[10px] leading-relaxed text-muted"
 					>
-						<span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+						<span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
 						<span>{item}</span>
 					</li>
 				))}
@@ -550,13 +556,13 @@ function PerspectiveFeatureStage({
 	if (!main) return null;
 
 	return (
-		<div className="group/stage relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-14">
+		<div className="group/stage relative overflow-hidden rounded-xl border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-14">
 			<MeshStageBackdrop accent={accent} />
 
 			<div className="relative mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-[1.55fr_0.85fr]">
 				<InspectableLayer
 					onInspect={() => onInspectView(0)}
-					className="w-full overflow-hidden rounded-xl border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] md:group-hover/stage:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]"
+					className="w-full overflow-hidden rounded-lg border border-white/20 bg-[#10131b] shadow-[0_35px_85px_-18px_rgba(0,0,0,0.95)] transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:[transform:perspective(1300px)_rotateX(8deg)_rotateY(10deg)_rotateZ(-1.5deg)] [@media(hover:hover)]:md:group-hover/stage:[transform:perspective(1300px)_rotateX(3deg)_rotateY(4deg)_rotateZ(0deg)]"
 				>
 					<WindowChrome
 						url={main.url ?? "app"}
@@ -568,7 +574,7 @@ function PerspectiveFeatureStage({
 						loading="lazy"
 						focalPoint={main.focalPoint}
 						focalScale={main.focalScale}
-						className="block h-auto w-full object-cover"
+						className="block aspect-[16/10] w-full object-cover object-top"
 					/>
 				</InspectableLayer>
 
@@ -602,13 +608,13 @@ function CloseupArchitectureStage({
 	if (!main) return null;
 
 	return (
-		<div className="group/stage relative overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
+		<div className="group/stage relative overflow-hidden rounded-xl border border-foreground/10 bg-[#07090e] px-4 py-8 sm:px-10 sm:py-12">
 			<MeshStageBackdrop accent={accent} />
 
 			<div className="relative mx-auto max-w-5xl">
 				<InspectableLayer
 					onInspect={() => onInspectView(0)}
-					className={`stage-layer w-full overflow-hidden rounded-xl border border-white/20 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.008] ${
+					className={`stage-layer w-full overflow-hidden rounded-lg border border-white/20 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.95)] group-hover/stage:scale-[1.008] ${
 						(main.theme ?? "light") === "light" ? "bg-[#f8f8f8]" : "bg-[#10131b]"
 					}`}
 				>
@@ -622,7 +628,7 @@ function CloseupArchitectureStage({
 						loading="lazy"
 						focalPoint={main.focalPoint}
 						focalScale={main.focalScale}
-						className="block h-auto w-full object-cover"
+						className="block aspect-[16/10] w-full object-cover object-top"
 					/>
 				</InspectableLayer>
 
@@ -630,7 +636,7 @@ function CloseupArchitectureStage({
 					{secondary && (
 						<InspectableLayer
 							onInspect={() => onInspectView(1)}
-							className={`stage-layer w-full overflow-hidden rounded-xl border border-white/20 shadow-[0_28px_75px_-12px_rgba(0,0,0,0.95)] group-hover/stage:-translate-y-1.5 ${
+							className={`stage-layer w-full overflow-hidden rounded-lg border border-white/20 shadow-[0_28px_75px_-12px_rgba(0,0,0,0.95)] group-hover/stage:-translate-y-1.5 ${
 								(secondary.theme ?? "light") === "light" ? "bg-[#f8f8f8]" : "bg-[#10131b]"
 							}`}
 						>
@@ -669,10 +675,12 @@ export function ProjectFeatureShowcases({
 	features,
 	accent,
 	language,
+	sectionNumber = "07",
 }: {
 	features: ProjectShowcaseFeature[];
 	accent: string;
 	language: Language;
+	sectionNumber?: string;
 }) {
 	const [lightboxState, setLightboxState] = useState<{
 		featureId: string;
@@ -683,14 +691,22 @@ export function ProjectFeatureShowcases({
 		? features.find((entry) => entry.id === lightboxState.featureId)
 		: undefined;
 
+	const handleCloseLightbox = useCallback(() => {
+		setLightboxState(null);
+	}, []);
+
+	const handleSelectLightboxIndex = useCallback((nextIndex: number) => {
+		setLightboxState((prev) => (prev ? { ...prev, index: nextIndex } : null));
+	}, []);
+
 	return (
 		<div className="space-y-16 sm:space-y-20">
 			{features.map((feature, idx) => (
-				<Reveal key={feature.id} delayMs={idx * 45} variant="scale">
+				<Reveal key={feature.id} delayMs={Math.min(idx, 2) * 40} variant="scale">
 					<section aria-labelledby={`feature-${feature.id}`}>
 						<div className="max-w-2xl">
 							<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-								06.{idx + 1} / {feature.eyebrow[language]}
+								{sectionNumber}.{idx + 1} / {feature.eyebrow[language]}
 							</p>
 							<h3
 								id={`feature-${feature.id}`}
@@ -744,12 +760,8 @@ export function ProjectFeatureShowcases({
 				index={activeFeature ? (lightboxState?.index ?? null) : null}
 				language={language}
 				fallbackAppId={activeFeature?.id ?? "preview"}
-				onClose={() => setLightboxState(null)}
-				onSelectIndex={(nextIndex) =>
-					setLightboxState((prev) =>
-						prev ? { ...prev, index: nextIndex } : null,
-					)
-				}
+				onClose={handleCloseLightbox}
+				onSelectIndex={handleSelectLightboxIndex}
 			/>
 		</div>
 	);

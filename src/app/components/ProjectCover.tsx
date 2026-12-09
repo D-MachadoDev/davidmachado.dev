@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { projects, type Project } from "../data/projects";
 
 const COLUMNS = 34;
@@ -49,7 +49,7 @@ export function ProjectCover({
   const seed = hashString(project.id);
   const [phase, setPhase] = useState(0);
   const timer = useRef<number | null>(null);
-  const rows = buildCoverRows(seed + phase * SCRAMBLE_STEP);
+  const rows = useMemo(() => buildCoverRows(seed + phase * SCRAMBLE_STEP), [seed, phase]);
   const index = projects.findIndex((entry) => entry.id === project.id) + 1;
   const gradientId = `cover-${project.id}`;
   const scanId = `cover-scan-${project.id}`;

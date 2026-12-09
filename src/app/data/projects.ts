@@ -189,9 +189,9 @@ export const projects: Project[] = [
 					pt: "Início ao vivo do Zentric em modo escuro com MacBook Pro 14 M3 Pro e móveis de escritório",
 				},
 				caption: {
-					en: "Storefront & Category Discovery (Dark Mode) — Live on zentric.me backed by Neon PostgreSQL",
-					es: "Vitrina y Exploración por Categorías (Modo Oscuro) — En vivo en zentric.me conectado a Neon PostgreSQL",
-					pt: "Vitrine e Categorias (Modo Escuro) — Ao vivo em zentric.me conectado ao Neon PostgreSQL",
+					en: "Storefront & Category Discovery (Dark Mode), live on zentric.me with Neon PostgreSQL",
+					es: "Vitrina y Exploración por Categorías (Modo Oscuro), en vivo en zentric.me con Neon PostgreSQL",
+					pt: "Vitrine e Categorias (Modo Escuro), ao vivo em zentric.me com Neon PostgreSQL",
 				},
 			},
 			{
@@ -219,9 +219,9 @@ export const projects: Project[] = [
 					pt: "Catálogo do Zentric com tecnologia, áudio, TVs e casa precificados em COP",
 				},
 				caption: {
-					en: "Multi-Category Catalog — Real-time filters, search, verified ratings, and COP pricing",
-					es: "Catálogo Multicategoría — Filtros en vivo, búsqueda, reseñas verificadas y precios en COP",
-					pt: "Catálogo Multicategoria — Filtros ao vivo, busca, avaliações verificadas e preços em COP",
+					en: "Multi-Category Catalog: real-time filters, search, verified ratings, and COP pricing",
+					es: "Catálogo Multicategoría: filtros en vivo, búsqueda, reseñas verificadas y precios en COP",
+					pt: "Catálogo Multicategoria: filtros ao vivo, busca, avaliações verificadas e preços em COP",
 				},
 			},
 			{
@@ -549,9 +549,9 @@ export const projects: Project[] = [
 					pt: "Diretório público de aluguéis Faroo em Medellín e Envigado sob a Lei 820",
 				},
 				caption: {
-					en: "Public Rental Directory — Medellín & Envigado Homes",
-					es: "Vitrina Pública de Arriendos — Medellín y Envigado",
-					pt: "Vitrine Pública de Imóveis — Medellín",
+					en: "Public Rental Directory: Medellín & Envigado Homes",
+					es: "Vitrina Pública de Arriendos: Medellín y Envigado",
+					pt: "Vitrine Pública de Imóveis: Medellín",
 				},
 			},
 			{
@@ -775,7 +775,7 @@ export const projects: Project[] = [
 					pt: "Ciclo completo proprietário ↔ inquilino sem senha",
 				},
 				description: {
-					en: "Tenants inspect balances, upload transfer screenshots, and download receipts using only their national ID and contract code — isolated in browser memory.",
+					en: "Tenants check balances, upload transfer screenshots, and download receipts using only their national ID and contract code, stored in browser memory without a password.",
 					es: "Los arrendatarios consultan su saldo, suben soporte de transferencia y descargan recibos usando solo cédula y código de contrato sin recordar contraseñas.",
 					pt: "Inquilinos consultam saldo, enviam comprovantes e baixam recibos usando apenas documento e código de contrato, sem criar senhas.",
 				},
@@ -849,14 +849,14 @@ export const projects: Project[] = [
 		category: "Full-Stack & Serverless",
 		role: "Full-Stack & Cloudflare Developer",
 		summary: {
-			en: "Production local-services directory and appointment booking platform built on Cloudflare Pages, D1 (SQLite), R2, Queues, and a WhatsApp notification gateway.",
-			es: "Directorio de negocios locales y plataforma de reservas en producción sobre Cloudflare Pages, D1 (SQLite), R2, Queues y pasarela de notificaciones por WhatsApp.",
-			pt: "Diretório de negócios locais e plataforma de agendamentos em produção com Cloudflare Pages, D1 (SQLite), R2, Queues e gateway de WhatsApp.",
+			en: "Local-services directory and appointment booking MVP deployed on Cloudflare Pages, D1 (SQLite), R2, Queues, and a WhatsApp notification gateway.",
+			es: "Directorio de negocios locales y MVP de reservas desplegado en Cloudflare Pages, D1 (SQLite), R2, Queues y pasarela de notificaciones por WhatsApp.",
+			pt: "Diretório de negócios locais e MVP de agendamentos implantado no Cloudflare Pages, D1 (SQLite), R2, Queues e gateway de notificações no WhatsApp.",
 		},
 		description: {
-			en: "Negozio connects local wellness, barbershop, and beauty businesses in Medellín with instant slot-based appointment booking. A React 19 + TypeScript + Vite SPA communicates with Cloudflare Pages Functions backed by D1 (9 relational tables with a partial unique index preventing double-booked slots), R2 object storage for business media, crawler-aware SSR OpenGraph metadata for social previews, Google OAuth with Web Crypto HS256 JWTs, and a Cloudflare Queue consumer worker that records idempotent in-app notifications and dispatches WhatsApp confirmations via a Node Baileys gateway.",
-			es: "Negozio conecta negocios locales de barbería, estética y bienestar en Medellín con reservas en línea por franjas horarias. La SPA en React 19 + TypeScript + Vite consume Cloudflare Pages Functions sobre D1 (9 tablas relacionales con índice único parcial contra dobles reservas), almacenamiento R2 para imágenes, renderizado OpenGraph selectivo para bots sociales, autenticación Google OAuth con JWT HS256 vía Web Crypto y un Worker consumidor de Cloudflare Queues que persiste notificaciones idempotentes y envía alertas a WhatsApp mediante un gateway Node con Baileys.",
-			pt: "O Negozio conecta negócios locais de barbearia, estética e bem-estar em Medellín com agendamento online por horários. A SPA em React 19 + TypeScript + Vite consome Cloudflare Pages Functions sobre D1 (9 tabelas relacionais com índice único parcial contra reservas duplicadas), armazenamento R2 para mídias, OpenGraph SSR para bots sociais, Google OAuth com JWT HS256 via Web Crypto e um Worker consumidor de Cloudflare Queues que grava notificações idempotentes e envia alertas no WhatsApp via gateway Node Baileys.",
+			en: "Negozio connects local wellness, barbershop, and beauty businesses in Medellín with slot-based online appointment booking. A React 19, TypeScript, and Vite SPA calls Cloudflare Pages Functions backed by D1 (9 relational tables with a partial unique index preventing double-booked slots) and R2 object storage for business media. It also handles Google OAuth with Web Crypto HS256 JWTs, crawler-aware OpenGraph previews, and a Cloudflare Queue consumer worker that records idempotent notifications and sends WhatsApp confirmations via a Node Baileys gateway.",
+			es: "Negozio conecta negocios locales de barbería, estética y bienestar en Medellín con reservas en línea por franjas horarias. La SPA en React 19, TypeScript y Vite consume Cloudflare Pages Functions sobre D1 (9 tablas relacionales con índice único parcial contra dobles reservas) y almacenamiento R2 para imágenes. Además integra Google OAuth con JWT HS256 vía Web Crypto, renderizado OpenGraph selectivo para bots sociales y un Worker consumidor de Cloudflare Queues que registra notificaciones idempotentes y envía alertas a WhatsApp mediante un gateway Node con Baileys.",
+			pt: "O Negozio conecta negócios locais de barbearia, estética e bem-estar em Medellín com agendamento online por horários. A SPA em React 19, TypeScript e Vite consome Cloudflare Pages Functions sobre D1 (9 tabelas relacionais com índice único parcial contra reservas duplicadas) e armazenamento R2 para mídias. Também inclui Google OAuth com JWT HS256 via Web Crypto, OpenGraph SSR para bots sociais e um Worker consumidor de Cloudflare Queues que grava notificações idempotentes e envia alertas no WhatsApp via gateway Node Baileys.",
 		},
 		architectureHighlights: {
 			en: [
@@ -907,9 +907,9 @@ export const projects: Project[] = [
 					pt: "Painel administrativo do negócio no Negozio com KPIs de agendamentos, faturamento diário em COP, atendimentos recentes e próximos clientes",
 				},
 				caption: {
-					en: "Owner Console — Live KPIs, Revenue & Upcoming Clients",
-					es: "Panel del Negocio — Métricas, Ingresos y Próximos Clientes",
-					pt: "Painel do Negócio — Métricas, Receita e Próximos Clientes",
+					en: "Owner Console: Live KPIs, Revenue & Upcoming Clients",
+					es: "Panel del Negocio: Métricas, Ingresos y Próximos Clientes",
+					pt: "Painel do Negócio: Métricas, Receita e Próximos Clientes",
 				},
 			},
 			{
@@ -937,9 +937,9 @@ export const projects: Project[] = [
 					pt: "Agenda de agendamentos do negócio no Negozio com seletor de 7 dias, busca e gestão de horários",
 				},
 				caption: {
-					en: "Owner Agenda — 7-Day Booking Schedule & Status Control",
-					es: "Agenda del Negocio — Control Diario de Reservas",
-					pt: "Agenda do Negócio — Controle Diário de Reservas",
+					en: "Owner Agenda: 7-Day Booking Schedule & Status Control",
+					es: "Agenda del Negocio: Control Diario de Reservas",
+					pt: "Agenda do Negócio: Controle Diário de Reservas",
 				},
 			},
 			{
@@ -952,9 +952,9 @@ export const projects: Project[] = [
 					pt: "Gestão de catálogo de serviços no Negozio com preços em COP, duração e ativação instantânea",
 				},
 				caption: {
-					en: "Owner Catalog — Service Duration, Pricing & Availability Toggles",
-					es: "Catálogo del Negocio — Precios, Duración y Estado",
-					pt: "Catálogo do Negócio — Preços, Duração e Status",
+					en: "Owner Catalog: Service Duration, Pricing & Availability Toggles",
+					es: "Catálogo del Negocio: Precios, Duración y Estado",
+					pt: "Catálogo do Negócio: Preços, Duração e Status",
 				},
 			},
 			{

@@ -10,7 +10,7 @@ import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
-import { prefetchProjectGallery } from "../lib/prefetch-images";
+import { prefetchProjectCovers, prefetchProjectGallery } from "../lib/prefetch-images";
 import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { useWheelHorizontalScroll } from "../lib/use-wheel-horizontal-scroll";
 import { Link } from "../router";
@@ -31,7 +31,7 @@ function StatusBadge({ project, language }: { project: Project; language: Langua
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => playStardewSelect()}
-        className="group/demo tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-md bg-foreground px-3.5 py-1.5 font-mono text-[11px] font-medium lowercase text-background shadow-xs hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
+        className="group/demo tactile inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-md bg-foreground px-3.5 py-1.5 font-mono text-[11px] font-medium lowercase text-background shadow-xs hover:-translate-y-0.5 hover:opacity-90 sm:min-h-0"
       >
         <span>{t(language, "projects.demo")}</span>
         <svg
@@ -79,9 +79,13 @@ function ProjectCard({
       className="card-stagger group flex w-full shrink-0 flex-col sm:w-[min(78vw,34rem)] md:w-[min(45vw,42rem)]"
     >
       <Link href={`/projects/${project.id}`} onClick={() => playStardewNav()} className="tactile block">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-colors duration-200 group-hover:border-foreground/25 sm:aspect-auto sm:h-[min(54vh,28.5rem)]">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-colors duration-200 group-hover:border-foreground/25 sm:aspect-auto sm:h-[clamp(11.5rem,35vh,20.5rem)]">
           {project.showcase?.[0] ? (
-            <ProjectThumbnailMosaic project={project} language={language} />
+            <ProjectThumbnailMosaic
+              project={project}
+              language={language}
+              eager={index === 0}
+            />
           ) : (
             <div className="relative h-full w-full overflow-hidden bg-[#07090e]">
               <MeshStageBackdrop accent={project.accent} />
@@ -91,7 +95,7 @@ function ProjectCard({
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 z-15 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
               />
               <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
                 <ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
@@ -109,22 +113,30 @@ function ProjectCard({
         </div>
       </Link>
 
-      <div className="mt-4 flex flex-1 flex-col justify-between gap-3.5">
+      <div className="mt-3 flex flex-1 flex-col justify-between gap-2.5 sm:mt-3">
         <Link href={`/projects/${project.id}`} onClick={() => playStardewNav()} className="block min-w-0">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-editorial text-[26px] leading-[1.05] text-foreground transition-colors duration-200 group-hover:text-foreground/80">
+            <h2 className="font-editorial text-[23px] leading-[1.05] text-foreground transition-colors duration-200 group-hover:text-foreground/80 sm:text-[25px]">
               {shortTitle}
             </h2>
             <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               {project.category} · {project.year}
             </span>
           </div>
-          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
+          <p className="mt-1 max-w-xl text-sm leading-snug text-muted sm:line-clamp-2 sm:text-[13px]">
             {project.summary[language]}
           </p>
+          {project.evidence[0] && (
+            <p className="mt-2 inline-flex items-baseline gap-2 font-mono text-[11px] text-foreground/90">
+              <span className="rounded border border-foreground/15 bg-card px-2 py-0.5 font-medium text-accent">
+                {project.evidence[0].value}
+              </span>
+              <span className="text-muted">{project.evidence[0].label[language]}</span>
+            </p>
+          )}
         </Link>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/[0.08] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/[0.08] pt-2.5">
           <ProjectStackIcons tags={project.tags} />
 
           <div className="flex flex-wrap items-center gap-2">
@@ -135,7 +147,7 @@ function ProjectCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => playStardewSelect()}
-                className="tactile inline-flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-md border border-foreground/15 px-3 py-1.5 font-mono text-[11px] lowercase text-muted hover:border-foreground/35 hover:text-foreground sm:min-h-0"
+                className="tactile inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-md border border-foreground/15 px-3 py-1.5 font-mono text-[11px] lowercase text-muted hover:border-foreground/35 hover:text-foreground sm:min-h-0"
               >
                 {t(language, "projects.code")} <span aria-hidden="true">↗</span>
               </a>
@@ -150,6 +162,10 @@ function ProjectCard({
 export function ProjectsPage({ language }: { language: Language }) {
   const stripRef = useWheelHorizontalScroll<HTMLDivElement>();
   const [scrollState, setScrollState] = useState({ progress: 0, canLeft: false, canRight: true });
+
+  useEffect(() => {
+    prefetchProjectCovers(projects);
+  }, []);
 
   useEffect(() => {
     const el = stripRef.current;
@@ -185,23 +201,31 @@ export function ProjectsPage({ language }: { language: Language }) {
   };
 
   return (
-    <main id="main-content" className="min-h-[100dvh] pt-20 sm:pt-28">
-      <h1 className="sr-only">
-        {t(language, "projects.heading")} {t(language, "projects.headingAccent")}
-      </h1>
-
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-baseline gap-3">
+    <main
+      id="main-content"
+      className="min-h-[100dvh] pt-20 pb-8 sm:flex sm:h-[100dvh] sm:flex-col sm:overflow-hidden sm:pt-20 sm:pb-5"
+    >
+      <div className="mx-auto w-full max-w-[1600px] shrink-0 px-5 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-4xl">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {t(language, "projects.badge")}{" "}
               <span className="text-foreground/80">
                 / {String(projects.length).padStart(2, "0")}
               </span>
             </p>
+            <h1 className="mt-1.5 text-balance font-sans text-[clamp(26px,2.9vw,40px)] font-medium leading-[1.04] tracking-[-0.035em] text-foreground">
+              {`${t(language, "projects.heading")} `}
+              <span className="font-editorial text-[1.06em] text-accent">
+                {t(language, "projects.headingAccent")}
+              </span>
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-pretty text-sm leading-snug text-muted">
+              {t(language, "projects.subtitle")}
+            </p>
           </div>
 
-          <div className="hidden items-center gap-3 sm:flex">
+          <div className="hidden items-center gap-3 pb-1 sm:flex">
             <span className="font-mono text-[10px] text-muted/70">
               {t(language, "projects.scroll")}
             </span>
@@ -218,7 +242,7 @@ export function ProjectsPage({ language }: { language: Language }) {
         </div>
       </div>
 
-      <div className="relative mt-6 sm:mt-8">
+      <div className="relative mt-6 sm:mt-4 sm:flex sm:min-h-0 sm:flex-1 sm:items-center">
         <button
           type="button"
           onClick={() => {
@@ -226,7 +250,7 @@ export function ProjectsPage({ language }: { language: Language }) {
             scrollByCards(-1);
           }}
           disabled={!scrollState.canLeft}
-          aria-label="Scroll projects left"
+          aria-label={t(language, "a11y.scrollProjectsLeft")}
           className={`tactile absolute left-2 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-background/95 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
             scrollState.canLeft ? "opacity-95" : "pointer-events-none opacity-0"
           }`}
@@ -249,7 +273,7 @@ export function ProjectsPage({ language }: { language: Language }) {
             scrollByCards(1);
           }}
           disabled={!scrollState.canRight}
-          aria-label="Scroll projects right"
+          aria-label={t(language, "a11y.scrollProjectsRight")}
           className={`tactile absolute right-2 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-background/95 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
             scrollState.canRight ? "opacity-95" : "pointer-events-none opacity-0"
           }`}
@@ -268,7 +292,7 @@ export function ProjectsPage({ language }: { language: Language }) {
         <section
           ref={stripRef}
           aria-label={t(language, "projects.badge")}
-          className="no-scrollbar flex flex-col gap-10 px-5 pb-12 sm:flex-row sm:gap-6 sm:overflow-x-auto sm:overscroll-x-contain sm:px-8 sm:pb-10"
+          className="no-scrollbar flex flex-col gap-10 px-5 pb-12 sm:w-full sm:flex-row sm:items-start sm:gap-6 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
         >
         {projects.map((project, index) => (
           <ProjectCard key={project.id} project={project} language={language} index={index} />
@@ -276,17 +300,16 @@ export function ProjectsPage({ language }: { language: Language }) {
 
         <div
           style={{ "--stagger-index": projects.length } as CSSProperties}
-          className="card-stagger group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-foreground/10 bg-[#07090e] p-6 sm:aspect-auto sm:h-[min(54vh,28.5rem)] sm:w-[min(32vw,30rem)]"
+          className="card-stagger group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-border bg-card p-6 text-foreground sm:aspect-auto sm:h-[clamp(11.5rem,35vh,20.5rem)] sm:w-[min(32vw,30rem)]"
         >
-          <MeshStageBackdrop accent="#3B82F6" />
-          <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
+          <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             <span>{t(language, "projects.allRepos")}</span>
             <a
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="transition-transform hover:-translate-y-0.5 hover:text-white"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-end transition-transform hover:-translate-y-0.5 hover:text-foreground sm:min-h-0 sm:min-w-0"
             >
               ↗
             </a>
@@ -296,19 +319,19 @@ export function ProjectsPage({ language }: { language: Language }) {
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-editorial text-[clamp(30px,3.6vw,44px)] leading-none text-white/90 transition-colors hover:text-white"
+              className="font-editorial text-[clamp(30px,3.6vw,44px)] leading-none text-foreground transition-colors hover:text-accent"
             >
               D-MachadoDev
             </a>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/70">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
               {t(language, "projects.allReposLede")}
             </p>
-            <div className="mt-5 flex flex-wrap gap-3 font-mono text-[11px] text-white/75">
+            <div className="mt-5 flex flex-wrap gap-3 font-mono text-[11px] text-foreground/85">
               <a
                 href={GMAIL_COMPOSE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline decoration-white/25 underline-offset-4 hover:text-white"
+                className="inline-flex min-h-[44px] items-center underline decoration-foreground/25 underline-offset-4 hover:text-foreground sm:min-h-0"
               >
                 email ↗
               </a>
@@ -316,7 +339,7 @@ export function ProjectsPage({ language }: { language: Language }) {
                 href={LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline decoration-white/25 underline-offset-4 hover:text-white"
+                className="inline-flex min-h-[44px] items-center underline decoration-foreground/25 underline-offset-4 hover:text-foreground sm:min-h-0"
               >
                 linkedin ↗
               </a>
@@ -324,7 +347,7 @@ export function ProjectsPage({ language }: { language: Language }) {
                 href={CV_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline decoration-white/25 underline-offset-4 hover:text-white"
+                className="inline-flex min-h-[44px] items-center underline decoration-foreground/25 underline-offset-4 hover:text-foreground sm:min-h-0"
               >
                 cv ↓
               </a>

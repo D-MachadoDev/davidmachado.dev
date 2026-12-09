@@ -55,8 +55,8 @@ function PeekRailSlice({
 			}}
 			className={`group/slice relative flex h-full w-[52px] shrink-0 overflow-hidden rounded-xl border text-left transition-[border-color,opacity] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
 				active
-					? "border-accent/65 bg-[#080b12] opacity-100"
-					: "cursor-pointer border-foreground/10 bg-[#0b0e16] opacity-70 hover:border-foreground/35 hover:opacity-100"
+					? "border-accent/65 bg-card opacity-100"
+					: "cursor-pointer border-border bg-card/70 opacity-70 hover:border-foreground/35 hover:opacity-100"
 			}`}
 		>
 			<div className="relative flex h-full w-full flex-col overflow-hidden">
@@ -65,7 +65,7 @@ function PeekRailSlice({
 					<StageImage
 						src={view.src}
 						alt=""
-						loading={idx < 3 ? "eager" : "lazy"}
+						loading="lazy"
 						focalPoint={view.focalPoint}
 						wrapperClassName="h-full w-full"
 						className="h-full w-full object-cover object-top"
@@ -122,15 +122,14 @@ function ActivePeekStage({
 			onPointerCancel={gesture.onPointerCancel}
 			onPointerLeave={gesture.onPointerLeave}
 			onDoubleClick={gesture.onDoubleClick}
-			className="relative flex h-full min-w-0 flex-1 cursor-zoom-in flex-col overflow-hidden rounded-xl border border-foreground/20 bg-[#080b12] text-left shadow-[0_24px_65px_-16px_rgba(0,0,0,0.65)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+			className="relative flex h-full min-w-0 flex-1 cursor-zoom-in flex-col overflow-hidden rounded-xl border border-foreground/20 bg-card text-left shadow-[0_24px_65px_-16px_rgba(0,0,0,0.45)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 		>
 			<WindowChrome url={view.url ?? `${projectId}.app`} theme={view.theme ?? "dark"} />
-			<div key={view.src} className="page-enter relative flex-1 overflow-hidden">
+			<div key={view.src} className="peek-stage-fade relative flex-1 overflow-hidden">
 				<StageImage
 					src={view.src}
 					alt={view.alt[language]}
-					loading="eager"
-					priority="high"
+					loading="lazy"
 					focalPoint={view.focalPoint}
 					focalScale={baseScale}
 					wrapperClassName="h-full w-full"
@@ -168,7 +167,7 @@ function MobilePeekCard({
 			onPointerCancel={gesture.onPointerCancel}
 			onPointerLeave={gesture.onPointerLeave}
 			onDoubleClick={gesture.onDoubleClick}
-			className="w-[84vw] shrink-0 snap-start overflow-hidden rounded-xl border border-foreground/10 bg-[#090c14]"
+			className="w-[84vw] shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-card"
 		>
 			<WindowChrome url={view.url ?? `${projectId}.app`} theme={view.theme ?? "dark"} />
 			<StageImage
@@ -179,7 +178,7 @@ function MobilePeekCard({
 				focalScale={view.focalScale}
 				className="block aspect-[16/10] w-full object-cover object-top"
 			/>
-			<figcaption className="border-t border-white/10 px-3 py-2 font-mono text-[10px] text-neutral-300">
+			<figcaption className="border-t border-border px-3 py-2 font-mono text-xs text-muted">
 				{view.caption[language]}
 			</figcaption>
 		</figure>
@@ -211,6 +210,10 @@ export function AccordionPeekShowcase({
 	}, []);
 
 	useEffect(() => clearHoverTimer, [clearHoverTimer]);
+
+	const handleCloseLightbox = useCallback(() => {
+		setLightboxIndex(null);
+	}, []);
 
 	if (views.length < 2) return null;
 
@@ -251,7 +254,7 @@ export function AccordionPeekShowcase({
 								hoverTimerRef.current = window.setTimeout(() => {
 									hoverTimerRef.current = null;
 									setActiveIndex(idx);
-								}, 35);
+								}, 80);
 							}}
 							onCancelHover={clearHoverTimer}
 						/>
@@ -277,7 +280,7 @@ export function AccordionPeekShowcase({
 				index={lightboxIndex}
 				language={language}
 				fallbackAppId={project.id}
-				onClose={() => setLightboxIndex(null)}
+				onClose={handleCloseLightbox}
 				onSelectIndex={setLightboxIndex}
 			/>
 		</div>
