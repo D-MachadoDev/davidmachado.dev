@@ -4,7 +4,7 @@ import type {
 	ProjectFeatureHighlightCard,
 	ProjectShowcaseFeature,
 } from "../data/projects";
-import type { Language } from "../i18n";
+import { t, type Language } from "../i18n";
 import { MediaLightbox, useInspectGesture } from "./MediaLightbox";
 import { ProjectLogo } from "./ProjectLogo";
 import { Reveal } from "./Reveal";
@@ -231,6 +231,36 @@ export function WindowChrome({
  * High-contrast dual-screen layered preview with studio rim lighting and
  * architecture badge so the first card recruiters see immediately communicates craft.
  */
+export function ThumbnailStatusPill({
+	project,
+	language,
+}: {
+	project: Project;
+	language: Language;
+}) {
+	if (project.inConstruction) {
+		return (
+			<span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-950/85 px-2.5 py-0.5 font-mono text-[9.5px] lowercase tracking-[0.06em] text-amber-200 backdrop-blur-md">
+				<span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+				{t(language, "projects.buildingBadge")}
+			</span>
+		);
+	}
+
+	const isOpen = project.status === "open_source";
+	return (
+		<span
+			className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[9.5px] lowercase tracking-[0.06em] backdrop-blur-md ${
+				isOpen
+					? "border-emerald-400/30 bg-emerald-950/75 text-emerald-200"
+					: "border-white/15 bg-black/60 text-white/80"
+			}`}
+		>
+			{t(language, isOpen ? "projects.statusOpenSource" : "projects.statusPrivateChip")}
+		</span>
+	);
+}
+
 export function ProjectThumbnailMosaic({
 	project,
 	language,
@@ -244,7 +274,6 @@ export function ProjectThumbnailMosaic({
 }) {
 	const primary = project.showcase?.[0];
 	const secondary = compact ? undefined : project.showcase?.[1];
-	const shortTitle = project.title.split(" — ")[0];
 	if (!primary) return null;
 
 	return (
@@ -258,11 +287,9 @@ export function ProjectThumbnailMosaic({
 						className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
 					/>
 
-					<div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
+					<div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-5">
 						<ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
-						<span className="font-sans text-base font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
-							{shortTitle}
-						</span>
+						<ThumbnailStatusPill project={project} language={language} />
 					</div>
 				</>
 			)}

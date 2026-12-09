@@ -4,6 +4,7 @@ import { ProjectLogo } from "../components/ProjectLogo";
 import {
   MeshStageBackdrop,
   ProjectThumbnailMosaic,
+  ThumbnailStatusPill,
 } from "../components/ProjectShowcase";
 import { ProjectStackIcons } from "../components/TechIcons";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
@@ -96,11 +97,9 @@ function ProjectCard({
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
             />
-            <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
+            <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-5">
               <ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
-              <span className="font-sans text-base font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
-                {shortTitle}
-              </span>
+              <ThumbnailStatusPill project={project} language={language} />
             </div>
           </div>
         )}
@@ -127,6 +126,9 @@ function ProjectCard({
               {project.category} · {project.year}
             </span>
           </div>
+          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted/80">
+            {project.role}
+          </p>
           <p className="mt-1 max-w-xl text-sm leading-snug text-muted sm:line-clamp-2 sm:text-[13px]">
             {project.summary[language]}
           </p>
