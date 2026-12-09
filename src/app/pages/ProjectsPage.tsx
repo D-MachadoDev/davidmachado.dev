@@ -394,7 +394,7 @@ export function ProjectsPage({ language }: { language: Language }) {
               scrollByCards(-1);
             }
           }}
-          className="no-scrollbar flex flex-col gap-10 rounded-lg px-5 pb-12 sm:w-full sm:flex-row sm:items-start sm:gap-6 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
+          className="no-scrollbar flex flex-col gap-10 rounded-lg px-5 pb-12 sm:w-full sm:flex-row sm:items-stretch sm:gap-6 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
         >
         {filteredProjects.map((project, index) => (
           <div
@@ -409,8 +409,8 @@ export function ProjectsPage({ language }: { language: Language }) {
         ))}
 
         <div
-          style={{ "--stagger-index": projects.length } as CSSProperties}
-          className="card-stagger group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-border bg-card p-6 text-foreground sm:aspect-auto sm:h-[clamp(11.5rem,35vh,20.5rem)] sm:w-[min(32vw,30rem)]"
+          style={{ "--stagger-index": filteredProjects.length } as CSSProperties}
+          className="card-stagger group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-foreground/12 bg-gradient-to-br from-card via-card to-foreground/[0.03] p-6 text-foreground transition-colors duration-200 hover:border-foreground/25 sm:aspect-auto sm:h-auto sm:w-[min(32vw,30rem)] sm:self-stretch"
         >
           <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             <span>{t(language, "projects.allRepos")}</span>

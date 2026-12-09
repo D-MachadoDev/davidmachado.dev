@@ -56,4 +56,11 @@ describe("ProjectsPage", () => {
 			expect(html).toContain(`aria-label="Jump to ${shortTitle}"`);
 		}
 	});
+
+	it("stretches the GitHub closing card to match project card row height", () => {
+		const html = renderProjectsPage("en");
+
+		expect(html).toContain("sm:items-stretch");
+		expect(html).toContain("sm:self-stretch");
+	});
 });
