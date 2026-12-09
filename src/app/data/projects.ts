@@ -137,12 +137,12 @@ export const projects: Project[] = [
 		category: "Full-Stack & DevOps",
 		role: "Full-Stack & DevOps Engineer",
 		summary: {
-			en: "Full-stack multi-vendor marketplace with 5 role consoles, warehouse logistics, .NET 10 Hexagonal/CQRS backend, React 19 frontend, Docker, Nginx, and GitHub Actions CI/CD.",
-			es: "Marketplace multi-vendedor full-stack con 5 consolas por rol, logística de bodega, backend .NET 10 Hexagonal/CQRS, frontend React 19, Docker, Nginx y CI/CD en GitHub Actions.",
-			pt: "Marketplace multi-vendedor full-stack com 5 consoles por papel, logística de armazém, backend .NET 10 Hexagonal/CQRS, frontend React 19, Docker, Nginx e CI/CD no GitHub Actions.",
+			en: "Multi-vendor marketplace with 5 role consoles, warehouse SKU reservations, split invoicing, and returns, built on .NET 10 (Hexagonal/CQRS) and React 19.",
+			es: "Marketplace multi-vendedor con 5 consolas por rol, reservas por bodega, facturación dividida y devoluciones, sobre .NET 10 (Hexagonal/CQRS) y React 19.",
+			pt: "Marketplace multi-vendedor com 5 consoles por papel, reservas por armazém, faturamento dividido e devoluções, em .NET 10 (Hexagonal/CQRS) e React 19.",
 		},
 		description: {
-			en: "End-to-end multi-vendor e-commerce and logistics platform: catalog, multi-warehouse SKU inventory with atomic 15-minute checkout reservations, vendor fulfillment, split invoicing, and returns. The backend isolates domain invariants using Hexagonal Architecture, DDD, CQRS (22 command handlers, 14 query handlers), Outbox messaging, and EF Core over PostgreSQL. The React 19 + TypeScript frontend ships dedicated buyer, seller, logistics, admin, and supervisor views, backed by Docker Compose, Nginx reverse proxy, GitHub Actions workflows, 30 ADRs, and 592 xUnit tests.",
+			en: "Multi-vendor e-commerce and logistics platform: catalog, multi-warehouse SKU inventory with atomic 15-minute checkout reservations, vendor fulfillment, split invoicing, and returns. The backend isolates domain invariants using Hexagonal Architecture, DDD, CQRS (22 command handlers, 14 query handlers), Outbox messaging, and EF Core over PostgreSQL. The React 19 + TypeScript frontend ships dedicated buyer, seller, logistics, admin, and supervisor views, backed by Docker Compose, Nginx reverse proxy, GitHub Actions workflows, 30 ADRs, and 592 xUnit tests.",
 			es: "Plataforma integral de e-commerce multi-vendedor y logística: catálogo, inventario distribuido por SKU y bodega con reserva atómica de 15 minutos, despacho por vendedor, facturación dividida y devoluciones. El backend aísla las invariantes con Arquitectura Hexagonal, DDD, CQRS (22 command y 14 query handlers), Outbox y EF Core sobre PostgreSQL. El frontend en React 19 + TypeScript ofrece vistas para comprador, vendedor, logística, admin y supervisor, con Docker Compose, Nginx, pipelines en GitHub Actions, 30 ADRs y 592 pruebas xUnit.",
 			pt: "Plataforma completa de e-commerce multi-vendedor e logística: catálogo, estoque distribuído por SKU e armazém com reserva atômica de 15 minutos, expedição por vendedor, faturamento dividido e devoluções. O backend isola as invariantes com Arquitetura Hexagonal, DDD, CQRS (22 command e 14 query handlers), Outbox e EF Core no PostgreSQL. O frontend em React 19 + TypeScript entrega consoles de comprador, vendedor, logística, admin e supervisor, com Docker Compose, Nginx, GitHub Actions, 30 ADRs e 592 testes xUnit.",
 		},
@@ -811,7 +811,7 @@ export const projects: Project[] = [
 					},
 					badge: "CLEAN ARCH · MIT",
 					title: {
-						en: "End-to-End Engineering Proof",
+						en: "Engineering Evidence",
 						es: "Evidencia de Ingeniería",
 						pt: "Evidências de Engenharia",
 					},

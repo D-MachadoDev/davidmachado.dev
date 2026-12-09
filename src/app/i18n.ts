@@ -109,10 +109,10 @@ export const translations = {
 		"hero.ctaContact": "Get in touch",
 
 		"projects.badge": "SELECTED WORK",
-		"projects.heading": "Selected work &",
-		"projects.headingAccent": "verifiable systems",
+		"projects.heading": "Projects built &",
+		"projects.headingAccent": "in production",
 		"projects.subtitle":
-			"Backend and data systems with public repositories, documented decisions, and test suites you can inspect.",
+			"Open-source repositories with architecture notes and test suites, alongside two private case studies.",
 		"projects.viewAll": "View all repositories on GitHub",
 		"projects.viewAllCode": "View all code on GitHub",
 		"projects.demo": "demo",
@@ -384,10 +384,10 @@ export const translations = {
 		"hero.ctaContact": "Hablemos",
 
 		"projects.badge": "PROYECTOS DESTACADOS",
-		"projects.heading": "Trabajo seleccionado y",
-		"projects.headingAccent": "sistemas verificables",
+		"projects.heading": "Proyectos en código y",
+		"projects.headingAccent": "en producción",
 		"projects.subtitle":
-			"Sistemas backend y de datos con repositorios públicos, decisiones documentadas y suites de pruebas que puedes inspeccionar.",
+			"Repositorios públicos con notas de arquitectura y pruebas, junto a dos casos de estudio privados.",
 		"projects.viewAll": "Ver todos los repositorios en GitHub",
 		"projects.viewAllCode": "Ver todo el código en GitHub",
 		"projects.demo": "demo",
@@ -659,10 +659,10 @@ export const translations = {
 		"hero.ctaContact": "Entre em contato",
 
 		"projects.badge": "PROJETOS EM DESTAQUE",
-		"projects.heading": "Trabalho selecionado e",
-		"projects.headingAccent": "sistemas verificáveis",
+		"projects.heading": "Projetos em código e",
+		"projects.headingAccent": "em produção",
 		"projects.subtitle":
-			"Sistemas backend e de dados com repositórios públicos, decisões documentadas e suítes de testes que você pode inspecionar.",
+			"Repositórios públicos com notas de arquitetura e testes, junto a dois estudos de caso privados.",
 		"projects.viewAll": "Ver todos os repositórios no GitHub",
 		"projects.viewAllCode": "Ver todo o código no GitHub",
 		"projects.demo": "demo",
