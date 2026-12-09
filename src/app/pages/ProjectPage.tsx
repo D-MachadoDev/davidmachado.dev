@@ -77,18 +77,18 @@ export function ProjectPage({
       />
       <section
         aria-label={project.title}
-        className="relative w-full scroll-mt-20 overflow-hidden pt-20 sm:scroll-mt-24 sm:pt-24"
+        className="relative w-full scroll-mt-20 overflow-hidden"
       >
         {project.showcase && project.showcase.length >= 3 ? (
           <CinematicHeroCollage project={project} language={language} />
         ) : (
-          <div className="relative h-[280px] w-full overflow-hidden bg-[#07090e] sm:h-[380px] lg:h-[360px]">
+          <div className="relative h-[320px] w-full overflow-hidden bg-[#07090e] sm:h-[420px] lg:h-[400px]">
             <MeshStageBackdrop accent={project.accent} />
             <ProjectCover
               project={project}
               className="relative h-full w-full opacity-90 mix-blend-screen"
             />
-            <div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-3 sm:left-8 sm:top-6">
+            <div className="pointer-events-none absolute left-5 top-[4.5rem] z-20 flex items-center gap-3 sm:left-8 sm:top-20">
               <ProjectLogo projectId={project.id} accent={project.accent} size="md" />
               <span className="font-sans text-xl font-medium tracking-tight text-white drop-shadow sm:text-2xl">
                 {shortTitle}

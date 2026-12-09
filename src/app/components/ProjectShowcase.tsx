@@ -363,19 +363,19 @@ export function CinematicHeroCollage({
 				className="absolute inset-0 flex items-center justify-center"
 				style={{
 					WebkitMaskImage:
-						"linear-gradient(180deg, black 0%, black 54%, transparent 93%)",
+						"linear-gradient(180deg, black 8%, black 58%, transparent 94%)",
 					maskImage:
-						"linear-gradient(180deg, black 0%, black 54%, transparent 93%)",
+						"linear-gradient(180deg, black 8%, black 58%, transparent 94%)",
 				}}
 			>
-				<div className="grid w-[156%] shrink-0 -rotate-[11deg] scale-[1.04] grid-cols-3 items-start gap-3 sm:w-[140%] sm:gap-5 md:-rotate-[12deg]">
+				<div className="grid w-[148%] shrink-0 -rotate-[9deg] scale-[1.02] grid-cols-3 items-start gap-4 sm:w-[132%] sm:gap-6 md:-rotate-[10deg]">
 					{columns.map((col, colIdx) => {
 						const colOffset =
 							colIdx === 0
-								? "-translate-y-4 sm:-translate-y-6"
+								? "-translate-y-2 sm:-translate-y-3"
 								: colIdx === 1
-									? "translate-y-4 sm:translate-y-6"
-									: "-translate-y-1 sm:-translate-y-2";
+									? "translate-y-7 sm:translate-y-10"
+									: "translate-y-1 sm:translate-y-2";
 						return (
 							<div
 								key={`hero-col-${colIdx}`}
@@ -410,7 +410,7 @@ export function CinematicHeroCollage({
 				className="pointer-events-none absolute -inset-x-px -bottom-1 top-0 z-10"
 				style={{
 					background:
-						"linear-gradient(180deg, rgba(7,9,14,0.72) 0%, rgba(7,9,14,0.22) 26%, transparent 48%, color-mix(in srgb, var(--background) 88%, transparent) 82%, var(--background) 95%)",
+						"linear-gradient(180deg, rgba(7,9,14,0.58) 0%, rgba(7,9,14,0.18) 18%, transparent 42%, color-mix(in srgb, var(--background) 78%, transparent) 78%, var(--background) 96%)",
 				}}
 			/>
 			<div
@@ -418,7 +418,7 @@ export function CinematicHeroCollage({
 				className="pointer-events-none absolute -inset-x-px -bottom-1 z-10 h-4 bg-background"
 			/>
 
-			<div className="pointer-events-none absolute left-4 top-5 z-20 inline-flex items-center gap-2.5 rounded-[14px] border border-white/20 bg-[#07090e]/92 px-2.5 py-1.5 sm:left-8 sm:top-6 sm:gap-3">
+			<div className="pointer-events-none absolute left-4 top-[4.75rem] z-20 inline-flex items-center gap-2.5 rounded-[14px] border border-white/20 bg-[#07090e]/92 px-2.5 py-1.5 sm:left-8 sm:top-20 sm:gap-3">
 				<ProjectLogo projectId={project.id} accent={project.accent} size="md" />
 				<span className="font-sans text-lg font-medium tracking-tight text-white sm:text-2xl">
 					{shortTitle}
