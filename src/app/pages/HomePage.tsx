@@ -79,7 +79,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               className="hero-stagger mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 font-mono text-[12px] sm:mt-6"
             >
               <Link
-                href="/projects"
+                href="/projects/zentric"
                 onMouseEnter={() => prefetchProjectCovers(projects)}
                 onFocus={() => prefetchProjectCovers(projects)}
                 onClick={() => playStardewNav()}

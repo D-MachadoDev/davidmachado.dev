@@ -105,7 +105,7 @@ export const translations = {
 		"hero.descAnd": ", ",
 		"hero.descDX": "written ADRs, and live demos",
 		"hero.descPost": " you can inspect.",
-		"hero.ctaWork": "View my work",
+		"hero.ctaWork": "View Zentric",
 		"hero.ctaContact": "Get in touch",
 
 		"projects.badge": "SELECTED WORK",
@@ -380,7 +380,7 @@ export const translations = {
 		"hero.descAnd": ", ",
 		"hero.descDX": "ADRs escritos y demos en vivo",
 		"hero.descPost": " que puedes inspeccionar.",
-		"hero.ctaWork": "Ver proyectos",
+		"hero.ctaWork": "Ver Zentric",
 		"hero.ctaContact": "Hablemos",
 
 		"projects.badge": "PROYECTOS DESTACADOS",
@@ -655,7 +655,7 @@ export const translations = {
 		"hero.descAnd": ", ",
 		"hero.descDX": "ADRs escritos e demos ao vivo",
 		"hero.descPost": " que você pode inspecionar.",
-		"hero.ctaWork": "Ver meus projetos",
+		"hero.ctaWork": "Ver Zentric",
 		"hero.ctaContact": "Entre em contato",
 
 		"projects.badge": "PROJETOS EM DESTAQUE",
