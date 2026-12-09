@@ -44,4 +44,16 @@ describe("ProjectsPage", () => {
 		expect(html).toContain("Open source");
 		expect(html).toContain("private case");
 	});
+
+	it("renders filter controls and quick-jump project buttons", () => {
+		const html = renderProjectsPage("en");
+
+		expect(html).toContain('aria-pressed="true"');
+		expect(html).toContain("case studies");
+
+		for (const project of projects) {
+			const shortTitle = project.title.split(" — ")[0];
+			expect(html).toContain(`aria-label="Jump to ${shortTitle}"`);
+		}
+	});
 });

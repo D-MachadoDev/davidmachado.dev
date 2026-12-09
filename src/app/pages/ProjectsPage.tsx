@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ProjectCover } from "../components/ProjectCover";
 import { ProjectLogo } from "../components/ProjectLogo";
 import {
@@ -167,7 +167,12 @@ function ProjectCard({
 
 export function ProjectsPage({ language }: { language: Language }) {
   const stripRef = useWheelHorizontalScroll<HTMLDivElement>();
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [filter, setFilter] = useState<"all" | "open_source" | "private">("all");
   const [scrollState, setScrollState] = useState({ progress: 0, canLeft: false, canRight: true });
+
+  const filteredProjects =
+    filter === "all" ? projects : projects.filter((entry) => entry.status === filter);
 
   useEffect(() => {
     prefetchProjectCovers(projects);
@@ -206,6 +211,39 @@ export function ProjectsPage({ language }: { language: Language }) {
     el.scrollBy({ left: distance, behavior: "smooth" });
   };
 
+  const scrollToProject = (projectId: string) => {
+    const strip = stripRef.current;
+    const card = cardRefs.current[projectId];
+    if (!card) return;
+    if (strip && window.matchMedia("(min-width: 640px)").matches) {
+      const paddingLeft = Number.parseFloat(window.getComputedStyle(strip).paddingLeft) || 0;
+      strip.scrollTo({ left: Math.max(0, card.offsetLeft - paddingLeft), behavior: "smooth" });
+      return;
+    }
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleFilterChange = (nextFilter: "all" | "open_source" | "private") => {
+    playStardewSelect();
+    setFilter(nextFilter);
+    const el = stripRef.current;
+    if (el) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+      window.requestAnimationFrame(() => {
+        const max = el.scrollWidth - el.clientWidth;
+        setScrollState({ progress: 0, canLeft: false, canRight: max > 8 });
+      });
+    }
+  };
+
+  const activeJumpIndex =
+    filteredProjects.length <= 1
+      ? 0
+      : Math.min(
+          filteredProjects.length - 1,
+          Math.round(scrollState.progress * (filteredProjects.length - 1)),
+        );
+
   return (
     <main
       id="main-content"
@@ -217,7 +255,7 @@ export function ProjectsPage({ language }: { language: Language }) {
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {t(language, "projects.badge")}{" "}
               <span className="text-foreground/80">
-                / {String(projects.length).padStart(2, "0")}
+                / {String(filteredProjects.length).padStart(2, "0")}
               </span>
             </p>
             <h1 className="mt-1.5 text-balance font-sans text-[clamp(26px,2.9vw,40px)] font-medium leading-[1.04] tracking-[-0.035em] text-foreground">
@@ -229,13 +267,62 @@ export function ProjectsPage({ language }: { language: Language }) {
             <p className="mt-1.5 max-w-2xl text-pretty text-sm leading-snug text-muted">
               {t(language, "projects.subtitle")}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: "all", label: t(language, "projects.filterAll") },
+                  { id: "open_source", label: t(language, "projects.filterOpenSource") },
+                  { id: "private", label: t(language, "projects.filterPrivate") },
+                ] as const
+              ).map((item) => {
+                const active = filter === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleFilterChange(item.id)}
+                    className={`tactile inline-flex min-h-[36px] items-center rounded-full border px-3 py-1 font-mono text-[10.5px] lowercase transition-colors sm:min-h-0 ${
+                      active
+                        ? "border-foreground/30 bg-foreground text-background"
+                        : "border-foreground/15 bg-card/60 text-muted hover:border-foreground/30 hover:text-foreground"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="hidden items-center gap-3 pb-1 sm:flex">
-            <span className="font-mono text-[10px] text-muted/70">
-              {t(language, "projects.scroll")}
-            </span>
-            <div className="h-[2px] w-24 overflow-hidden rounded-full bg-foreground/12">
+            <div className="flex items-center gap-1">
+              {filteredProjects.map((project, idx) => {
+                const shortTitle = project.title.split(" — ")[0];
+                const isActive = idx === activeJumpIndex;
+                return (
+                  <button
+                    key={project.id}
+                    type="button"
+                    aria-label={`Jump to ${shortTitle}`}
+                    aria-current={isActive ? "true" : undefined}
+                    title={shortTitle}
+                    onClick={() => {
+                      playStardewSelect();
+                      scrollToProject(project.id);
+                    }}
+                    className={`tactile inline-flex h-6 min-w-6 items-center justify-center rounded px-1.5 font-mono text-[10px] transition-colors ${
+                      isActive
+                        ? "bg-foreground/12 font-medium text-foreground"
+                        : "text-muted/75 hover:bg-foreground/5 hover:text-foreground"
+                    }`}
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="h-[2px] w-20 overflow-hidden rounded-full bg-foreground/12">
               <div
                 className="h-full bg-accent transition-transform duration-150"
                 style={{
@@ -309,8 +396,16 @@ export function ProjectsPage({ language }: { language: Language }) {
           }}
           className="no-scrollbar flex flex-col gap-10 rounded-lg px-5 pb-12 sm:w-full sm:flex-row sm:items-start sm:gap-6 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
         >
-        {projects.map((project, index) => (
-          <ProjectCard key={project.id} project={project} language={language} index={index} />
+        {filteredProjects.map((project, index) => (
+          <div
+            key={project.id}
+            ref={(node) => {
+              cardRefs.current[project.id] = node;
+            }}
+            className="flex w-full shrink-0 sm:w-auto"
+          >
+            <ProjectCard project={project} language={language} index={index} />
+          </div>
         ))}
 
         <div
