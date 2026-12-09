@@ -77,9 +77,9 @@ function ProjectCard({
       data-project-accent={project.accent}
       onMouseEnter={() => prefetchProjectGallery(project)}
       onFocus={() => prefetchProjectGallery(project)}
-      className="card-stagger group relative flex w-full shrink-0 flex-col sm:w-[min(78vw,34rem)] md:w-[min(45vw,42rem)]"
+      className="card-stagger group relative flex w-full shrink-0 flex-col sm:w-[min(78vw,34rem)] md:w-[min(44vw,39rem)]"
     >
-      <div className="tactile relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-colors duration-200 group-hover:border-foreground/25 group-focus-within:border-foreground/35 sm:aspect-auto sm:h-[clamp(11.5rem,35vh,20.5rem)]">
+      <div className="tactile relative aspect-[16/10] overflow-hidden rounded-xl border border-black/10 bg-card transition-colors duration-200 group-hover:border-foreground/25 group-focus-within:border-foreground/35 dark:border-white/10 sm:aspect-auto sm:h-[clamp(13rem,41vh,24rem)]">
         {project.showcase?.[0] ? (
           <ProjectThumbnailMosaic
             project={project}
@@ -110,10 +110,10 @@ function ProjectCard({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-1 flex-col justify-between gap-2.5 sm:mt-3">
+      <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-editorial text-[23px] leading-[1.05] text-foreground transition-colors duration-200 group-hover:text-foreground/80 sm:text-[25px]">
+            <h2 className="font-editorial text-[23px] leading-[1.05] text-foreground transition-colors duration-200 group-hover:text-foreground/80 sm:text-[26px]">
               <Link
                 href={`/projects/${project.id}`}
                 onClick={() => playStardewNav()}
@@ -123,13 +123,10 @@ function ProjectCard({
               </Link>
             </h2>
             <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              {project.category} · {project.year}
+              {project.role} · {project.year}
             </span>
           </div>
-          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted/80">
-            {project.role}
-          </p>
-          <p className="mt-1 max-w-xl text-sm leading-snug text-muted sm:line-clamp-2 sm:text-[13px]">
+          <p className="mt-1.5 max-w-xl text-sm leading-snug text-muted sm:line-clamp-2 sm:min-h-[2.45rem] sm:text-[13px]">
             {project.summary[language]}
           </p>
           {project.evidence[0] && (
@@ -335,7 +332,7 @@ export function ProjectsPage({ language }: { language: Language }) {
         </div>
       </div>
 
-      <div className="relative mt-6 sm:mt-4 sm:flex sm:min-h-0 sm:flex-1 sm:items-center">
+      <div className="relative mt-6 sm:mt-6 sm:flex sm:min-h-0 sm:flex-1 sm:items-start">
         <button
           type="button"
           onClick={() => {
@@ -344,7 +341,7 @@ export function ProjectsPage({ language }: { language: Language }) {
           }}
           disabled={!scrollState.canLeft}
           aria-label={t(language, "a11y.scrollProjectsLeft")}
-          className={`tactile absolute left-2 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-background/95 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
+          className={`tactile absolute left-4 top-[calc(clamp(13rem,41vh,24rem)/2)] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/95 text-foreground shadow-md backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/35 sm:inline-flex ${
             scrollState.canLeft ? "opacity-95" : "pointer-events-none opacity-0"
           }`}
         >
@@ -367,7 +364,7 @@ export function ProjectsPage({ language }: { language: Language }) {
           }}
           disabled={!scrollState.canRight}
           aria-label={t(language, "a11y.scrollProjectsRight")}
-          className={`tactile absolute right-2 top-[40%] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-background/95 text-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/40 sm:inline-flex ${
+          className={`tactile absolute right-4 top-[calc(clamp(13rem,41vh,24rem)/2)] z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/95 text-foreground shadow-md backdrop-blur-md transition-[opacity,transform,border-color] duration-200 hover:scale-105 hover:border-foreground/35 sm:inline-flex ${
             scrollState.canRight ? "opacity-95" : "pointer-events-none opacity-0"
           }`}
         >
@@ -394,7 +391,7 @@ export function ProjectsPage({ language }: { language: Language }) {
               scrollByCards(-1);
             }
           }}
-          className="no-scrollbar flex flex-col gap-10 rounded-lg px-5 pb-12 sm:w-full sm:flex-row sm:items-stretch sm:gap-6 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
+          className="no-scrollbar flex flex-col gap-10 rounded-xl px-5 pb-12 sm:w-full sm:flex-row sm:items-stretch sm:gap-7 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
         >
         {filteredProjects.map((project, index) => (
           <div
@@ -410,7 +407,7 @@ export function ProjectsPage({ language }: { language: Language }) {
 
         <div
           style={{ "--stagger-index": filteredProjects.length } as CSSProperties}
-          className="card-stagger group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-lg border border-foreground/12 bg-gradient-to-br from-card via-card to-foreground/[0.03] p-6 text-foreground transition-colors duration-200 hover:border-foreground/25 sm:aspect-auto sm:h-auto sm:w-[min(32vw,30rem)] sm:self-stretch"
+          className="card-stagger group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-xl border border-foreground/12 bg-gradient-to-br from-card via-card to-foreground/[0.03] p-6 text-foreground transition-colors duration-200 hover:border-foreground/25 sm:aspect-auto sm:h-auto sm:w-[min(32vw,28rem)] sm:self-stretch"
         >
           <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             <span>{t(language, "projects.allRepos")}</span>
