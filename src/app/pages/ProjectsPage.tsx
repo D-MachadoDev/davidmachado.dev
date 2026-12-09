@@ -76,48 +76,52 @@ function ProjectCard({
       data-project-accent={project.accent}
       onMouseEnter={() => prefetchProjectGallery(project)}
       onFocus={() => prefetchProjectGallery(project)}
-      className="card-stagger group flex w-full shrink-0 flex-col sm:w-[min(78vw,34rem)] md:w-[min(45vw,42rem)]"
+      className="card-stagger group relative flex w-full shrink-0 flex-col sm:w-[min(78vw,34rem)] md:w-[min(45vw,42rem)]"
     >
-      <Link href={`/projects/${project.id}`} onClick={() => playStardewNav()} className="tactile block">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-colors duration-200 group-hover:border-foreground/25 sm:aspect-auto sm:h-[clamp(11.5rem,35vh,20.5rem)]">
-          {project.showcase?.[0] ? (
-            <ProjectThumbnailMosaic
+      <div className="tactile relative aspect-[16/10] overflow-hidden rounded-lg border border-foreground/10 bg-card transition-colors duration-200 group-hover:border-foreground/25 group-focus-within:border-foreground/35 sm:aspect-auto sm:h-[clamp(11.5rem,35vh,20.5rem)]">
+        {project.showcase?.[0] ? (
+          <ProjectThumbnailMosaic
+            project={project}
+            language={language}
+            eager={index === 0}
+          />
+        ) : (
+          <div className="relative h-full w-full overflow-hidden bg-[#07090e]">
+            <MeshStageBackdrop accent={project.accent} />
+            <ProjectCover
               project={project}
-              language={language}
-              eager={index === 0}
+              className="relative h-full w-full opacity-95 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
             />
-          ) : (
-            <div className="relative h-full w-full overflow-hidden bg-[#07090e]">
-              <MeshStageBackdrop accent={project.accent} />
-              <ProjectCover
-                project={project}
-                className="relative h-full w-full opacity-95 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
-              />
-              <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
-                <ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
-                <span className="font-sans text-base font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
-                  {shortTitle}
-                </span>
-              </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
+            />
+            <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 sm:left-6 sm:top-5">
+              <ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
+              <span className="font-sans text-base font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
+                {shortTitle}
+              </span>
             </div>
-          )}
-          <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-            <span className="scale-95 rounded-full border border-foreground/20 bg-background/95 px-4 py-2 font-mono text-[11px] lowercase text-foreground shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100">
-              {t(language, "projects.viewCase")} <span aria-hidden="true">↗</span>
-            </span>
           </div>
+        )}
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+          <span className="scale-95 rounded-full border border-foreground/20 bg-background/95 px-4 py-2 font-mono text-[11px] lowercase text-foreground shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100 group-focus-within:scale-100">
+            {t(language, "projects.viewCase")} <span aria-hidden="true">↗</span>
+          </span>
         </div>
-      </Link>
+      </div>
 
       <div className="mt-3 flex flex-1 flex-col justify-between gap-2.5 sm:mt-3">
-        <Link href={`/projects/${project.id}`} onClick={() => playStardewNav()} className="block min-w-0">
+        <div className="min-w-0">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="font-editorial text-[23px] leading-[1.05] text-foreground transition-colors duration-200 group-hover:text-foreground/80 sm:text-[25px]">
-              {shortTitle}
+              <Link
+                href={`/projects/${project.id}`}
+                onClick={() => playStardewNav()}
+                className="after:absolute after:inset-0 after:z-10 focus:outline-none"
+              >
+                {shortTitle}
+              </Link>
             </h2>
             <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               {project.category} · {project.year}
@@ -134,12 +138,12 @@ function ProjectCard({
               <span className="text-muted">{project.evidence[0].label[language]}</span>
             </p>
           )}
-        </Link>
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/[0.08] pt-2.5">
           <ProjectStackIcons tags={project.tags} />
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="relative z-20 flex flex-wrap items-center gap-2">
             <StatusBadge project={project} language={language} />
             {project.github && (
               <a
@@ -292,7 +296,16 @@ export function ProjectsPage({ language }: { language: Language }) {
         <section
           ref={stripRef}
           aria-label={t(language, "projects.badge")}
-          className="no-scrollbar flex flex-col gap-10 px-5 pb-12 sm:w-full sm:flex-row sm:items-start sm:gap-6 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") {
+              event.preventDefault();
+              scrollByCards(1);
+            } else if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              scrollByCards(-1);
+            }
+          }}
+          className="no-scrollbar flex flex-col gap-10 rounded-lg px-5 pb-12 sm:w-full sm:flex-row sm:items-start sm:gap-6 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
         >
         {projects.map((project, index) => (
           <ProjectCard key={project.id} project={project} language={language} index={index} />
