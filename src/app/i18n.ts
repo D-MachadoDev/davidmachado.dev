@@ -263,7 +263,7 @@ export const translations = {
 		"contact.email": "Email",
 		"contact.location": "Medellín, Colombia",
 		"contact.availability": "Availability",
-		"contact.availStatus": "Open to backend roles",
+		"contact.availStatus": "Open to internships and junior roles",
 		"contact.timezone": "Time Zone",
 		"contact.copyright": "© 2026 David Alexander Machado Alzate",
 		"contact.tagline":
@@ -538,7 +538,7 @@ export const translations = {
 		"contact.email": "Correo",
 		"contact.location": "Medellín, Colombia",
 		"contact.availability": "Disponibilidad",
-		"contact.availStatus": "Abierto a roles backend",
+		"contact.availStatus": "Disponible para prácticas y roles junior",
 		"contact.timezone": "Zona Horaria",
 		"contact.copyright": "© 2026 David Alexander Machado Alzate",
 		"contact.tagline":
@@ -813,7 +813,7 @@ export const translations = {
 		"contact.email": "Email",
 		"contact.location": "Medellín, Colômbia",
 		"contact.availability": "Disponibilidade",
-		"contact.availStatus": "Aberto a vagas backend",
+		"contact.availStatus": "Disponível para estágio e vagas júnior",
 		"contact.timezone": "Fuso Horário",
 		"contact.copyright": "© 2026 David Alexander Machado Alzate",
 		"contact.tagline":
