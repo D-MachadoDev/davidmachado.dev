@@ -4,6 +4,7 @@ import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
+import { RotatingQuote } from "../components/RotatingQuote";
 import { SpotifyWidget } from "../components/SpotifyWidget";
 import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
@@ -26,7 +27,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-48 bg-gradient-to-t from-background to-transparent" />
 
       <div className="relative z-20 mx-auto flex min-h-[100dvh] max-w-[1600px] flex-col px-5 pb-4 pt-20 sm:px-8 sm:pb-5 sm:pt-20">
-        <div className="flex flex-1 flex-col justify-center gap-8 xl:flex-row xl:items-end xl:justify-between">
+        <div className="flex flex-1 flex-col justify-center">
           <div className="max-w-3xl">
             <p
               style={{ "--stagger-index": 0 } as CSSProperties}
@@ -79,7 +80,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               className="hero-stagger mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 font-mono text-[12px] sm:mt-6"
             >
               <Link
-                href="/projects/zentric"
+                href="/projects"
                 onMouseEnter={() => prefetchProjectCovers(projects)}
                 onFocus={() => prefetchProjectCovers(projects)}
                 onClick={() => playStardewNav()}
@@ -132,33 +133,14 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               />
             </div>
 
-          </div>
-
-          <div className="flex w-full shrink-0 flex-col items-start gap-4 xl:w-auto xl:items-end">
-            <div className="fade-in hidden xl:block">
-              <PondBreakout language={language} theme={theme} />
+            <div style={{ "--stagger-index": 6 } as CSSProperties} className="hero-stagger">
+              <RotatingQuote language={language} />
             </div>
-
-            <Link
-              href="/projects/zentric"
-              onClick={() => playStardewNav()}
-              className="group tactile mt-2 block w-full max-w-[390px] shrink-0 rounded-xl border border-foreground/10 bg-card/75 p-3 backdrop-blur-md transition-colors hover:border-foreground/25 xl:mt-0"
-            >
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{t(language, "projects.featuredLabel")}</p>
-              <div className="mt-2 overflow-hidden rounded-lg border border-white/10 bg-[#0c1018]">
-                <img src="/images/zentric/zentric-dark.webp" alt={t(language, "hero.featuredAlt")} loading="eager" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />
-              </div>
-              <div className="mt-3 flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-editorial text-[22px] leading-none text-foreground">Zentric</p>
-                  <p className="mt-1 text-[13px] leading-snug text-muted">{t(language, "hero.featuredLine")}</p>
-                </div>
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted group-hover:text-foreground">
-                  {t(language, "projects.viewCase")} <span aria-hidden="true">↗</span>
-                </span>
-              </div>
-            </Link>
           </div>
+        </div>
+
+        <div className="fade-in pointer-events-auto absolute bottom-24 right-8 hidden xl:block">
+          <PondBreakout language={language} theme={theme} />
         </div>
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t border-foreground/10 pt-3.5 font-mono text-[11px] text-muted sm:mt-6 sm:pt-4">
