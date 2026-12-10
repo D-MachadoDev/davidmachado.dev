@@ -255,16 +255,16 @@ export function ProjectsPage({ language }: { language: Language }) {
                 / {String(filteredProjects.length).padStart(2, "0")}
               </span>
             </p>
-            <h1 className="mt-1.5 text-balance font-sans text-[clamp(26px,2.9vw,40px)] font-medium leading-[1.04] tracking-[-0.035em] text-foreground">
+            <h1 className="mt-1 text-balance font-sans text-[clamp(24px,2.7vw,36px)] font-medium leading-[1.04] tracking-[-0.035em] text-foreground">
               {`${t(language, "projects.heading")} `}
               <span className="font-editorial text-[1.06em] text-accent">
                 {t(language, "projects.headingAccent")}
               </span>
             </h1>
-            <p className="mt-1.5 max-w-2xl text-pretty text-sm leading-snug text-muted">
+            <p className="mt-1 max-w-2xl text-pretty text-sm leading-snug text-muted">
               {t(language, "projects.subtitle")}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {(
                 [
                   { id: "all", label: t(language, "projects.filterAll") },
@@ -391,7 +391,7 @@ export function ProjectsPage({ language }: { language: Language }) {
               scrollByCards(-1);
             }
           }}
-          className="no-scrollbar flex flex-col gap-10 rounded-xl px-5 pb-12 sm:w-full sm:flex-row sm:items-stretch sm:gap-7 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
+          className="no-scrollbar flex flex-col gap-10 rounded-xl px-5 pb-12 sm:w-full sm:flex-row sm:items-stretch sm:gap-5 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
         >
         {filteredProjects.map((project, index) => (
           <div

@@ -48,6 +48,7 @@ export interface Project {
 	link?: string;
 	github?: string;
 	license?: string;
+	previewVideo?: string;
 	showcase?: ProjectShowcaseView[];
 	featureShowcases?: ProjectShowcaseFeature[];
 	year: string;
