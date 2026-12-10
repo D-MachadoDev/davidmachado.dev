@@ -16,13 +16,6 @@ export interface PlanetTheme {
 	light: PlanetPalette;
 }
 
-// Planet names remain a small clock detail; the interface uses one calm,
-// human-scale studio accent instead of changing colour every day.
-const STUDIO_PALETTE: Record<Theme, PlanetPalette> = {
-	dark: { accent: "#C9A66B", selection: "rgba(201,166,107,0.28)" },
-	light: { accent: "#806039", selection: "rgba(128,96,57,0.16)" },
-};
-
 const PLANET_THEMES: Record<PlanetDay, PlanetTheme> = {
 	0: {
 		day: 0,
@@ -86,9 +79,9 @@ export function getPlanetTheme(date: Date = new Date()): PlanetTheme {
 /**
  * Applies the planetary accent CSS custom properties to the root element post-mount.
  */
-export function applyPlanetTheme(theme: Theme, _date: Date = new Date()): void {
+export function applyPlanetTheme(theme: Theme, date: Date = new Date()): void {
 	if (typeof document === "undefined") return;
-	const palette = STUDIO_PALETTE[theme];
+	const palette = getPlanetTheme(date)[theme];
 	const rootStyle = document.documentElement.style;
 	rootStyle.setProperty("--accent", palette.accent);
 	rootStyle.setProperty("--primary", palette.accent);

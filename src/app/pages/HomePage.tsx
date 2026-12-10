@@ -134,29 +134,31 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
 
           </div>
 
-          <Link
-            href="/projects/zentric"
-            onClick={() => playStardewNav()}
-            className="group tactile mt-2 block w-full max-w-[420px] shrink-0 rounded-xl border border-foreground/10 bg-card/70 p-3 backdrop-blur-md transition-colors hover:border-foreground/25 xl:mt-0"
-          >
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{t(language, "projects.featuredLabel")}</p>
-            <div className="mt-2 overflow-hidden rounded-lg border border-white/10 bg-[#0c1018]">
-              <img src="/images/zentric/zentric-dark.webp" alt={t(language, "hero.featuredAlt")} loading="eager" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />
+          <div className="flex w-full shrink-0 flex-col items-start gap-4 xl:w-auto xl:items-end">
+            <div className="fade-in hidden xl:block">
+              <PondBreakout language={language} theme={theme} />
             </div>
-            <div className="mt-3 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-editorial text-[22px] leading-none text-foreground">Zentric</p>
-                <p className="mt-1 text-[13px] leading-snug text-muted">{t(language, "hero.featuredLine")}</p>
-              </div>
-              <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted group-hover:text-foreground">
-                {t(language, "projects.viewCase")} <span aria-hidden="true">↗</span>
-              </span>
-            </div>
-          </Link>
-        </div>
 
-        <div className="fade-in pointer-events-auto absolute bottom-24 right-8 hidden xl:block">
-          <PondBreakout language={language} theme={theme} />
+            <Link
+              href="/projects/zentric"
+              onClick={() => playStardewNav()}
+              className="group tactile mt-2 block w-full max-w-[390px] shrink-0 rounded-xl border border-foreground/10 bg-card/75 p-3 backdrop-blur-md transition-colors hover:border-foreground/25 xl:mt-0"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{t(language, "projects.featuredLabel")}</p>
+              <div className="mt-2 overflow-hidden rounded-lg border border-white/10 bg-[#0c1018]">
+                <img src="/images/zentric/zentric-dark.webp" alt={t(language, "hero.featuredAlt")} loading="eager" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />
+              </div>
+              <div className="mt-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-editorial text-[22px] leading-none text-foreground">Zentric</p>
+                  <p className="mt-1 text-[13px] leading-snug text-muted">{t(language, "hero.featuredLine")}</p>
+                </div>
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted group-hover:text-foreground">
+                  {t(language, "projects.viewCase")} <span aria-hidden="true">↗</span>
+                </span>
+              </div>
+            </Link>
+          </div>
         </div>
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t border-foreground/10 pt-3.5 font-mono text-[11px] text-muted sm:mt-6 sm:pt-4">
