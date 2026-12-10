@@ -113,10 +113,10 @@ export const translations = {
 
 		"projects.badge": "SELECTED WORK",
 		"projects.featuredLabel": "Featured case study",
-		"projects.heading": "Projects built &",
-		"projects.headingAccent": "in production",
+		"projects.heading": "Selected",
+		"projects.headingAccent": "work",
 		"projects.subtitle":
-			"Open-source repositories with architecture notes and test suites, alongside two private case studies.",
+			"Products in production and systems built to solve real problems.",
 		"projects.viewAll": "View all repositories on GitHub",
 		"projects.viewAllCode": "View all code on GitHub",
 		"projects.demo": "demo",
@@ -392,10 +392,10 @@ export const translations = {
 
 		"projects.badge": "PROYECTOS DESTACADOS",
 		"projects.featuredLabel": "Caso destacado",
-		"projects.heading": "Proyectos en código y",
-		"projects.headingAccent": "en producción",
+		"projects.heading": "Trabajo",
+		"projects.headingAccent": "seleccionado",
 		"projects.subtitle":
-			"Repositorios públicos con notas de arquitectura y pruebas, junto a dos casos de estudio privados.",
+			"Productos en producción y sistemas pensados para resolver problemas reales.",
 		"projects.viewAll": "Ver todos los repositorios en GitHub",
 		"projects.viewAllCode": "Ver todo el código en GitHub",
 		"projects.demo": "demo",
@@ -671,10 +671,10 @@ export const translations = {
 
 		"projects.badge": "PROJETOS EM DESTAQUE",
 		"projects.featuredLabel": "Caso em destaque",
-		"projects.heading": "Projetos em código e",
-		"projects.headingAccent": "em produção",
+		"projects.heading": "Trabalho",
+		"projects.headingAccent": "selecionado",
 		"projects.subtitle":
-			"Repositórios públicos com notas de arquitetura e testes, junto a dois estudos de caso privados.",
+			"Produtos em produção e sistemas pensados para resolver problemas reais.",
 		"projects.viewAll": "Ver todos os repositórios no GitHub",
 		"projects.viewAllCode": "Ver todo o código no GitHub",
 		"projects.demo": "demo",

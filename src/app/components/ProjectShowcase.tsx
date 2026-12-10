@@ -280,23 +280,9 @@ export function ProjectThumbnailMosaic({
 		<div className="relative h-full w-full overflow-hidden bg-[#07090e]">
 			<MeshStageBackdrop accent={project.accent} />
 
-			{!compact && (
-				<>
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
-					/>
-
-					<div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-5">
-						<ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
-						<ThumbnailStatusPill project={project} language={language} />
-					</div>
-				</>
-			)}
-
 			<div className="relative h-full w-full">
 				{project.previewVideo && !compact ? (
-					<div className="absolute inset-x-[6%] bottom-0 top-[18%] overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
+					<div className="absolute inset-x-[6%] bottom-0 top-[10%] overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
 						<WindowChrome
 							url={primary.url ?? `${project.id}.app`}
 							theme={primary.theme ?? "dark"}
@@ -326,7 +312,7 @@ export function ProjectThumbnailMosaic({
 							className={
 								compact
 									? "absolute inset-x-3 bottom-0 top-3 overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-2xl"
-									: "absolute left-[8%] top-[21%] w-[94%] overflow-hidden rounded-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.02] sm:left-[12%] sm:top-[20%]"
+									: "absolute left-[7%] top-[12%] w-[94%] overflow-hidden rounded-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.02] sm:left-[10%] sm:top-[12%]"
 							}
 						>
 							<WindowChrome

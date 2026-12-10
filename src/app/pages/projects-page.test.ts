@@ -30,7 +30,7 @@ describe("ProjectsPage", () => {
 		expect(html).toContain("after:absolute after:inset-0");
 	});
 
-	it("avoids duplicating project title over thumbnails and displays status & role", () => {
+	it("keeps thumbnails free of duplicated titles or status pills and renders NegozioApp", () => {
 		const html = renderProjectsPage("en");
 
 		for (const project of projects) {
@@ -41,20 +41,9 @@ describe("ProjectsPage", () => {
 			expect(html).toContain(project.role.replaceAll("&", "&amp;"));
 		}
 
-		expect(html).toContain("Open source");
-		expect(html).toContain("private case");
-	});
-
-	it("renders filter controls and quick-jump project buttons", () => {
-		const html = renderProjectsPage("en");
-
-		expect(html).toContain('aria-pressed="true"');
-		expect(html).toContain("case studies");
-
-		for (const project of projects) {
-			const shortTitle = project.title.split(" — ")[0];
-			expect(html).toContain(`aria-label="Jump to ${shortTitle}"`);
-		}
+		expect(html).toContain("NegozioApp");
+		expect(html).not.toContain(">SELECTED WORK");
+		expect(html).not.toContain("aria-pressed=");
 	});
 
 	it("stretches the GitHub closing card to match project card row height", () => {

@@ -138,9 +138,9 @@ export const projects: Project[] = [
 		category: "Full-Stack & DevOps",
 		role: "Full-Stack & DevOps Engineer",
 		summary: {
-			en: "Multi-vendor marketplace with 5 role consoles, warehouse SKU reservations, split invoicing, and returns, built on .NET 10 (Hexagonal/CQRS) and React 19.",
-			es: "Marketplace multi-vendedor con 5 consolas por rol, reservas por bodega, facturación dividida y devoluciones, sobre .NET 10 (Hexagonal/CQRS) y React 19.",
-			pt: "Marketplace multi-vendedor com 5 consoles por papel, reservas por armazém, faturamento dividido e devoluções, em .NET 10 (Hexagonal/CQRS) e React 19.",
+			en: "Multi-vendor store where shoppers buy across sellers in one cart while each vendor handles their own stock, shipping, and returns.",
+			es: "Tienda multi-vendedor donde compras en un solo carrito y cada comercio gestiona su inventario, envíos y devoluciones sin cruzarse.",
+			pt: "Loja multi-vendedor onde clientes compram em um único carrinho enquanto cada lojista gerencia estoque, envios e devoluções.",
 		},
 		description: {
 			en: "Multi-vendor e-commerce and logistics platform: catalog, multi-warehouse SKU inventory with atomic 15-minute checkout reservations, vendor fulfillment, split invoicing, and returns. The backend isolates domain invariants using Hexagonal Architecture, DDD, CQRS (22 command handlers, 14 query handlers), Outbox messaging, and EF Core over PostgreSQL. The React 19 + TypeScript frontend ships dedicated buyer, seller, logistics, admin, and supervisor views, backed by Docker Compose, Nginx reverse proxy, GitHub Actions workflows, 30 ADRs, and 592 xUnit tests.",
@@ -483,9 +483,9 @@ export const projects: Project[] = [
 		category: "Full-Stack & Domain",
 		role: "Full-Stack Developer",
 		summary: {
-			en: "Manages rental contracts, charges, and payments for independent landlords, with a public listing and an operations console.",
-			es: "Gestiona contratos, cobros y pagos de arriendos para propietarios independientes, con vitrina pública y consola operativa.",
-			pt: "Gerencia contratos, cobranças e pagamentos de aluguéis para proprietários independentes, com vitrine pública e console operacional.",
+			en: "Rental directory in Medellín and management workspace for independent landlords to list properties, organize contracts, and track rent payments.",
+			es: "Directorio de arriendos en Medellín y panel para propietarios independientes: publica inmuebles, organiza contratos y lleva el control de pagos.",
+			pt: "Diretório de aluguéis em Medellín e painel para proprietários independentes: publique imóveis, organize contratos e acompanhe pagamentos.",
 		},
 		description: {
 			en: "Faroo is a monorepo with a .NET 10 backend and a React 19, Vite, and TypeScript frontend. It models rental contracts, scheduled Hangfire billing jobs, AWS S3 receipts, photo-based payment reconciliation, and an operational arrears traffic light. Clean Architecture keeps domain rules independent from infrastructure; versioned SQL migrations and automated unit and integration tests make the system easier to evolve and verify.",
@@ -846,13 +846,13 @@ export const projects: Project[] = [
 	},
 	{
 		id: "negozio",
-		title: "Negozio — Local Booking & Business Directory",
+		title: "NegozioApp — Local Booking & Business Directory",
 		category: "Full-Stack & Serverless",
 		role: "Full-Stack & Cloudflare Developer",
 		summary: {
-			en: "Local-services directory and appointment booking MVP deployed on Cloudflare Pages, D1 (SQLite), R2, Queues, and a WhatsApp notification gateway.",
-			es: "Directorio de negocios locales y MVP de reservas desplegado en Cloudflare Pages, D1 (SQLite), R2, Queues y pasarela de notificaciones por WhatsApp.",
-			pt: "Diretório de negócios locais e MVP de agendamentos implantado no Cloudflare Pages, D1 (SQLite), R2, Queues e gateway de notificações no WhatsApp.",
+			en: "Local business directory with online appointment booking so customers can reserve in seconds and owners manage their daily schedule.",
+			es: "Directorio de negocios locales con agenda de citas en línea para que los clientes reserven en segundos y cada comercio organice sus turnos.",
+			pt: "Diretório de negócios locais com agendamento online para clientes reservarem em segundos e comércios organizarem seus horários.",
 		},
 		description: {
 			en: "Negozio connects local wellness, barbershop, and beauty businesses in Medellín with slot-based online appointment booking. A React 19, TypeScript, and Vite SPA calls Cloudflare Pages Functions backed by D1 (9 relational tables with a partial unique index preventing double-booked slots) and R2 object storage for business media. It also handles Google OAuth with Web Crypto HS256 JWTs, crawler-aware OpenGraph previews, and a Cloudflare Queue consumer worker that records idempotent notifications and sends WhatsApp confirmations via a Node Baileys gateway.",
@@ -1234,9 +1234,9 @@ export const projects: Project[] = [
 		category: "Product Design & AI",
 		role: "Product Designer / Software Engineer",
 		summary: {
-			en: "A product concept that combines nutrition guidance and practical cooking. ChefNutri helps people plan healthy, flavorful meals without wasting ingredients or losing track of budget.",
-			es: "Concepto de producto que combina orientación nutricional y cocina práctica. ChefNutri ayuda a planificar comidas saludables y sabrosas sin desperdiciar ingredientes ni perder de vista el presupuesto.",
-			pt: "Conceito de produto que combina orientação nutricional e cozinha prática. ChefNutri ajuda a planejar refeições saudáveis e saborosas sem desperdiçar ingredientes nem perder o controle do orçamento.",
+			en: "Meal planner that balances nutrition goals, practical recipes, and grocery budgets without wasting ingredients.",
+			es: "Planificador de comidas que combina metas nutricionales, recetas prácticas y presupuesto sin desperdiciar ingredientes.",
+			pt: "Planejador de refeições que combina metas nutricionais, receitas práticas e orçamento sem desperdiçar ingredientes.",
 		},
 		description: {
 			en: "ChefNutri is a documented product and architecture case study for people who want to eat better but need practical guidance. The proposal combines a curated recipe library with calories and macros, step-by-step cooking guidance, an ingredient list that groups repeated items, and a local supermarket price comparison layer. The design keeps deterministic nutrition and shopping calculations in structured data, reserving AI for focused tasks such as interpreting a recipe link or suggesting meals from available ingredients.",

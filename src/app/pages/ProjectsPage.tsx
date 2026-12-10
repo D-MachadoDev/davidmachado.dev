@@ -1,10 +1,8 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { ProjectCover } from "../components/ProjectCover";
-import { ProjectLogo } from "../components/ProjectLogo";
 import {
   MeshStageBackdrop,
   ProjectThumbnailMosaic,
-  ThumbnailStatusPill,
 } from "../components/ProjectShowcase";
 import { ProjectStackIcons } from "../components/TechIcons";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
@@ -93,14 +91,6 @@ function ProjectCard({
               project={project}
               className="relative h-full w-full opacity-95 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
             />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/75 via-black/35 to-transparent"
-            />
-            <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-5">
-              <ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
-              <ThumbnailStatusPill project={project} language={language} />
-            </div>
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-background/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
@@ -129,14 +119,6 @@ function ProjectCard({
           <p className="mt-1.5 max-w-xl text-sm leading-snug text-muted sm:line-clamp-2 sm:min-h-[2.45rem] sm:text-[13px]">
             {project.summary[language]}
           </p>
-          {project.evidence[0] && (
-            <p className="mt-2 inline-flex items-baseline gap-2 font-mono text-[11px] text-foreground/90">
-              <span className="rounded border border-foreground/15 bg-card px-2 py-0.5 font-medium text-accent">
-                {project.evidence[0].value}
-              </span>
-              <span className="text-muted">{project.evidence[0].label[language]}</span>
-            </p>
-          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/[0.08] pt-2.5">
@@ -164,12 +146,7 @@ function ProjectCard({
 
 export function ProjectsPage({ language }: { language: Language }) {
   const stripRef = useWheelHorizontalScroll<HTMLDivElement>();
-  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
-  const [filter, setFilter] = useState<"all" | "open_source" | "private">("all");
   const [scrollState, setScrollState] = useState({ progress: 0, canLeft: false, canRight: true });
-
-  const filteredProjects =
-    filter === "all" ? projects : projects.filter((entry) => entry.status === filter);
 
   useEffect(() => {
     prefetchProjectCovers(projects);
@@ -208,118 +185,27 @@ export function ProjectsPage({ language }: { language: Language }) {
     el.scrollBy({ left: distance, behavior: "smooth" });
   };
 
-  const scrollToProject = (projectId: string) => {
-    const strip = stripRef.current;
-    const card = cardRefs.current[projectId];
-    if (!card) return;
-    if (strip && window.matchMedia("(min-width: 640px)").matches) {
-      const paddingLeft = Number.parseFloat(window.getComputedStyle(strip).paddingLeft) || 0;
-      strip.scrollTo({ left: Math.max(0, card.offsetLeft - paddingLeft), behavior: "smooth" });
-      return;
-    }
-    card.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleFilterChange = (nextFilter: "all" | "open_source" | "private") => {
-    playStardewSelect();
-    setFilter(nextFilter);
-    const el = stripRef.current;
-    if (el) {
-      el.scrollTo({ left: 0, behavior: "smooth" });
-      window.requestAnimationFrame(() => {
-        const max = el.scrollWidth - el.clientWidth;
-        setScrollState({ progress: 0, canLeft: false, canRight: max > 8 });
-      });
-    }
-  };
-
-  const activeJumpIndex =
-    filteredProjects.length <= 1
-      ? 0
-      : Math.min(
-          filteredProjects.length - 1,
-          Math.round(scrollState.progress * (filteredProjects.length - 1)),
-        );
-
   return (
     <main
       id="main-content"
-      className="min-h-[100dvh] pt-20 pb-8 sm:flex sm:h-[100dvh] sm:flex-col sm:overflow-hidden sm:pt-20 sm:pb-5"
+      className="min-h-[100dvh] pt-20 pb-8 sm:flex sm:h-[100dvh] sm:flex-col sm:overflow-hidden sm:pt-24 sm:pb-5"
     >
       <div className="mx-auto w-full max-w-[1600px] shrink-0 px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-4xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {t(language, "projects.badge")}{" "}
-              <span className="text-foreground/80">
-                / {String(filteredProjects.length).padStart(2, "0")}
-              </span>
-            </p>
-            <h1 className="mt-1 text-balance font-sans text-[clamp(24px,2.7vw,36px)] font-medium leading-[1.04] tracking-[-0.035em] text-foreground">
+          <div className="max-w-3xl">
+            <h1 className="text-balance font-sans text-[clamp(26px,2.8vw,38px)] font-medium leading-[1.04] tracking-[-0.035em] text-foreground">
               {`${t(language, "projects.heading")} `}
               <span className="font-editorial text-[1.06em] text-accent">
                 {t(language, "projects.headingAccent")}
               </span>
             </h1>
-            <p className="mt-1 max-w-2xl text-pretty text-sm leading-snug text-muted">
+            <p className="mt-1.5 max-w-2xl text-pretty text-sm leading-snug text-muted">
               {t(language, "projects.subtitle")}
             </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { id: "all", label: t(language, "projects.filterAll") },
-                  { id: "open_source", label: t(language, "projects.filterOpenSource") },
-                  { id: "private", label: t(language, "projects.filterPrivate") },
-                ] as const
-              ).map((item) => {
-                const active = filter === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleFilterChange(item.id)}
-                    className={`tactile inline-flex min-h-[36px] items-center rounded-full border px-3 py-1 font-mono text-[10.5px] lowercase transition-colors sm:min-h-0 ${
-                      active
-                        ? "border-foreground/30 bg-foreground text-background"
-                        : "border-foreground/15 bg-card/60 text-muted hover:border-foreground/30 hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
-          <div className="hidden items-center gap-3 pb-1 sm:flex">
-            <div className="flex items-center gap-1">
-              {filteredProjects.map((project, idx) => {
-                const shortTitle = project.title.split(" — ")[0];
-                const isActive = idx === activeJumpIndex;
-                return (
-                  <button
-                    key={project.id}
-                    type="button"
-                    aria-label={`Jump to ${shortTitle}`}
-                    aria-current={isActive ? "true" : undefined}
-                    title={shortTitle}
-                    onClick={() => {
-                      playStardewSelect();
-                      scrollToProject(project.id);
-                    }}
-                    className={`tactile inline-flex h-6 min-w-6 items-center justify-center rounded px-1.5 font-mono text-[10px] transition-colors ${
-                      isActive
-                        ? "bg-foreground/12 font-medium text-foreground"
-                        : "text-muted/75 hover:bg-foreground/5 hover:text-foreground"
-                    }`}
-                  >
-                    {String(idx + 1).padStart(2, "0")}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="h-[2px] w-20 overflow-hidden rounded-full bg-foreground/12">
+          <div className="hidden items-center pb-1 sm:flex">
+            <div className="h-[2px] w-24 overflow-hidden rounded-full bg-foreground/12">
               <div
                 className="h-full bg-accent transition-transform duration-150"
                 style={{
@@ -393,20 +279,12 @@ export function ProjectsPage({ language }: { language: Language }) {
           }}
           className="no-scrollbar flex flex-col gap-10 rounded-xl px-5 pb-12 sm:w-full sm:flex-row sm:items-stretch sm:gap-5 sm:overflow-x-auto sm:overflow-y-hidden sm:overscroll-x-contain sm:px-8 sm:pb-0"
         >
-        {filteredProjects.map((project, index) => (
-          <div
-            key={project.id}
-            ref={(node) => {
-              cardRefs.current[project.id] = node;
-            }}
-            className="flex w-full shrink-0 sm:w-auto"
-          >
-            <ProjectCard project={project} language={language} index={index} />
-          </div>
+        {projects.map((project, index) => (
+          <ProjectCard key={project.id} project={project} language={language} index={index} />
         ))}
 
         <div
-          style={{ "--stagger-index": filteredProjects.length } as CSSProperties}
+          style={{ "--stagger-index": projects.length } as CSSProperties}
           className="card-stagger group relative flex aspect-[16/10] w-full shrink-0 flex-col justify-between overflow-hidden rounded-xl border border-foreground/12 bg-gradient-to-br from-card via-card to-foreground/[0.03] p-6 text-foreground transition-colors duration-200 hover:border-foreground/25 sm:aspect-auto sm:h-auto sm:w-[min(32vw,28rem)] sm:self-stretch"
         >
           <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
