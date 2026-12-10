@@ -26,7 +26,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-48 bg-gradient-to-t from-background to-transparent" />
 
       <div className="relative z-20 mx-auto flex min-h-[100dvh] max-w-[1600px] flex-col px-5 pb-4 pt-20 sm:px-8 sm:pb-5 sm:pt-20">
-        <div className="flex flex-1 flex-col justify-center">
+        <div className="flex flex-1 flex-col justify-center gap-8 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl">
             <p
               style={{ "--stagger-index": 0 } as CSSProperties}
@@ -133,6 +133,26 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
             </div>
 
           </div>
+
+          <Link
+            href="/projects/zentric"
+            onClick={() => playStardewNav()}
+            className="group tactile mt-2 block w-full max-w-[420px] shrink-0 rounded-xl border border-foreground/10 bg-card/70 p-3 backdrop-blur-md transition-colors hover:border-foreground/25 xl:mt-0"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{t(language, "projects.featuredLabel")}</p>
+            <div className="mt-2 overflow-hidden rounded-lg border border-white/10 bg-[#0c1018]">
+              <img src="/images/zentric/zentric-dark.webp" alt={t(language, "hero.featuredAlt")} loading="eager" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />
+            </div>
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-editorial text-[22px] leading-none text-foreground">Zentric</p>
+                <p className="mt-1 text-[13px] leading-snug text-muted">{t(language, "hero.featuredLine")}</p>
+              </div>
+              <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted group-hover:text-foreground">
+                {t(language, "projects.viewCase")} <span aria-hidden="true">↗</span>
+              </span>
+            </div>
+          </Link>
         </div>
 
         <div className="fade-in pointer-events-auto absolute bottom-24 right-8 hidden xl:block">
