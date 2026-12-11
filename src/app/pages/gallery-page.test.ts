@@ -24,8 +24,8 @@ describe("GalleryPage", () => {
     const esHtml = renderToString(createElement(GalleryPage, { language: "es" }));
     const ptHtml = renderToString(createElement(GalleryPage, { language: "pt" }));
 
-    expect(esHtml).toContain("Certificaciones y credenciales");
-    expect(ptHtml).toContain("Certificações e credenciais");
+    expect(esHtml).toContain("Aprendizaje y credenciales");
+    expect(ptHtml).toContain("Aprendizado e credenciais");
   });
 
   it("keeps Pond quotes non-empty across languages and renders cleanly without undefined attribution", () => {

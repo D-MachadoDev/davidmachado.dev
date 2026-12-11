@@ -18,16 +18,17 @@ function renderProjectsPage(language: "en" | "es" | "pt" = "en") {
 }
 
 describe("ProjectsPage", () => {
-	it("renders a single card link per project and focus-within overlay", () => {
+	it("renders a recruiter-readable vertical index with visible project actions", () => {
 		const html = renderProjectsPage("en");
 
 		for (const project of projects) {
 			const hrefMatches = html.match(new RegExp(`href="/projects/${project.id}"`, "g")) ?? [];
-			expect(hrefMatches).toHaveLength(1);
+			expect(hrefMatches.length).toBeGreaterThanOrEqual(2);
 		}
 
-		expect(html).toContain("group-focus-within:opacity-100");
-		expect(html).toContain("after:absolute after:inset-0");
+		expect(html).toContain("A marketplace, a rental manager and a local business directory.");
+		expect(html).toContain("GitHub ↗");
+		expect(html).not.toContain("overflow-x-auto");
 	});
 
 	it("keeps thumbnails free of duplicated titles or status pills and renders NegozioApp", () => {
@@ -46,10 +47,11 @@ describe("ProjectsPage", () => {
 		expect(html).not.toContain("aria-pressed=");
 	});
 
-	it("stretches the GitHub closing card to match project card row height", () => {
+	it("keeps the closing links independent from project cards", () => {
 		const html = renderProjectsPage("en");
 
-		expect(html).toContain("sm:items-stretch");
-		expect(html).toContain("sm:self-stretch");
+		expect(html).toContain("LinkedIn ↗");
+		expect(html).toContain("CV ↓");
+		expect(html).not.toContain("all repositories");
 	});
 });

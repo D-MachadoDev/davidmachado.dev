@@ -59,72 +59,6 @@ export interface Project {
 	architectureBadge: string;
 }
 
-const testLabel: Record<Language, string> = {
-	en: "automated tests",
-	es: "pruebas automatizadas",
-	pt: "testes automatizados",
-};
-
-const cqrsLabel: Record<Language, string> = {
-	en: "CQRS handlers",
-	es: "handlers CQRS",
-	pt: "handlers CQRS",
-};
-
-const runtimeLabel: Record<Language, string> = {
-	en: "Full-Stack (.NET 10 + React 19)",
-	es: "Full-Stack (.NET 10 + React 19)",
-	pt: "Full-Stack (.NET 10 + React 19)",
-};
-
-const sqlLabel: Record<Language, string> = {
-	en: "PostgreSQL + Hangfire + S3",
-	es: "PostgreSQL + Hangfire + S3",
-	pt: "PostgreSQL + Hangfire + S3",
-};
-
-const architectureLabel: Record<Language, string> = {
-	en: "Clean Architecture",
-	es: "Arquitectura Limpia",
-	pt: "Clean Architecture",
-};
-
-const productDesignLabel: Record<Language, string> = {
-	en: "product design case study",
-	es: "caso de diseño de producto",
-	pt: "estudo de design de produto",
-};
-
-const nutritionLabel: Record<Language, string> = {
-	en: "nutrition and culinary planning",
-	es: "planificación nutricional y culinaria",
-	pt: "planejamento nutricional e culinário",
-};
-
-const deterministicLabel: Record<Language, string> = {
-	en: "deterministic calculations",
-	es: "cálculos deterministas",
-	pt: "cálculos determinísticos",
-};
-
-const edgeStorageLabel: Record<Language, string> = {
-	en: "Cloudflare edge storage",
-	es: "almacenamiento en edge",
-	pt: "armazenamento em edge",
-};
-
-const asyncQueueLabel: Record<Language, string> = {
-	en: "async booking alerts",
-	es: "alertas asíncronas de citas",
-	pt: "alertas assíncronos",
-};
-
-const oauthJwtLabel: Record<Language, string> = {
-	en: "Web Crypto HS256 JWT",
-	es: "JWT HS256 con Web Crypto",
-	pt: "JWT HS256 com Web Crypto",
-};
-
 /**
  * Featured work is limited to artifacts that can be inspected or explained
  * today. Every entry states where the evidence lives: a public repository or
@@ -134,50 +68,57 @@ const oauthJwtLabel: Record<Language, string> = {
 export const projects: Project[] = [
 	{
 		id: "zentric",
-		title: "Zentric — Multi-Vendor Marketplace",
-		category: "Full-Stack & DevOps",
-		role: "Full-Stack & DevOps Engineer",
+		title: "Zentric — One cart, many stores",
+		category: "Marketplace",
+		role: "Developer",
 		summary: {
-			en: "Multi-vendor store where shoppers buy across sellers in one cart while each vendor handles their own stock, shipping, and returns.",
-			es: "Tienda multi-vendedor donde compras en un solo carrito y cada comercio gestiona su inventario, envíos y devoluciones sin cruzarse.",
-			pt: "Loja multi-vendedor onde clientes compram em um único carrinho enquanto cada lojista gerencia estoque, envios e devoluções.",
+			en: "One checkout for several independent stores, with each seller still managing their own stock and deliveries.",
+			es: "Marketplace donde una persona puede comprar a varios comercios en un solo pedido, mientras cada vendedor controla su inventario y sus entregas.",
+			pt: "Uma compra para várias lojas independentes, enquanto cada lojista mantém o controle do estoque e das entregas.",
 		},
 		description: {
-			en: "Multi-vendor e-commerce and logistics platform: catalog, multi-warehouse SKU inventory with atomic 15-minute checkout reservations, vendor fulfillment, split invoicing, and returns. The backend isolates domain invariants using Hexagonal Architecture, DDD, CQRS (22 command handlers, 14 query handlers), Outbox messaging, and EF Core over PostgreSQL. The React 19 + TypeScript frontend ships dedicated buyer, seller, logistics, admin, and supervisor views, backed by Docker Compose, Nginx reverse proxy, GitHub Actions workflows, 30 ADRs, and 592 xUnit tests.",
-			es: "Plataforma integral de e-commerce multi-vendedor y logística: catálogo, inventario distribuido por SKU y bodega con reserva atómica de 15 minutos, despacho por vendedor, facturación dividida y devoluciones. El backend aísla las invariantes con Arquitectura Hexagonal, DDD, CQRS (22 command y 14 query handlers), Outbox y EF Core sobre PostgreSQL. El frontend en React 19 + TypeScript ofrece vistas para comprador, vendedor, logística, admin y supervisor, con Docker Compose, Nginx, pipelines en GitHub Actions, 30 ADRs y 592 pruebas xUnit.",
-			pt: "Plataforma completa de e-commerce multi-vendedor e logística: catálogo, estoque distribuído por SKU e armazém com reserva atômica de 15 minutos, expedição por vendedor, faturamento dividido e devoluções. O backend isola as invariantes com Arquitetura Hexagonal, DDD, CQRS (22 command e 14 query handlers), Outbox e EF Core no PostgreSQL. O frontend em React 19 + TypeScript entrega consoles de comprador, vendedor, logística, admin e supervisor, com Docker Compose, Nginx, GitHub Actions, 30 ADRs e 592 testes xUnit.",
+			en: "Buying from several stores creates separate orders, stock checks, and deliveries. I built a shared cart and role-specific workspaces for buyers, sellers, and delivery teams. The public repository lets you inspect the order rules, tests, and deployment setup; the screenshots below show the buying flow.",
+			es: "Comprar en varios comercios implica separar pedidos, revisar existencias y coordinar entregas. Construí un carrito compartido y paneles para compradores, vendedores y equipos de entrega. El repositorio público permite revisar las reglas de pedidos, las pruebas y la configuración de despliegue; las capturas muestran el recorrido de compra.",
+			pt: "Comprar em várias lojas exige separar pedidos, conferir estoque e coordenar entregas. Construí um carrinho compartilhado e painéis para compradores, vendedores e equipes de entrega. O repositório público permite consultar as regras dos pedidos, os testes e a configuração de implantação; as capturas mostram o fluxo de compra.",
 		},
 		architectureHighlights: {
 			en: [
-				"Backend (.NET 10): Hexagonal Architecture, DDD aggregates, CQRS (22 commands / 14 queries), Outbox & idempotency",
-				"Frontend (React 19 + TypeScript): TanStack Router & Query, Tailwind v4, shadcn/ui, 5 role-specific consoles",
-				"Data & Logistics: PostgreSQL 16 via EF Core (14 DbSets), multi-warehouse SKU stock, packing & dispatch certification",
-				"DevOps & CI/CD: Docker Compose multi-container, Nginx reverse proxy, healthchecks, GitHub Actions workflows",
-				"Verification & Docs: 592 xUnit tests, Vitest + Playwright E2E, and 30 Architecture Decision Records (ADRs)",
+				"Reserve stock during checkout so the order has a defined payment window.",
+				"Split an order by seller so each store can manage its own delivery.",
+				"Keep order rules separate from database and interface code so they can be tested independently.",
 			],
 			es: [
-				"Backend (.NET 10): Arquitectura Hexagonal, agregados DDD, CQRS (22 commands / 14 queries), Outbox e idempotencia",
-				"Frontend (React 19 + TypeScript): TanStack Router y Query, Tailwind v4, shadcn/ui, 5 consolas por rol",
-				"Datos y Logística: PostgreSQL 16 vía EF Core (14 DbSets), stock por SKU y bodega, empaque y certificación de entrega",
-				"DevOps y CI/CD: Docker Compose multi-contenedor, Nginx reverse proxy, healthchecks y workflows en GitHub Actions",
-				"Verificación y Docs: 592 pruebas xUnit, Vitest + Playwright E2E y 30 registros de decisión (ADRs)",
+				"Reservar inventario durante la compra para dar al pedido un plazo de pago definido.",
+				"Separar el pedido por vendedor para que cada comercio gestione su entrega.",
+				"Separar las reglas de pedidos de la base de datos y la interfaz para probarlas por separado.",
 			],
 			pt: [
-				"Backend (.NET 10): Arquitetura Hexagonal, agregados DDD, CQRS (22 commands / 14 queries), Outbox e idempotência",
-				"Frontend (React 19 + TypeScript): TanStack Router e Query, Tailwind v4, shadcn/ui, 5 consoles por papel",
-				"Dados e Logística: PostgreSQL 16 via EF Core (14 DbSets), estoque por SKU e armazém, expedição e entrega certificada",
-				"DevOps e CI/CD: Docker Compose multi-container, Nginx reverse proxy, healthchecks e workflows no GitHub Actions",
-				"Verificação e Docs: 592 testes xUnit, Vitest + Playwright E2E e 30 Architecture Decision Records (ADRs)",
+				"Reservar estoque durante a compra para definir um prazo de pagamento.",
+				"Separar o pedido por vendedor para cada loja gerenciar sua entrega.",
+				"Separar as regras dos pedidos do banco de dados e da interface para testá-las de forma independente.",
 			],
 		},
 		evidence: [
-			{ value: "592", label: testLabel },
-			{ value: "22+14", label: cqrsLabel },
-			{ value: "5 roles", label: runtimeLabel },
+			{ value: "GitHub", label: {
+				en: "public source code",
+				es: "código público",
+				pt: "código público",
+			} },
+			{ value: "Demo", label: {
+				en: "linked application",
+				es: "aplicación enlazada",
+				pt: "aplicativo vinculado",
+			} },
+			{ value: "Screens", label: {
+				en: "purchase walkthrough",
+				es: "recorrido de compra",
+				pt: "fluxo de compra",
+			} },
 		],
 		tags: [".NET", "C#", "React 19", "TypeScript", "PostgreSQL", "Docker", "Nginx", "CI/CD"],
 		link: "https://zentric.me/buyer",
 		github: "https://github.com/D-MachadoDev/Zentric",
+		previewVideo: "/videos/zentric-preview.mp4",
 		license: "MIT",
 		showcase: [
 			{
@@ -220,9 +161,9 @@ export const projects: Project[] = [
 					pt: "Catálogo do Zentric com tecnologia, áudio, TVs e casa precificados em COP",
 				},
 				caption: {
-					en: "Multi-Category Catalog: real-time filters, search, verified ratings, and COP pricing",
-					es: "Catálogo Multicategoría: filtros en vivo, búsqueda, reseñas verificadas y precios en COP",
-					pt: "Catálogo Multicategoria: filtros ao vivo, busca, avaliações verificadas e preços em COP",
+					en: "Multi-Category Catalog: filters, search, and prices in Colombian pesos",
+					es: "Catálogo Multicategoría: filtros, búsqueda y precios en pesos colombianos",
+					pt: "Catálogo Multicategoria: filtros, busca e preços em pesos colombianos",
 				},
 			},
 			{
@@ -278,19 +219,19 @@ export const projects: Project[] = [
 				id: "storefront-catalog",
 				layout: "stacked",
 				eyebrow: {
-					en: "Buyer Storefront & Catalog",
-					es: "Vitrina y Catálogo Multi-Bodega",
-					pt: "Vitrine e Catálogo Multi-Armazém",
+					en: "Finding a product",
+					es: "Encontrar un producto",
+					pt: "Encontrar um produto",
 				},
 				title: {
-					en: "Layered buyer flow, backed by Neon PostgreSQL",
-					es: "Flujo de compra en capas, conectado a Neon PostgreSQL",
-					pt: "Fluxo de compra em camadas, conectado ao Neon PostgreSQL",
+					en: "Browse stores and compare products",
+					es: "Explorar comercios y comparar productos",
+					pt: "Explorar lojas e comparar produtos",
 				},
 				description: {
-					en: "From adaptive light/dark discovery and instant search to SKU attribute selection and central warehouse availability, every card reads live stock and pricing from EF Core.",
-					es: "Desde la vitrina adaptativa claro/oscuro y búsqueda instantánea hasta variantes por SKU y disponibilidad por bodega, cada vista consulta inventario y precios reales vía EF Core.",
-					pt: "Da vitrine adaptativa claro/escuro e busca instantânea até variantes por SKU e disponibilidade por armazém, cada tela consulta estoque e preços reais via EF Core.",
+					en: "The catalog brings search, product categories, and prices together. Product pages show variants and stock before a shopper adds an item to the cart.",
+					es: "El catálogo reúne búsqueda, categorías y precios. La ficha muestra variantes y existencias antes de agregar un producto al carrito.",
+					pt: "O catálogo reúne busca, categorias e preços. A página do produto mostra variantes e estoque antes de adicionar um item ao carrinho.",
 				},
 				views: [
 					{
@@ -332,19 +273,19 @@ export const projects: Project[] = [
 				id: "checkout-reservation",
 				layout: "perspective",
 				eyebrow: {
-					en: "Checkout & Inventory Invariants",
-					es: "Checkout e Invariantes de Inventario",
-					pt: "Checkout e Invariantes de Estoque",
+					en: "Placing an order",
+					es: "Hacer un pedido",
+					pt: "Fazer um pedido",
 				},
 				title: {
-					en: "Atomic 15-minute stock lock before payment",
-					es: "Bloqueo atómico de stock por 15 minutos antes del pago",
-					pt: "Bloqueio atômico de estoque por 15 minutos antes do pagamento",
+					en: "Review the cart before confirming",
+					es: "Revisar el carrito antes de confirmar",
+					pt: "Revisar o carrinho antes de confirmar",
 				},
 				description: {
-					en: "When an order moves to checkout, CQRS command handlers reserve warehouse units atomically, guard against concurrent overselling, and persist domain events via an Outbox table.",
-					es: "Al confirmar una orden de compra, los handlers CQRS reservan unidades por bodega de forma atómica, evitan sobreventa concurrente y registran eventos de dominio en una tabla Outbox.",
-					pt: "Ao confirmar um pedido de compra, os handlers CQRS reservam unidades por armazém atomicamente, evitam sobrevenda concorrente e registram eventos em uma tabela Outbox.",
+					en: "The order summary groups selected products and shows the total in Colombian pesos. A temporary stock reservation gives checkout a defined payment window.",
+					es: "El resumen reúne los productos elegidos y muestra el total en pesos colombianos. Una reserva temporal de inventario define el plazo para completar el pago.",
+					pt: "O resumo reúne os produtos escolhidos e mostra o total em pesos colombianos. Uma reserva temporária de estoque define o prazo para concluir o pagamento.",
 				},
 				views: [
 					{
@@ -359,57 +300,24 @@ export const projects: Project[] = [
 						caption: { en: "", es: "", pt: "" },
 					},
 				],
-				card: {
-					eyebrow: {
-						en: "Domain Invariants",
-						es: "Invariantes de Dominio",
-						pt: "Invariantes de Domínio",
-					},
-					badge: "CQRS + OUTBOX",
-					title: {
-						en: "Checkout & Warehouse Guarantees",
-						es: "Garantías en Checkout y Bodega",
-						pt: "Garantias no Checkout e Armazém",
-					},
-					items: {
-						en: [
-							"15-minute atomic warehouse stock reservation per SKU",
-							"Idempotent command handling to prevent double charges",
-							"Split fulfillment & invoicing across multiple vendors",
-							"Auto-release expired locks back to sellable inventory",
-						],
-						es: [
-							"Reserva atómica de stock por SKU y bodega durante 15 min",
-							"Comandos idempotentes para evitar cobros duplicados",
-							"Despacho y facturación dividida entre múltiples vendedores",
-							"Liberación automática de stock si expira el tiempo de pago",
-						],
-						pt: [
-							"Reserva atômica de estoque por SKU e armazém por 15 min",
-							"Comandos idempotentes para evitar cobranças duplicadas",
-							"Expedição e faturamento divididos entre vários vendedores",
-							"Liberação automática de estoque se o pagamento expirar",
-						],
-					},
-				},
 			},
 			{
 				id: "rbac-devops",
 				layout: "closeup",
 				eyebrow: {
-					en: "SKU Variants, RBAC & DevOps",
-					es: "Variantes SKU, Consolas RBAC y DevOps",
-					pt: "Variantes SKU, Consoles RBAC e DevOps",
+					en: "Managing the purchase",
+					es: "Gestionar la compra",
+					pt: "Gerenciar a compra",
 				},
 				title: {
-					en: "Warehouse dispatch specs, five role consoles & CI/CD",
-					es: "Ficha técnica, cinco estaciones por rol y CI/CD",
-					pt: "Ficha técnica, cinco estações por papel e CI/CD",
+					en: "Different workspaces for each role",
+					es: "Un panel para cada rol",
+					pt: "Um painel para cada função",
 				},
 				description: {
-					en: "Every product exposes central warehouse stock and SKU specs, while buyers, sellers, logistics, supervisors, and admins operate under JWT claims in .NET 10, Docker Compose, Nginx, and GitHub Actions.",
-					es: "Cada producto expone stock en bodega y especificaciones por SKU, mientras compradores, vendedores, logística, supervisores y admins operan bajo claims JWT en .NET 10, Docker Compose, Nginx y GitHub Actions.",
-					pt: "Cada produto expõe estoque e especificações por SKU, enquanto compradores, vendedores, logística, supervisores e admins operam sob claims JWT no .NET 10, Docker Compose, Nginx e GitHub Actions.",
+					en: "Buyers review product details, while sellers and delivery teams have separate workspaces. The screens show where each role starts its work.",
+					es: "Los compradores revisan los productos; los vendedores y equipos de entrega tienen paneles separados. Las capturas muestran el punto de entrada de cada rol.",
+					pt: "Compradores consultam os produtos; vendedores e equipes de entrega têm painéis separados. As capturas mostram o ponto de entrada de cada função.",
 				},
 				views: [
 					{
@@ -437,39 +345,6 @@ export const projects: Project[] = [
 						caption: { en: "", es: "", pt: "" },
 					},
 				],
-				card: {
-					eyebrow: {
-						en: "Full-Stack & DevOps",
-						es: "Full-Stack & DevOps",
-						pt: "Full-Stack & DevOps",
-					},
-					badge: "MIT · LIVE",
-					title: {
-						en: "Architecture & Delivery Proof",
-						es: "Arquitectura y Evidencia",
-						pt: "Arquitetura e Evidências",
-					},
-					items: {
-						en: [
-							".NET 10 Hexagonal core: 22 command + 14 query handlers",
-							"PostgreSQL 16 via EF Core (14 DbSets) + versioned migrations",
-							"Docker Compose (db + api + nginx) with active healthchecks",
-							"592 xUnit tests, Vitest + Playwright E2E, and 30 ADRs",
-						],
-						es: [
-							"Núcleo Hexagonal .NET 10: 22 command + 14 query handlers",
-							"PostgreSQL 16 vía EF Core (14 DbSets) + migraciones versionadas",
-							"Docker Compose (db + api + nginx) con healthchecks activos",
-							"592 pruebas xUnit, Vitest + Playwright E2E y 30 ADRs",
-						],
-						pt: [
-							"Núcleo Hexagonal .NET 10: 22 command + 14 query handlers",
-							"PostgreSQL 16 via EF Core (14 DbSets) + migrações versionadas",
-							"Docker Compose (db + api + nginx) com healthchecks ativos",
-							"592 testes xUnit, Vitest + Playwright E2E e 30 ADRs",
-						],
-					},
-				},
 			},
 		],
 		year: "2026",
@@ -480,49 +355,56 @@ export const projects: Project[] = [
 	{
 		id: "faroo",
 		title: "Faroo — Rental Control & Reconciliation",
-		category: "Full-Stack & Domain",
-		role: "Full-Stack Developer",
+		category: "Rental management",
+		role: "Developer",
 		summary: {
 			en: "Rental directory in Medellín and management workspace for independent landlords to list properties, organize contracts, and track rent payments.",
-			es: "Directorio de arriendos en Medellín y panel para propietarios independientes: publica inmuebles, organiza contratos y lleva el control de pagos.",
+			es: "Directorio y plataforma de arriendos en Medellín para publicar inmuebles, organizar contratos y seguir los pagos desde un solo lugar.",
 			pt: "Diretório de aluguéis em Medellín e painel para proprietários independentes: publique imóveis, organize contratos e acompanhe pagamentos.",
 		},
 		description: {
-			en: "Faroo is a monorepo with a .NET 10 backend and a React 19, Vite, and TypeScript frontend. It models rental contracts, scheduled Hangfire billing jobs, AWS S3 receipts, photo-based payment reconciliation, and an operational arrears traffic light. Clean Architecture keeps domain rules independent from infrastructure; versioned SQL migrations and automated unit and integration tests make the system easier to evolve and verify.",
-			es: "Faroo es un monorepo con backend en .NET 10 y frontend en React 19, Vite y TypeScript. Modela contratos de alquiler, cobros programados con Hangfire, comprobantes en AWS S3, conciliación de pagos y un semáforo operativo de mora. La Arquitectura Limpia mantiene las reglas de negocio independientes de la infraestructura; las migraciones SQL versionadas y las pruebas unitarias y de integración facilitan su evolución y verificación.",
-			pt: "Faroo é um monorepo com backend em .NET 10 e frontend em React 19, Vite e TypeScript. Modela contratos de aluguel, cobranças programadas com Hangfire, comprovantes no AWS S3, conciliação de pagamentos e um semáforo operacional de atrasos. A Clean Architecture mantém as regras de negócio independentes da infraestrutura; migrações SQL versionadas e testes unitários e de integração facilitam sua evolução e verificação.",
+			en: "Faroo brings property listings, rental contracts, and payment records into one workspace for independent landlords. I built the public directory and the owner dashboard, including scheduled charges and receipt review. The public repository and the screens below show how the rental workflow is organized.",
+			es: "Faroo reúne publicaciones de inmuebles, contratos y registros de pago en un espacio para propietarios independientes. Construí el directorio público y el panel del propietario, con cobros programados y revisión de comprobantes. El repositorio público y las capturas muestran cómo está organizado el seguimiento de los arriendos.",
+			pt: "Faroo reúne anúncios de imóveis, contratos e registros de pagamento em um espaço para proprietários independentes. Construí o diretório público e o painel do proprietário, com cobranças programadas e revisão de comprovantes. O repositório público e as capturas mostram como o acompanhamento dos aluguéis está organizado.",
 		},
 		architectureHighlights: {
 			en: [
-				"Clean Architecture split across Domain, Application, Infrastructure, and API",
-				"Rental contracts, scheduled charges, and photo-based payment reconciliation",
-				"React 19 + Vite + TypeScript web application",
-				".NET 10 backend with PostgreSQL, Hangfire, AWS S3, and versioned SQL migrations",
-				"Unit and integration tests for the core workflows",
+				"Separate scheduled charges from recorded payments so outstanding balances remain visible.",
+				"Attach payment receipts to the rental workflow for owner review.",
+				"Keep rental rules separate from storage and scheduled jobs so they can be tested independently.",
 			],
 			es: [
-				"Arquitectura Limpia separada en Domain, Application, Infrastructure y API",
-				"Contratos de alquiler, cobros programados y conciliación de pagos mediante fotos",
-				"Aplicación web con React 19, Vite y TypeScript",
-				"Backend en .NET 10 con PostgreSQL, Hangfire, AWS S3 y migraciones versionadas",
-				"Pruebas unitarias y de integración para los flujos principales",
+				"Separar los cobros programados de los pagos registrados para ver los saldos pendientes.",
+				"Adjuntar comprobantes al seguimiento del arriendo para que el propietario los revise.",
+				"Separar las reglas de arriendo del almacenamiento y los procesos programados para probarlas por separado.",
 			],
 			pt: [
-				"Clean Architecture separada em Domain, Application, Infrastructure e API",
-				"Contratos de aluguel, cobranças programadas e conciliação de pagamentos por foto",
-				"Aplicação web com React 19, Vite e TypeScript",
-				"Backend em .NET 10 com PostgreSQL, Hangfire, AWS S3 e migrações versionadas",
-				"Testes unitários e de integração para os fluxos principais",
+				"Separar cobranças programadas dos pagamentos registrados para mostrar os saldos pendentes.",
+				"Anexar comprovantes ao acompanhamento do aluguel para revisão do proprietário.",
+				"Separar as regras de aluguel do armazenamento e das tarefas agendadas para testá-las de forma independente.",
 			],
 		},
 		evidence: [
-			{ value: ".NET 10", label: runtimeLabel },
-			{ value: "Clean Architecture", label: architectureLabel },
-			{ value: "PostgreSQL", label: sqlLabel },
+			{ value: "GitHub", label: {
+				en: "public source code",
+				es: "código público",
+				pt: "código público",
+			} },
+			{ value: "Demo", label: {
+				en: "linked application",
+				es: "aplicación enlazada",
+				pt: "aplicativo vinculado",
+			} },
+			{ value: "Screens", label: {
+				en: "rental walkthrough",
+				es: "recorrido de arriendos",
+				pt: "fluxo de aluguéis",
+			} },
 		],
 		tags: [".NET 10", "React 19", "TypeScript", "PostgreSQL", "Hangfire", "AWS S3", "Docker"],
 		link: "https://faroo.tech",
 		github: "https://github.com/D-MachadoDev/faroo",
+		previewVideo: "/videos/faroo-preview.mp4",
 		license: "MIT",
 		showcase: [
 			{
@@ -547,7 +429,7 @@ export const projects: Project[] = [
 				alt: {
 					en: "Faroo live public rental directory featuring houses and apartments in Medellín and Envigado",
 					es: "Directorio público de arriendos Faroo con casas y apartamentos en Medellín y Envigado",
-					pt: "Diretório público de aluguéis Faroo em Medellín e Envigado sob a Lei 820",
+					pt: "Diretório público de aluguéis Faroo em Medellín e Envigado",
 				},
 				caption: {
 					en: "Public Rental Directory: Medellín & Envigado Homes",
@@ -575,14 +457,14 @@ export const projects: Project[] = [
 				url: "faroo.tech/contracts",
 				theme: "light",
 				alt: {
-					en: "Faroo Ley 820 lease contracts management with tenant access codes and canon totals",
-					es: "Gestión de contratos bajo Ley 820 en Faroo con códigos de acceso e importe mensual",
-					pt: "Gestão de contratos Lei 820 no Faroo com códigos de acesso",
+					en: "Faroo lease contracts management with tenant access codes and canon totals",
+					es: "Gestión de contratos de arriendo en Faroo con códigos de acceso e importe mensual",
+					pt: "Gestão de contratos de aluguel no Faroo com códigos de acesso",
 				},
 				caption: {
-					en: "Ley 820 Contracts & Tenant Access Codes",
-					es: "Contratos Ley 820 y Códigos de Acceso",
-					pt: "Contratos Lei 820 e Códigos de Acesso",
+					en: "Rental Contracts & Tenant Access Codes",
+					es: "Contratos de arriendo y Códigos de Acceso",
+					pt: "Contratos de aluguel e Códigos de Acesso",
 				},
 			},
 			{
@@ -636,19 +518,19 @@ export const projects: Project[] = [
 				id: "owner-dashboard",
 				layout: "stacked",
 				eyebrow: {
-					en: "Portfolio Visibility & Marketplace",
-					es: "Vitrina Pública, Propiedades y Dashboard",
-					pt: "Vitrine Pública, Imóveis e Painel",
+					en: "Property overview",
+					es: "Vista de inmuebles",
+					pt: "Visão dos imóveis",
 				},
 				title: {
-					en: "From public listings to chromatic arrears radar",
-					es: "Del catálogo de arriendos al semáforo de cartera",
-					pt: "Do catálogo público ao semáforo de carteira",
+					en: "See properties and outstanding balances together",
+					es: "Ver inmuebles y saldos pendientes juntos",
+					pt: "Ver imóveis e saldos pendentes juntos",
 				},
 				description: {
-					en: "Landlords publish vacant units directly to the public directory and monitor occupancy, collected vs. billed COP, and delinquency severity in one real-time workspace.",
-					es: "Los propietarios publican inmuebles vacantes directo a la vitrina y controlan ocupación, recaudo frente a facturación y semáforo cromático de mora en un solo panel.",
-					pt: "Proprietários publicam imóveis vagos na vitrine e monitoram ocupação, arrecadação e severidade de inadimplência em um único painel.",
+					en: "Owners can publish available properties and compare billed amounts with recorded payments. The dashboard highlights accounts that need a closer look.",
+					es: "El propietario puede publicar inmuebles disponibles y comparar cobros con pagos registrados. El panel destaca las cuentas que necesitan revisión.",
+					pt: "O proprietário pode anunciar imóveis disponíveis e comparar cobranças com pagamentos registrados. O painel destaca as contas que precisam de revisão.",
 				},
 				views: [
 					{
@@ -701,19 +583,19 @@ export const projects: Project[] = [
 				id: "billing-mora",
 				layout: "perspective",
 				eyebrow: {
-					en: "Scheduled Billing & Reconciliation",
-					es: "Cobros Programados y Conciliación",
-					pt: "Cobranças e Conciliação",
+					en: "Following up payments",
+					es: "Seguimiento de pagos",
+					pt: "Acompanhamento de pagamentos",
 				},
 				title: {
-					en: "Hangfire billing jobs, mora ledger & time-travel simulator",
-					es: "Cobros Hangfire, cálculo de mora y simulador de cartera",
-					pt: "Jobs Hangfire, cálculo de multa e simulador de carteira",
+					en: "Review charges and payment receipts",
+					es: "Revisar cobros y comprobantes",
+					pt: "Revisar cobranças e comprovantes",
 				},
 				description: {
-					en: "Monthly rent charges fire via Hangfire jobs, accrue Ley 820 arrears deterministically, verify duplicate payment proofs stored in AWS S3, and expose a virtual-clock simulator.",
-					es: "Los cánones mensuales se emiten con jobs en Hangfire, calculan mora bajo la Ley 820 de forma determinista, detectan comprobantes duplicados en AWS S3 e incluyen simulador de fechas.",
-					pt: "Cobranças mensais rodam via Hangfire, calculam juros pela Lei 820 deterministicamente, detectam comprovantes duplicados no AWS S3 e oferecem simulador de datas.",
+					en: "The charges screen separates scheduled rent from received payments. Receipts and a date simulator help explain how a balance changes over time.",
+					es: "La pantalla separa los cobros programados de los pagos recibidos. Los comprobantes y un simulador de fechas permiten revisar cómo cambia el saldo.",
+					pt: "A tela separa cobranças programadas dos pagamentos recebidos. Comprovantes e um simulador de datas permitem revisar como o saldo muda.",
 				},
 				views: [
 					{
@@ -728,57 +610,24 @@ export const projects: Project[] = [
 						caption: { en: "", es: "", pt: "" },
 					},
 				],
-				card: {
-					eyebrow: {
-						en: "Background Jobs & Storage",
-						es: "Jobs y Almacenamiento",
-						pt: "Jobs e Armazenamento",
-					},
-					badge: "HANGFIRE + S3",
-					title: {
-						en: "Traceable Financial Workflow",
-						es: "Flujo Financiero Trazable",
-						pt: "Fluxo Financeiro Rastreável",
-					},
-					items: {
-						en: [
-							"Hangfire recurring jobs generate monthly rent charges",
-							"Ley 820 deterministic arrears & late-fee breakdown",
-							"AWS S3 presigned storage + duplicate receipt alerts",
-							"Versioned SQL migrations over Neon PostgreSQL",
-						],
-						es: [
-							"Jobs recurrentes en Hangfire generan cánones mensuales",
-							"Cálculo determinista de días e intereses bajo Ley 820",
-							"Comprobantes en AWS S3 con alerta por foto duplicada",
-							"Migraciones SQL versionadas sobre Neon PostgreSQL",
-						],
-						pt: [
-							"Jobs recorrentes no Hangfire geram cobranças mensais",
-							"Cálculo determinístico de dias e juros pela Lei 820",
-							"Comprovantes no AWS S3 com alerta de duplicidade",
-							"Migrações SQL versionadas no Neon PostgreSQL",
-						],
-					},
-				},
 			},
 			{
 				id: "contracts-portal",
 				layout: "closeup",
 				eyebrow: {
-					en: "Contracts & Passwordless Portal",
-					es: "Contratos Ley 820 y Portal Inquilino",
-					pt: "Contratos e Portal do Inquilino",
+					en: "Landlord and tenant",
+					es: "Propietario e inquilino",
+					pt: "Proprietário e inquilino",
 				},
 				title: {
-					en: "Full landlord-to-tenant cycle without friction",
-					es: "Ciclo completo propietario ↔ inquilino sin contraseñas",
-					pt: "Ciclo completo proprietário ↔ inquilino sem senha",
+					en: "Keep contracts and receipts accessible",
+					es: "Consultar contratos y comprobantes",
+					pt: "Consultar contratos e comprovantes",
 				},
 				description: {
-					en: "Tenants check balances, upload transfer screenshots, and download receipts using only their national ID and contract code, stored in browser memory without a password.",
-					es: "Los arrendatarios consultan su saldo, suben soporte de transferencia y descargan recibos usando solo cédula y código de contrato sin recordar contraseñas.",
-					pt: "Inquilinos consultam saldo, enviam comprovantes e baixam recibos usando apenas documento e código de contrato, sem criar senhas.",
+					en: "Owners manage rental contracts in their workspace. Tenants have a separate portal to consult balances, submit payment receipts, and download records.",
+					es: "Los propietarios gestionan contratos desde su panel. Los inquilinos tienen un portal separado para consultar saldos, enviar comprobantes y descargar recibos.",
+					pt: "Proprietários gerenciam contratos no seu painel. Inquilinos têm um portal separado para consultar saldos, enviar comprovantes e baixar recibos.",
 				},
 				views: [
 					{
@@ -786,9 +635,9 @@ export const projects: Project[] = [
 						url: "faroo.tech/contracts",
 						theme: "light",
 						alt: {
-							en: "Faroo Ley 820 lease contracts management",
-							es: "Formalización y control de contratos Ley 820 en Faroo",
-							pt: "Contratos Lei 820 no Faroo",
+							en: "Faroo lease contracts management",
+							es: "Gestión de contratos de arriendo en Faroo",
+							pt: "Contratos de aluguel no Faroo",
 						},
 						caption: { en: "", es: "", pt: "" },
 					},
@@ -804,39 +653,6 @@ export const projects: Project[] = [
 						caption: { en: "", es: "", pt: "" },
 					},
 				],
-				card: {
-					eyebrow: {
-						en: "Architecture & Testing",
-						es: "Arquitectura y Calidad",
-						pt: "Arquitetura e Qualidade",
-					},
-					badge: "CLEAN ARCH · MIT",
-					title: {
-						en: "Engineering Evidence",
-						es: "Evidencia de Ingeniería",
-						pt: "Evidências de Engenharia",
-					},
-					items: {
-						en: [
-							".NET 10 Clean Architecture (Domain, App, Infra, API)",
-							"React 19, Vite, TypeScript, Recharts & MSW contract mocks",
-							"PostgreSQL + Outbox pattern + automated CI test suites",
-							"Zero-credential tenant consultation under Ley 1581",
-						],
-						es: [
-							"Clean Architecture en .NET 10 (Domain, App, Infra, API)",
-							"React 19, Vite, TypeScript, Recharts y contratos MSW",
-							"PostgreSQL + tabla Outbox y suites automáticas",
-							"Consulta de inquilino en memoria bajo Ley 1581",
-						],
-						pt: [
-							"Clean Architecture em .NET 10 (Domain, App, Infra, API)",
-							"React 19, Vite, TypeScript, Recharts e mocks MSW",
-							"PostgreSQL + Outbox e suítes de testes automatizados",
-							"Portal do inquilino em memória sob a Lei 1581",
-						],
-					},
-				},
 			},
 		],
 		year: "2026",
@@ -847,45 +663,51 @@ export const projects: Project[] = [
 	{
 		id: "negozio",
 		title: "NegozioApp — Local Booking & Business Directory",
-		category: "Full-Stack & Serverless",
-		role: "Full-Stack & Cloudflare Developer",
+		category: "Appointment booking",
+		role: "Developer",
 		summary: {
-			en: "Local business directory with online appointment booking so customers can reserve in seconds and owners manage their daily schedule.",
-			es: "Directorio de negocios locales con agenda de citas en línea para que los clientes reserven en segundos y cada comercio organice sus turnos.",
-			pt: "Diretório de negócios locais com agendamento online para clientes reservarem em segundos e comércios organizarem seus horários.",
+			en: "A local business directory where customers choose an appointment and owners manage their services and daily schedule.",
+			es: "Directorio de negocios locales donde los clientes eligen una cita y cada propietario organiza sus servicios y su agenda.",
+			pt: "Diretório de negócios locais onde clientes escolhem um horário e proprietários organizam serviços e agenda.",
 		},
 		description: {
-			en: "Negozio connects local wellness, barbershop, and beauty businesses in Medellín with slot-based online appointment booking. A React 19, TypeScript, and Vite SPA calls Cloudflare Pages Functions backed by D1 (9 relational tables with a partial unique index preventing double-booked slots) and R2 object storage for business media. It also handles Google OAuth with Web Crypto HS256 JWTs, crawler-aware OpenGraph previews, and a Cloudflare Queue consumer worker that records idempotent notifications and sends WhatsApp confirmations via a Node Baileys gateway.",
-			es: "Negozio conecta negocios locales de barbería, estética y bienestar en Medellín con reservas en línea por franjas horarias. La SPA en React 19, TypeScript y Vite consume Cloudflare Pages Functions sobre D1 (9 tablas relacionales con índice único parcial contra dobles reservas) y almacenamiento R2 para imágenes. Además integra Google OAuth con JWT HS256 vía Web Crypto, renderizado OpenGraph selectivo para bots sociales y un Worker consumidor de Cloudflare Queues que registra notificaciones idempotentes y envía alertas a WhatsApp mediante un gateway Node con Baileys.",
-			pt: "O Negozio conecta negócios locais de barbearia, estética e bem-estar em Medellín com agendamento online por horários. A SPA em React 19, TypeScript e Vite consome Cloudflare Pages Functions sobre D1 (9 tabelas relacionais com índice único parcial contra reservas duplicadas) e armazenamento R2 para mídias. Também inclui Google OAuth com JWT HS256 via Web Crypto, OpenGraph SSR para bots sociais e um Worker consumidor de Cloudflare Queues que grava notificações idempotentes e envia alertas no WhatsApp via gateway Node Baileys.",
+			en: "NegozioApp connects a local business directory with appointment booking. I built the customer search and booking flow, plus an owner workspace for services, appointments, and walk-ins. The source code is private; the demo and screenshots below show the interface and its main workflows.",
+			es: "NegozioApp conecta un directorio de negocios locales con la reserva de citas. Construí la búsqueda y el recorrido de reserva, además de un panel para gestionar servicios, citas y atenciones sin reserva. El código es privado; la demo y las capturas muestran la interfaz y sus recorridos principales.",
+			pt: "NegozioApp conecta um diretório de negócios locais ao agendamento de serviços. Construí a busca e o fluxo de reserva, além de um painel para gerenciar serviços, agendamentos e atendimentos sem reserva. O código é privado; a demonstração e as capturas mostram a interface e seus principais fluxos.",
 		},
 		architectureHighlights: {
 			en: [
-				"Cloudflare Pages Functions REST API over D1 (SQLite) with partial unique index idx_bookings_active_slot_unique preventing double bookings",
-				"Timezone-aware 7-day slot engine honoring business hours, slot duration, active weekdays, and minimum advance-notice windows",
-				"Cloudflare R2 bucket uploads (directorio-mvp) and crawler-aware SSR OpenGraph tags under /negocio/:slug for WhatsApp and Meta previews",
-				"Asynchronous Cloudflare Queues consumer worker persisting idempotent notifications and pushing best-effort WhatsApp alerts via Baileys",
-				"Owner console (/b/*) protected by Google OAuth + Web Crypto HMAC-SHA256 JWT for services, bookings, walk-in service records, and daily metrics",
+				"Calculate available appointments from business hours, service duration, and advance-notice rules.",
+				"Use a database uniqueness rule to reject conflicting bookings for the same slot.",
+				"Queue confirmation messages separately from the booking request; message delivery depends on the external provider.",
 			],
 			es: [
-				"API REST en Cloudflare Pages Functions sobre D1 (SQLite) con índice único parcial idx_bookings_active_slot_unique contra dobles reservas",
-				"Motor de franjas a 7 días con zona horaria del negocio, duración por turno, días activos y antelación mínima configurable",
-				"Carga de imágenes a Cloudflare R2 (directorio-mvp) y OpenGraph SSR para crawlers sociales en /negocio/:slug",
-				"Worker consumidor de Cloudflare Queues que registra notificaciones idempotentes y envía confirmaciones por WhatsApp vía Baileys",
-				"Consola de negocio (/b/*) protegida con Google OAuth + JWT HMAC-SHA256 en Web Crypto para servicios, agenda, atenciones y métricas diarias",
+				"Calcular citas disponibles según horario del negocio, duración del servicio y antelación mínima.",
+				"Usar una regla de unicidad en la base de datos para rechazar reservas que coincidan en un turno.",
+				"Enviar confirmaciones mediante una cola separada de la reserva; la entrega depende del proveedor externo.",
 			],
 			pt: [
-				"API REST em Cloudflare Pages Functions sobre D1 (SQLite) com índice único parcial idx_bookings_active_slot_unique contra reservas duplicadas",
-				"Motor de horários para 7 dias com fuso do negócio, duração do turno, dias ativos e antecedência mínima",
-				"Upload de imagens no Cloudflare R2 (directorio-mvp) e OpenGraph SSR para bots sociais em /negocio/:slug",
-				"Worker consumidor de Cloudflare Queues gravando notificações idempotentes e enviando alertas no WhatsApp via Baileys",
-				"Console do negócio (/b/*) protegida por Google OAuth + JWT HMAC-SHA256 em Web Crypto para serviços, agenda, atendimentos e métricas",
+				"Calcular horários disponíveis conforme expediente, duração do serviço e antecedência mínima.",
+				"Usar uma regra de unicidade no banco de dados para rejeitar reservas no mesmo horário.",
+				"Enviar confirmações por uma fila separada da reserva; a entrega depende do provedor externo.",
 			],
 		},
 		evidence: [
-			{ value: "D1 + R2", label: edgeStorageLabel },
-			{ value: "Queues", label: asyncQueueLabel },
-			{ value: "Google OAuth", label: oauthJwtLabel },
+			{ value: "Demo", label: {
+				en: "linked application",
+				es: "aplicación enlazada",
+				pt: "aplicativo vinculado",
+			} },
+			{ value: "Screens", label: {
+				en: "booking walkthrough",
+				es: "recorrido de reservas",
+				pt: "fluxo de agendamento",
+			} },
+			{ value: "Private", label: {
+				en: "source not public",
+				es: "código no público",
+				pt: "código não público",
+			} },
 		],
 		tags: [
 			"React 19",
@@ -897,6 +719,7 @@ export const projects: Project[] = [
 			"WhatsApp",
 		],
 		link: "https://temp-auth.react-directoriomvp.pages.dev/",
+		previewVideo: "/videos/negozio-preview.mp4",
 		showcase: [
 			{
 				src: "/images/negozio/negozio-dashboard.webp",
@@ -949,8 +772,8 @@ export const projects: Project[] = [
 				theme: "light",
 				alt: {
 					en: "Negozio owner service catalog manager with active toggles, pricing in COP, duration badges, and quick edits",
-					es: "Gestión de catálogo de servicios en Negozio con precios en COP, duración y activación instantánea",
-					pt: "Gestão de catálogo de serviços no Negozio com preços em COP, duração e ativação instantânea",
+					es: "Gestión de catálogo de servicios en Negozio con precios en COP, duración y estado de disponibilidad",
+					pt: "Gestão de catálogo de serviços no Negozio com preços em COP, duração e estado de disponibilidade",
 				},
 				caption: {
 					en: "Owner Catalog: Service Duration, Pricing & Availability Toggles",
@@ -963,9 +786,9 @@ export const projects: Project[] = [
 				url: "temp-auth.react-directoriomvp.pages.dev/buscar",
 				theme: "light",
 				alt: {
-					en: "Negozio directory search results with verified local businesses, city and category filters",
-					es: "Resultados de búsqueda en Negozio con negocios verificados y filtros por ciudad y categoría",
-					pt: "Resultados de busca no Negozio com negócios verificados e filtros por cidade e categoria",
+					en: "Negozio directory search results with local businesses, city and category filters",
+					es: "Resultados de búsqueda en Negozio con negocios y filtros por ciudad y categoría",
+					pt: "Resultados de busca no Negozio com negócios e filtros por cidade e categoria",
 				},
 				caption: {
 					en: "Multi-Filter Search & Direct WhatsApp / Instagram Links",
@@ -978,9 +801,9 @@ export const projects: Project[] = [
 				url: "temp-auth.react-directoriomvp.pages.dev/#categorias",
 				theme: "light",
 				alt: {
-					en: "Negozio category explorer and verified featured businesses",
-					es: "Explorador de categorías y negocios verificados en Negozio",
-					pt: "Explorador de categorias e negócios verificados no Negozio",
+					en: "Negozio category explorer and featured businesses",
+					es: "Explorador de categorías y negocios en Negozio",
+					pt: "Explorador de categorias e negócios no Negozio",
 				},
 				caption: {
 					en: "Category Explorer & Verified Local Businesses",
@@ -1009,19 +832,19 @@ export const projects: Project[] = [
 				id: "directory-discovery",
 				layout: "stacked",
 				eyebrow: {
-					en: "Public Directory & Edge API",
-					es: "Directorio Público y Edge API",
-					pt: "Diretório Público e Edge API",
+					en: "Finding a business",
+					es: "Encontrar un negocio",
+					pt: "Encontrar um negócio",
 				},
 				title: {
-					en: "Instant discovery served from Cloudflare Pages & D1",
-					es: "Búsqueda y vitrina servidas desde Cloudflare Pages y D1",
-					pt: "Descoberta instantânea servida pelo Cloudflare Pages e D1",
+					en: "Choose a local service",
+					es: "Elegir un servicio local",
+					pt: "Escolher um serviço local",
 				},
 				description: {
-					en: "Customers search local barbershops, spas, and studios by name, category, or city while Cloudflare Pages Functions query D1 SQLite and serve crawler-specific OpenGraph previews.",
-					es: "Los clientes exploran barberías, spas y estudios por nombre, categoría o ciudad mientras Cloudflare Pages Functions consulta D1 SQLite y entrega OpenGraph SSR a bots sociales.",
-					pt: "Clientes buscam barbearias, spas e estúdios por nome, categoria ou cidade enquanto Cloudflare Pages Functions consulta o D1 SQLite e entrega OpenGraph SSR para bots sociais.",
+					en: "Customers search by business name, category, or city, then open a business profile to see its services and booking options.",
+					es: "El cliente busca por nombre, categoría o ciudad y abre la ficha del negocio para consultar servicios y opciones de reserva.",
+					pt: "O cliente busca por nome, categoria ou cidade e abre o perfil do negócio para consultar serviços e opções de agendamento.",
 				},
 				views: [
 					{
@@ -1029,9 +852,9 @@ export const projects: Project[] = [
 						url: "temp-auth.react-directoriomvp.pages.dev/buscar",
 						theme: "light",
 						alt: {
-							en: "Negozio search and filter grid with verified businesses",
-							es: "Buscador con filtros de ciudad y categoría y negocios verificados",
-							pt: "Busca com filtros de cidade e categoria e negócios verificados",
+							en: "Negozio search and filter grid with businesses",
+							es: "Buscador con filtros de ciudad y categoría y negocios",
+							pt: "Busca com filtros de cidade e categoria e negócios",
 						},
 						caption: { en: "", es: "", pt: "" },
 					},
@@ -1063,19 +886,19 @@ export const projects: Project[] = [
 				id: "slot-booking",
 				layout: "perspective",
 				eyebrow: {
-					en: "Timezone-Aware Slot Engine",
-					es: "Motor de Agenda y Disponibilidad",
-					pt: "Motor de Agenda e Disponibilidade",
+					en: "Booking a visit",
+					es: "Reservar una visita",
+					pt: "Agendar uma visita",
 				},
 				title: {
-					en: "Deterministic 7-day slots with unique D1 slot locks",
-					es: "Franjas de 7 días con bloqueo único en D1 contra dobles citas",
-					pt: "Horários de 7 dias com trava única no D1 contra reservas duplicadas",
+					en: "Pick a service and an available time",
+					es: "Elegir un servicio y un horario disponible",
+					pt: "Escolher um serviço e um horário disponível",
 				},
 				description: {
-					en: "Availability endpoints compute valid booking windows in each business's local timezone, enforce minimum advance notice, and guard against concurrent slot collisions in SQLite.",
-					es: "Los endpoints de disponibilidad calculan turnos válidos según la zona horaria del negocio, validan antelación mínima y evitan colisiones concurrentes mediante un índice único parcial.",
-					pt: "Os endpoints de disponibilidade calculam horários válidos no fuso do negócio, aplicam antecedência mínima e evitam colisões concorrentes com índice único parcial.",
+					en: "The booking flow shows appointment slots based on the business schedule and service duration. The customer chooses a time before confirming the request.",
+					es: "El recorrido muestra turnos según el horario del negocio y la duración del servicio. El cliente elige una hora antes de confirmar la solicitud.",
+					pt: "O fluxo mostra horários conforme o expediente e a duração do serviço. O cliente escolhe um horário antes de confirmar a solicitação.",
 				},
 				views: [
 					{
@@ -1090,57 +913,24 @@ export const projects: Project[] = [
 						caption: { en: "", es: "", pt: "" },
 					},
 				],
-				card: {
-					eyebrow: {
-						en: "Booking Guarantees",
-						es: "Garantías de Reserva",
-						pt: "Garantias de Agendamento",
-					},
-					badge: "D1 + UNIQUE INDEX",
-					title: {
-						en: "Slot Integrity & Edge SSR",
-						es: "Integridad de Turnos y SSR",
-						pt: "Integridade de Horários e SSR",
-					},
-					items: {
-						en: [
-							"Partial unique index idx_bookings_active_slot_unique in D1",
-							"Intl.DateTimeFormat per-business timezone & min-notice checks",
-							"Service catalog snapshot preserved inside service_records",
-							"Crawler-aware OpenGraph SSR at /negocio/:slug for WhatsApp shares",
-						],
-						es: [
-							"Índice único parcial idx_bookings_active_slot_unique en D1",
-							"Cálculo horario por negocio con Intl.DateTimeFormat y antelación mínima",
-							"Snapshot de precio y duración en service_records al atender citas",
-							"OpenGraph SSR en /negocio/:slug para previsualizaciones en WhatsApp",
-						],
-						pt: [
-							"Índice único parcial idx_bookings_active_slot_unique no D1",
-							"Cálculo por fuso horário com Intl.DateTimeFormat e antecedência mínima",
-							"Snapshot de preço e duração em service_records ao concluir",
-							"OpenGraph SSR em /negocio/:slug para previews no WhatsApp",
-						],
-					},
-				},
 			},
 			{
 				id: "serverless-notifications",
 				layout: "closeup",
 				eyebrow: {
-					en: "Owner Console & Async Queues",
-					es: "Panel del Negocio y Colas Asíncronas",
-					pt: "Painel do Negócio e Filas Assíncronas",
+					en: "Running the day",
+					es: "Organizar el día",
+					pt: "Organizar o dia",
 				},
 				title: {
-					en: "Full business workspace for bookings, walk-ins, services & WhatsApp alerts",
-					es: "Consola completa para reservas, ventas en punto, catálogo y alertas WhatsApp",
-					pt: "Console completo para reservas, atendimentos avulsos, catálogo e alertas WhatsApp",
+					en: "Manage appointments from one workspace",
+					es: "Gestionar las citas desde un panel",
+					pt: "Gerenciar agendamentos em um painel",
 				},
 				description: {
-					en: "Business owners manage daily KPIs, confirm or complete appointments, toggle service catalogs, and receive idempotent notifications via NOTIFICATIONS_QUEUE and the Node Baileys WhatsApp bridge.",
-					es: "Los dueños gestionan métricas diarias, completan o cancelan citas, administran catálogo de servicios y reciben alertas idempotentes vía NOTIFICATIONS_QUEUE y el gateway Node Baileys.",
-					pt: "Proprietários acompanham KPIs diários, concluem ou cancelam agendamentos, gerenciam serviços e recebem alertas idempotentes via NOTIFICATIONS_QUEUE e gateway Node Baileys.",
+					en: "Owners can review appointments, update their service catalog, and record walk-in visits. The screenshots show the daily overview and the separate screens for each task.",
+					es: "Los propietarios pueden revisar citas, actualizar servicios y registrar atenciones sin reserva. Las capturas muestran el resumen diario y las pantallas de cada tarea.",
+					pt: "Proprietários podem revisar agendamentos, atualizar serviços e registrar atendimentos sem reserva. As capturas mostram o resumo diário e as telas de cada tarefa.",
 				},
 				views: [
 					{
@@ -1188,39 +978,6 @@ export const projects: Project[] = [
 						caption: { en: "", es: "", pt: "" },
 					},
 				],
-				card: {
-					eyebrow: {
-						en: "Serverless Architecture",
-						es: "Arquitectura Serverless",
-						pt: "Arquitetura Serverless",
-					},
-					badge: "CLOUDFLARE EDGE",
-					title: {
-						en: "D1, R2, Queues & Baileys",
-						es: "D1, R2, Queues y Baileys",
-						pt: "D1, R2, Queues e Baileys",
-					},
-					items: {
-						en: [
-							"Google ID token verification + Web Crypto HMAC-SHA256 JWTs",
-							"Cloudflare R2 media uploads served behind cdn-images.negozioapp.com",
-							"Cloudflare Queues consumer with ON CONFLICT idempotency",
-							"Node WhatsApp gateway (@whiskeysockets/baileys) for real-time alerts",
-						],
-						es: [
-							"Verificación Google tokeninfo + JWT HMAC-SHA256 en Web Crypto",
-							"Subida de imágenes a Cloudflare R2 vía cdn-images.negozioapp.com",
-							"Consumidor Cloudflare Queues con idempotencia ON CONFLICT",
-							"Gateway Node en WhatsApp (@whiskeysockets/baileys) para alertas",
-						],
-						pt: [
-							"Verificação Google tokeninfo + JWT HMAC-SHA256 em Web Crypto",
-							"Upload de imagens no Cloudflare R2 via cdn-images.negozioapp.com",
-							"Consumidor Cloudflare Queues com idempotência ON CONFLICT",
-							"Gateway Node no WhatsApp (@whiskeysockets/baileys) para alertas",
-						],
-					},
-				},
 			},
 		],
 		year: "2026",
@@ -1230,46 +987,54 @@ export const projects: Project[] = [
 	},
 	{
 		id: "chefnutri",
-		title: "ChefNutri — Gourmet Nutrition Planner",
-		category: "Product Design & AI",
-		role: "Product Designer / Software Engineer",
+		title: "ChefNutri — Meal-planning concept",
+		inConstruction: true,
+		timeline: { en: "Product concept", es: "Concepto de producto", pt: "Conceito de produto" },
+		category: "Product concept",
+		role: "Product concept author",
 		summary: {
-			en: "Meal planner that balances nutrition goals, practical recipes, and grocery budgets without wasting ingredients.",
-			es: "Planificador de comidas que combina metas nutricionales, recetas prácticas y presupuesto sin desperdiciar ingredientes.",
-			pt: "Planejador de refeições que combina metas nutricionais, receitas práticas e orçamento sem desperdiçar ingredientes.",
+			en: "A meal-planning concept exploring how recipes, nutrition targets, and a shared shopping list could work together.",
+			es: "Concepto de planificación de comidas que explora cómo combinar recetas, metas nutricionales y una lista de compras compartida.",
+			pt: "Conceito de planejamento de refeições que explora como combinar receitas, metas nutricionais e uma lista de compras compartilhada.",
 		},
 		description: {
-			en: "ChefNutri is a documented product and architecture case study for people who want to eat better but need practical guidance. The proposal combines a curated recipe library with calories and macros, step-by-step cooking guidance, an ingredient list that groups repeated items, and a local supermarket price comparison layer. The design keeps deterministic nutrition and shopping calculations in structured data, reserving AI for focused tasks such as interpreting a recipe link or suggesting meals from available ingredients.",
-			es: "ChefNutri es un caso documentado de producto y arquitectura para personas que quieren comer mejor, pero necesitan orientación práctica. La propuesta combina un recetario curado con calorías y macronutrientes, instrucciones de cocina paso a paso, una lista de ingredientes que agrupa productos repetidos y una capa de comparación de precios en supermercados locales. El diseño mantiene los cálculos nutricionales y de compras en datos estructurados y deterministas, y reserva la IA para tareas puntuales como interpretar un enlace de receta o sugerir comidas a partir de los ingredientes disponibles.",
-			pt: "ChefNutri é um estudo documentado de produto e arquitetura para pessoas que querem comer melhor, mas precisam de orientação prática. A proposta combina um acervo de receitas com calorias e macronutrientes, instruções de cozinha passo a passo, uma lista de ingredientes que agrupa itens repetidos e uma camada de comparação de preços em supermercados locais. O design mantém os cálculos nutricionais e de compras em dados estruturados e determinísticos, reservando a IA para tarefas específicas como interpretar um link de receita ou sugerir refeições a partir dos ingredientes disponíveis.",
+			en: "ChefNutri is a product concept, not a released application. The proposal connects recipe selection to a weekly meal plan and a shopping list that groups shared ingredients. Nutrition and budget calculations would use structured data; recipe interpretation would be a separate assisted step. The implementation and price data sources remain to be validated.",
+			es: "ChefNutri es un concepto de producto, no una aplicación publicada. La propuesta conecta la elección de recetas con un plan semanal y una lista de compras que agrupa ingredientes repetidos. Los cálculos nutricionales y de presupuesto usarían datos estructurados; la interpretación de recetas sería un paso asistido aparte. La implementación y las fuentes de precios todavía deben validarse.",
+			pt: "ChefNutri é um conceito de produto, não um aplicativo lançado. A proposta conecta a escolha de receitas a um plano semanal e a uma lista de compras que agrupa ingredientes repetidos. Os cálculos nutricionais e de orçamento usariam dados estruturados; a interpretação de receitas seria uma etapa assistida separada. A implementação e as fontes de preços ainda precisam ser validadas.",
 		},
 		architectureHighlights: {
 			en: [
-				"Recipe catalog with skill levels, calories, macros, and clear techniques",
-				"Shopping-list generation that groups shared ingredients to reduce waste",
-				"Deterministic nutrition and budget calculations before any AI call",
-				"Progressive supermarket pricing strategy that can start with reference prices or official APIs",
-				"Hybrid AI boundary for recipe-link interpretation and ingredient-based suggestions",
+				"Proposed flow: choose recipes, plan meals, then group the ingredients into a shopping list.",
+				"Design constraint: keep nutrition and budget calculations separate from generated recipe suggestions.",
+				"Open question: which price and nutrition sources can be used and kept current?",
 			],
 			es: [
-				"Catálogo de recetas con niveles, calorías, macros y técnicas explicadas con claridad",
-				"Generación de listas que agrupa ingredientes compartidos para reducir desperdicio",
-				"Cálculos nutricionales y de presupuesto deterministas antes de llamar a la IA",
-				"Estrategia progresiva de precios que puede iniciar con referencias o APIs oficiales",
-				"Límite claro para IA: interpretar recetas y sugerir comidas según ingredientes",
+				"Recorrido propuesto: elegir recetas, planificar comidas y agrupar ingredientes en una lista de compras.",
+				"Decisión de diseño: separar los cálculos nutricionales y de presupuesto de las sugerencias generadas.",
+				"Pregunta pendiente: ¿qué fuentes de precios y nutrición se pueden usar y mantener actualizadas?",
 			],
 			pt: [
-				"Catálogo de receitas com níveis, calorias, macros e técnicas explicadas com clareza",
-				"Geração de listas que agrupa ingredientes compartilhados para reduzir desperdício",
-				"Cálculos nutricionais e de orçamento determinísticos antes de chamar a IA",
-				"Estratégia progressiva de preços que pode começar com referências ou APIs oficiais",
-				"Limite claro para IA: interpretar receitas e sugerir refeições pelos ingredientes",
+				"Fluxo proposto: escolher receitas, planejar refeições e agrupar ingredientes na lista de compras.",
+				"Decisão de design: separar os cálculos nutricionais e de orçamento das sugestões geradas.",
+				"Questão em aberto: quais fontes de preços e nutrição podem ser usadas e mantidas atualizadas?",
 			],
 		},
 		evidence: [
-			{ value: "Product brief", label: productDesignLabel },
-			{ value: "Hybrid AI", label: deterministicLabel },
-			{ value: "Recipe + market flow", label: nutritionLabel },
+			{ value: "Concept", label: {
+				en: "product proposal",
+				es: "propuesta de producto",
+				pt: "proposta de produto",
+			} },
+			{ value: "Flow", label: {
+				en: "planned meal workflow",
+				es: "recorrido de comidas propuesto",
+				pt: "fluxo de refeições proposto",
+			} },
+			{ value: "Design", label: {
+				en: "implementation pending",
+				es: "implementación pendiente",
+				pt: "implementação pendente",
+			} },
 		],
 		tags: ["Product Design", "Nutrition", "AI", "Data Modeling", "UX"],
 		year: "2026",

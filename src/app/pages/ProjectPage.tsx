@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { AccordionPeekShowcase } from "../components/AccordionPeekShowcase";
 import { ProjectCover } from "../components/ProjectCover";
-import { ProjectLogo } from "../components/ProjectLogo";
 import { ProjectNextPreview } from "../components/ProjectNextPreview";
 import { Reveal } from "../components/Reveal";
 import {
@@ -89,7 +88,6 @@ export function ProjectPage({
               className="relative h-full w-full opacity-90 mix-blend-screen"
             />
             <div className="pointer-events-none absolute left-5 top-[4.5rem] z-20 flex items-center gap-3 sm:left-8 sm:top-20">
-              <ProjectLogo projectId={project.id} accent={project.accent} size="md" />
               <span className="font-sans text-xl font-medium tracking-tight text-white drop-shadow sm:text-2xl">
                 {shortTitle}
               </span>
@@ -220,34 +218,31 @@ export function ProjectPage({
         <Reveal className="mt-14 border-t border-foreground/10 pt-12">
         <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <div>
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              01 / {t(language, "projects.overview")}
+            <h2 className="font-sans text-xl font-medium text-foreground">
+              {t(language, "projects.overview")}
             </h2>
             <p className="mt-4 text-pretty text-base leading-relaxed text-muted">
               {project.description[language]}
             </p>
 
-            <h2 className="mt-12 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              02 / {t(language, "projects.decisions")}
+            <h2 className="mt-10 font-sans text-xl font-medium text-foreground">
+              {t(language, "projects.decisions")}
             </h2>
-            <ol className="mt-4">
-              {project.architectureHighlights[language].map((item, itemIndex) => (
+            <ul className="mt-4">
+              {project.architectureHighlights[language].map((item) => (
                 <li
                   key={item}
                   className="flex gap-4 border-b border-foreground/10 py-4 text-sm leading-relaxed text-muted"
                 >
-                  <span className="font-mono text-[10px] text-muted/50">
-                    {String(itemIndex + 1).padStart(2, "0")}
-                  </span>
                   <span>{item}</span>
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
 
           <aside>
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              03 / {t(language, "projects.evidence")}
+            <h2 className="font-sans text-xl font-medium text-foreground">
+              {t(language, "projects.evidence")}
             </h2>
             <dl className="mt-4 border-y border-foreground/10">
               {project.evidence.map((item) => (
@@ -262,54 +257,13 @@ export function ProjectPage({
             </dl>
 
             <h2 className="mt-10 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              04 / {t(language, "projects.stack")}
+              {t(language, "projects.stack")}
             </h2>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="border border-foreground/10 px-2 py-1 font-mono text-[10px] text-muted"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+            <p className="mt-3 text-sm leading-relaxed text-muted">
+              {project.tags.join(" · ")}
+            </p>
 
-            {project.github && (
-              <>
-                <h2 className="mt-10 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                  05 / {t(language, "projects.links")}
-                </h2>
-                <div className="mt-4 flex flex-col gap-2.5">
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    {t(language, "projects.openRepo")} <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </>
-            )}
-            {!project.github && project.status === "private" && (
-              <>
-                <h2 className="mt-10 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                  05 / {t(language, "projects.links")}
-                </h2>
-                <div className="mt-4 flex flex-col gap-2.5">
-                  <a
-                    href={GMAIL_COMPOSE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    {t(language, "projects.requestWalkthrough")}{" "}
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </>
-            )}
+
           </aside>
         </div>
         </Reveal>
@@ -318,7 +272,7 @@ export function ProjectPage({
           <Reveal delayMs={40}>
             <section className="mt-16 border-t border-foreground/10 pt-12">
               <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                06 / {t(language, "projects.liveViews")}
+              {t(language, "projects.liveViews")}
               </h2>
               <AccordionPeekShowcase project={project} language={language} />
             </section>
@@ -329,7 +283,7 @@ export function ProjectPage({
           <Reveal delayMs={60}>
           <section className="mt-16 border-t border-foreground/10 pt-12">
             <h2 className="mb-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {`${project.showcase && project.showcase.length >= 2 ? "07" : "06"} / ${t(language, "projects.architectureViews")}`}
+              {t(language, "projects.architectureViews")}
             </h2>
             <ProjectFeatureShowcases
               features={project.featureShowcases}

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>David Machado — Backend Software Engineer</title>
+    <title>David Machado — Junior Software Developer</title>
     <style>
       @page { size: A4; margin: 0; }
       * { box-sizing: border-box; }
@@ -71,9 +71,9 @@
     <div class="page">
       <header>
         <h1>David Alexander Machado Alzate</h1>
-        <div class="title">Backend Software Engineer · .NET &amp; TypeScript</div>
+        <div class="title">Junior Software Developer</div>
         <div class="contact">
-          <span>Medellín, Colombia · Remote (UTC-5)</span>
+          <span>Medellín, Colombia · UTC-5</span>
           <span><a href="mailto:avidmachado@gmail.com">avidmachado@gmail.com</a></span>
           <span><a href="https://davidmachado.dev/">davidmachado.dev</a></span>
           <span><a href="https://github.com/D-MachadoDev">github.com/D-MachadoDev</a></span>
@@ -81,81 +81,63 @@
         </div>
       </header>
 
-      <h2>Summary</h2>
+      <h2>Profile</h2>
       <p>
-        Software engineering student (Universidad Pascual Bravo) focused on
-        backend systems: transactional APIs, relational schemas, and domain logic covered by
-        automated tests. Built and documented a .NET 10 marketplace core with hexagonal
-        architecture, DDD, CQRS, and 592 xUnit tests, plus an open-source rental operations
-        platform in .NET 10, React 19, and TypeScript. Looking for an entry-level or
-        internship backend team where I can review code, own small services, and ship
-        alongside experienced engineers. I work best where documentation, clear
-        communication, and code review are part of the routine.
+        Software Engineering student at Universidad Pascual Bravo seeking an internship
+        or junior developer role. I build independent web applications for shopping,
+        rental payments and local businesses, connecting user interfaces with APIs and
+        stored data. My portfolio includes product demos and public code for review.
+        I want to contribute to a team and develop my skills through code review and
+        maintaining software with other developers.
       </p>
 
-      <h2>Experience</h2>
+      <h2>Independent Projects</h2>
       <div class="item">
         <div class="role-line">
-          <strong>Independent Software Developer</strong>
-          <em>2024 – Present</em>
+          <strong>Zentric | Multi-store marketplace</strong>
+          <em>Independent project</em>
         </div>
-        <div class="muted">Independent, academic &amp; open-source systems</div>
+        <p class="muted">C# · .NET · React · TypeScript · PostgreSQL</p>
         <ul>
-          <li>
-            <strong>Zentric — Marketplace Core API:</strong> designed the domain core of a
-            multi-vendor marketplace in .NET 10 with ports and adapters, DDD aggregates, and a
-            CQRS split of 22 command and 14 query handlers. Mapped 14 DbSets with EF Core and
-            PostgreSQL, containerized the service with Docker, documented decisions as ADRs,
-            and shipped 592 xUnit tests across domain, application, and API layers.
-          </li>
-          <li>
-            <strong>Faroo — Rental Control &amp; Reconciliation:</strong> built an open-source monorepo
-            in .NET 10, React 19, TypeScript, and PostgreSQL using Clean Architecture (enforced with
-            NetArchTest) to model rental contracts, Hangfire billing jobs, AWS S3 receipts,
-            photo-based payment reconciliation, and versioned SQL migrations.
-          </li>
+          <li>Built buyer and seller flows for placing an order across independent stores and managing each seller’s inventory.</li>
+          <li>Implemented stock reservations during checkout and separated order handling by seller.</li>
+          <li>Published the implementation, automated tests and notes explaining development decisions.</li>
         </ul>
+        <p><a href="https://zentric.me/buyer">Demo: zentric.me/buyer</a> · <a href="https://github.com/D-MachadoDev/Zentric">Code: github.com/D-MachadoDev/Zentric</a></p>
+      </div>
+      <div class="item">
+        <div class="role-line">
+          <strong>Faroo | Rental payment management</strong>
+          <em>Independent project</em>
+        </div>
+        <p class="muted">C# · .NET · React · TypeScript · PostgreSQL</p>
+        <ul>
+          <li>Built workflows for rental contracts, scheduled charges and payment records to show what remains unpaid.</li>
+          <li>Connected payment receipts with rental records so charges and partial payments can be reviewed together.</li>
+          <li>Published the source code and database migrations for inspection.</li>
+        </ul>
+        <p><a href="https://faroo.tech">Demo: faroo.tech</a> · <a href="https://github.com/D-MachadoDev/faroo">Code: github.com/D-MachadoDev/faroo</a></p>
+      </div>
+      <div class="item">
+        <div class="role-line">
+          <strong>NegozioApp | Local business directory</strong>
+          <em>Private repository</em>
+        </div>
+        <p class="muted">React · TypeScript · Cloudflare · SQLite</p>
+        <ul>
+          <li>Built a directory where visitors can find local businesses and owners can manage their listings and photos.</li>
+          <li>Implemented sign-in and permissions for business owners, with a public product preview available in the portfolio.</li>
+        </ul>
+        <p><a href="https://davidmachado.dev/projects/negozio">Project: davidmachado.dev/projects/negozio</a></p>
       </div>
 
-      <h2>Selected Projects</h2>
-      <div class="item">
-        <div class="role-line">
-          <strong><a href="https://github.com/D-MachadoDev/Zentric">Zentric — Marketplace Core API</a></strong>
-          <em>github.com/D-MachadoDev/Zentric</em>
-        </div>
-        <div class="muted">.NET 10 · Hexagonal Architecture · DDD · CQRS · PostgreSQL · Docker · Nginx · 592 tests</div>
-      </div>
-      <div class="item">
-        <div class="role-line">
-          <strong><a href="https://github.com/D-MachadoDev/faroo">Faroo — Rental Control &amp; Reconciliation</a></strong>
-          <em>github.com/D-MachadoDev/faroo</em>
-        </div>
-        <div class="muted">.NET 10 · React 19 · TypeScript · PostgreSQL · Hangfire · AWS S3 · Clean Architecture · Docker</div>
-      </div>
-      <div class="item">
-        <div class="role-line">
-          <strong><a href="https://temp-auth.react-directoriomvp.pages.dev/">Negozio — Local Booking &amp; Business Directory</a></strong>
-          <em>Private MVP · Cloudflare Pages</em>
-        </div>
-        <div class="muted">React 19 · TypeScript · Cloudflare Pages · D1 (SQLite) · R2 · Queues · Google OAuth (HS256)</div>
-      </div>
-      <div class="item">
-        <div class="role-line">
-          <strong>Retail Analytics — Data Pipeline &amp; BI</strong>
-          <em>Private case study</em>
-        </div>
-        <div class="muted">Incremental ETL · star schema · Power BI dashboards · walkthrough on request</div>
-      </div>
-
-      <h2>Skills</h2>
+      <h2>Technical Skills Used in These Projects</h2>
       <div class="skills">
-        <p><strong>Languages</strong> C#, TypeScript, SQL, Python</p>
-        <p><strong>Backend</strong> .NET 10, Express, REST APIs</p>
-        <p><strong>Data</strong> PostgreSQL, SQLite, EF Core</p>
-        <p><strong>Architecture</strong> Hexagonal Architecture, DDD, CQRS, SOLID</p>
+        <p><strong>Languages</strong> C#, TypeScript, SQL</p>
+        <p><strong>Applications</strong> React, .NET, REST APIs</p>
+        <p><strong>Data</strong> PostgreSQL, SQLite, Entity Framework Core</p>
         <p><strong>Testing</strong> xUnit, Vitest</p>
-        <p><strong>Tooling</strong> Docker, Git, GitHub Actions</p>
-        <p><strong>Working style</strong> Written communication, ownership, self-directed learning, collaboration</p>
+        <p><strong>Tools</strong> Git, Docker, GitHub Actions, Cloudflare</p>
       </div>
 
       <h2>Education</h2>
@@ -163,10 +145,7 @@
         <strong>Universidad Pascual Bravo — Ingeniería de Software</strong>
         <em>2022 – Present</em>
       </div>
-      <p class="muted">
-        Coursework: object-oriented programming, software architecture, relational databases,
-        data structures, operating systems.
-      </p>
+      <p class="muted">Software Engineering student · Medellín, Colombia</p>
     </div>
   </body>
 </html>

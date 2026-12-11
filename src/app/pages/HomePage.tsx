@@ -4,9 +4,7 @@ import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
-import { RotatingQuote } from "../components/RotatingQuote";
 import { SpotifyWidget } from "../components/SpotifyWidget";
-import { TechCarousel } from "../components/TechCarousel";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language } from "../i18n";
@@ -42,7 +40,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
 
             <h1
               style={{ "--stagger-index": 1 } as CSSProperties}
-              className="hero-blur-in mt-3.5 font-sans text-[clamp(48px,6.8vw,96px)] font-medium leading-[0.88] tracking-[-0.055em] text-foreground sm:mt-4"
+              className="hero-blur-in mt-3.5 font-sans text-[clamp(48px,6.8vw,96px)] font-medium leading-[0.88] tracking-[-0.04em] text-foreground sm:mt-4"
             >
               David
               <br />
@@ -71,9 +69,6 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               {t(language, "hero.descPost")}
             </p>
 
-            <div style={{ "--stagger-index": 4 } as CSSProperties} className="hero-stagger">
-              <TechCarousel language={language} />
-            </div>
 
             <div
               style={{ "--stagger-index": 5 } as CSSProperties}
@@ -133,9 +128,6 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               />
             </div>
 
-            <div style={{ "--stagger-index": 6 } as CSSProperties} className="hero-stagger">
-              <RotatingQuote language={language} />
-            </div>
           </div>
         </div>
 

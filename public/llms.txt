@@ -1,52 +1,43 @@
-# David Machado - Backend Software Engineer
+# David Machado - Junior Software Developer
 
-> Software engineering student in Medellín, Colombia. Focused on backend systems:
-> transactional APIs, relational schemas, and domain logic covered by automated tests.
-> Stack: .NET 10 / C#, TypeScript, React, PostgreSQL, SQL Server, Docker.
+> Software Engineering student at Universidad Pascual Bravo in Medellín, Colombia.
+> Builds independent web applications for shopping, rental payments and local businesses.
+> Seeking internships and junior developer roles. Projects demonstrate work across
+> interfaces, APIs and data; they are not claims of paid employment or customer adoption.
 
 ## Portfolio
 
-- Home (EN): https://davidmachado.dev/
-- Home (ES): https://davidmachado.dev/es
-- Selected work: https://davidmachado.dev/projects (ES: https://davidmachado.dev/es/projects)
-- Certifications gallery: https://davidmachado.dev/gallery (ES: https://davidmachado.dev/es/gallery)
-- About: https://davidmachado.dev/about (ES: https://davidmachado.dev/es/about)
-- CV (PDF): https://davidmachado.dev/assets/cv/david-machado-cv.pdf
+- Home: https://davidmachado.dev/ (Spanish: https://davidmachado.dev/es)
+- Projects: https://davidmachado.dev/projects
+- Learning and credentials: https://davidmachado.dev/gallery
+- About: https://davidmachado.dev/about
+- English CV: https://davidmachado.dev/assets/cv/david-machado-cv.pdf
 
-## Public systems
+## Projects with inspectable work
 
-- Zentric - Multi-Vendor Marketplace: .NET 10, Hexagonal Architecture, DDD, CQRS,
-  PostgreSQL, React 19, TypeScript, Docker, Nginx, GitHub Actions, 592 xUnit tests.
-  Live: https://zentric.me/buyer | Repo: https://github.com/D-MachadoDev/Zentric
-- Faroo - Rental Control & Reconciliation: .NET 10, React 19, TypeScript,
-  PostgreSQL, Hangfire, AWS S3, Clean Architecture, versioned SQL migrations, Docker.
-  Live: https://faroo.tech | Repo: https://github.com/D-MachadoDev/faroo
-- Negozio - Local Booking & Business Directory: React 19, TypeScript, Cloudflare Pages
-  Functions, D1 (SQLite), R2, Queues, Google OAuth HS256 JWT, Baileys WhatsApp gateway.
-  Live: https://temp-auth.react-directoriomvp.pages.dev/ (private organization repository)
+- Zentric: a marketplace where buyers can order from several independent stores.
+  Includes buyer and seller flows, stock reservations and order management.
+  Demo: https://zentric.me/buyer
+  Code: https://github.com/D-MachadoDev/Zentric
+  Project: https://davidmachado.dev/projects/zentric
+- Faroo: rental contract, charge and payment management, with receipts and unpaid balances.
+  Demo: https://faroo.tech
+  Code: https://github.com/D-MachadoDev/faroo
+  Project: https://davidmachado.dev/projects/faroo
+- NegozioApp: local business directory with owner-managed listings and photos.
+  Private repository; review the product preview rather than assuming public code access.
+  Project: https://davidmachado.dev/projects/negozio
+- ChefNutri: nutrition and meal-planning concept. Product design work, not a shipped application.
+  Project: https://davidmachado.dev/projects/chefnutri
 
-## Private case studies & active builds
+## Tools used
 
-- Traza AI - B2B Document & Dispute Reconciliation (In Construction · Q1 2027 pilot):
-  3-way matching across supplier invoices, delivery slips, and WhatsApp/PDF claims using
-  schema-constrained AI extraction with source citations paired with a deterministic
-  .NET 10 + PostgreSQL accounting validation engine.
-- ChefNutri - Gourmet Nutrition Planner: product design and hybrid AI architecture
-  keeping nutrition and shopping-list math deterministic.
-- Retail Analytics - Data Pipeline & BI: incremental ETL, star schema, Power BI
-  dashboards. Walkthrough available on request.
-
-## Certifications in progress
-
-These credentials are being studied for and have not been issued yet:
-
-- Microsoft Azure Fundamentals (AZ-900)
-- Google Data Analytics (Google / Coursera)
-- Oracle Cloud Infrastructure Foundations (OCI)
+C#, TypeScript, React, .NET, PostgreSQL, SQLite, automated tests, Git and Docker.
+Tools are listed as project context, not as a claim of seniority or professional certification.
+Credential status and available verification links are shown on the gallery page.
 
 ## Contact
 
 - Email: avidmachado@gmail.com
 - GitHub: https://github.com/D-MachadoDev
 - LinkedIn: https://www.linkedin.com/in/david-machado-94b3921a2/
-- Portfolio: https://davidmachado.dev/

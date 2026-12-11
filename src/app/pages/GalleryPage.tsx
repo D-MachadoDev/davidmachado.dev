@@ -6,10 +6,6 @@ export function GalleryPage({ language }: { language: Language }) {
   return (
     <main id="main-content" className="pb-20 pt-20 sm:pt-24">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-          {t(language, "gallery.badge")}
-        </p>
-
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
           <div className="max-w-2xl">
             <h1 className="text-balance font-sans text-[clamp(36px,5vw,60px)] font-medium leading-[0.98] tracking-[-0.04em]">
@@ -59,7 +55,7 @@ export function GalleryPage({ language }: { language: Language }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => playStardewSelect()}
-                    className="font-mono text-[10px] lowercase text-muted underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground"
+                    className="inline-flex min-h-[44px] items-center font-sans text-sm text-muted underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground"
                   >
                     {t(language, "gallery.credential")} <span aria-hidden="true">↗</span>
                   </a>

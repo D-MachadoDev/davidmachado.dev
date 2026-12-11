@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import App from "./App";
 import { GitHubActivityCard } from "./components/GitHubActivityCard";
-import { languageOrder, type Language } from "./i18n";
+import { t, languageOrder, type Language } from "./i18n";
 
 const AppComponent = App as FunctionComponent<{
 	initialPath?: string;
@@ -24,11 +24,7 @@ function stripTagsAndComments(html: string): string {
 
 describe("accessible heading spacing", () => {
 	it("renders AboutPage h1 with an inline space and without SSR comment-split whitespace", () => {
-		const expected: Record<(typeof languageOrder)[number], string> = {
-			en: "I write code so other people can keep it",
-			es: "Escribo código para que otros puedan mantenerlo",
-			pt: "Escrevo código para que outras pessoas possam mantê-lo",
-		};
+
 
 		for (const language of languageOrder) {
 			const html = renderToString(
@@ -37,7 +33,7 @@ describe("accessible heading spacing", () => {
 			const h1Inner = extractHeadingHtml(html, /<h1[^>]*>([\s\S]*?)<\/h1>/);
 
 			expect(h1Inner).not.toContain("<!-- -->");
-			expect(stripTagsAndComments(h1Inner)).toBe(expected[language]);
+			expect(stripTagsAndComments(h1Inner)).toBe(`${t(language, "about.heading")} ${t(language, "about.headingAccent")}`);
 			expect(stripTagsAndComments(h1Inner)).not.toContain("codeso");
 		}
 	});
@@ -62,11 +58,11 @@ describe("accessible heading spacing", () => {
 		}
 	});
 
-	it("renders ProjectPage section 07 architecture heading with a space after the slash", () => {
+	it("renders ProjectPage supporting heading without duplicated section numbering", () => {
 		const expected: Record<(typeof languageOrder)[number], string> = {
-			en: "07 / Architecture highlights",
-			es: "07 / Arquitectura y decisiones",
-			pt: "07 / Arquitetura e decisões",
+			en: "How it works",
+			es: "Cómo funciona",
+			pt: "Como funciona",
 		};
 
 		for (const language of languageOrder) {
@@ -76,14 +72,10 @@ describe("accessible heading spacing", () => {
 					initialLanguage: language,
 				}),
 			);
-			const h2Inner = extractHeadingHtml(
-				html,
-				/<h2[^>]*>((?:(?!<\/h2>)[\s\S])*?07(?:(?!<\/h2>)[\s\S])*?)<\/h2>/,
-			);
+			const h2Inner = extractHeadingHtml(html, /<h2[^>]*>(How it works|Cómo funciona|Como funciona)<\/h2>/);
 
 			expect(h2Inner).not.toContain("<!-- -->");
 			expect(stripTagsAndComments(h2Inner)).toBe(expected[language]);
-			expect(stripTagsAndComments(h2Inner).toUpperCase()).not.toContain("/ARCHITECTURE");
 		}
 	});
 });

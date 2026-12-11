@@ -1,9 +1,6 @@
-import { CountUp } from "../components/CountUp";
 import { GitHubActivityCard } from "../components/GitHubActivityCard";
 import { Reveal } from "../components/Reveal";
-import { TechBadgeIcon, resolveTechSpecs } from "../components/TechIcons";
 import { CV_URL } from "../data/links";
-import { projects } from "../data/projects";
 import { t, type Language, type TranslationKey } from "../i18n";
 import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { playStardewNav } from "../lib/sound";
@@ -20,7 +17,7 @@ const COMPETENCIES: { labelKey: TranslationKey; items: string[] }[] = [
   },
   {
     labelKey: "about.skillArch",
-    items: ["Hexagonal Architecture", "DDD", "CQRS", "REST APIs", "SOLID"],
+    items: ["REST APIs", "OpenAPI", "Authentication"],
   },
   {
     labelKey: "about.skillCloud",
@@ -33,17 +30,6 @@ const COMPETENCIES: { labelKey: TranslationKey; items: string[] }[] = [
   {
     labelKey: "about.skillMethods",
     items: ["xUnit", "Vitest", "Code Review", "Technical Docs"],
-  },
-  {
-    labelKey: "about.skillAI",
-    items: [
-      "LLM APIs",
-      "Prompt Engineering",
-      "Multi-agent Workflows",
-      "Claude Code",
-      "Codex",
-      "OpenCode",
-    ],
   },
 ];
 
@@ -67,35 +53,11 @@ const ARCHITECTURE_NOTES: {
 const linkClass =
   "font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground";
 
-function StatItem({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="font-mono text-3xl tabular-nums text-foreground sm:text-4xl">
-        <CountUp value={value} />
-      </p>
-      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{label}</p>
-    </div>
-  );
-}
-
 export function AboutPage({ language }: { language: Language }) {
-  const openSourceCount = projects.filter((project) => project.status === "open_source").length;
-  const liveDemoCount = projects.filter((project) => Boolean(project.link)).length;
-  const [leadStat, ...secondaryStats] = [
-    { label: t(language, "about.statProjects"), value: projects.length },
-    { label: t(language, "about.statTests"), value: 592 },
-    { label: t(language, "about.statLiveDemos"), value: liveDemoCount },
-    { label: t(language, "about.statOpenSource"), value: openSourceCount },
-  ] as const;
-
   return (
     <main id="main-content" className="pb-20 pt-24 sm:pt-28">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-          {t(language, "about.badge")}
-        </p>
-
-        <h1 className="mt-4 max-w-4xl text-balance font-sans text-[clamp(38px,6vw,72px)] font-medium leading-[1.08] tracking-[-0.045em] sm:leading-[0.98]">
+        <h1 className="mt-4 max-w-4xl text-balance font-sans text-[clamp(38px,6vw,72px)] font-medium leading-[1.08] tracking-[-0.04em] sm:leading-[0.98]">
           {`${t(language, "about.heading")} `}
           <span className="font-editorial text-[1.06em] text-accent">
             {t(language, "about.headingAccent")}
@@ -144,14 +106,6 @@ export function AboutPage({ language }: { language: Language }) {
           </div>
         </div>
 
-        <Reveal className="mt-16">
-          <div className="grid grid-cols-2 gap-6 border-y border-foreground/10 py-8 sm:grid-cols-4 sm:gap-8">
-            <StatItem label={leadStat.label} value={leadStat.value} />
-            {secondaryStats.map((stat) => (
-              <StatItem key={stat.label} label={stat.label} value={stat.value} />
-            ))}
-          </div>
-        </Reveal>
 
         <div className="mt-10 grid gap-2 border-b border-foreground/10 pb-8 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
@@ -195,10 +149,6 @@ export function AboutPage({ language }: { language: Language }) {
           </div>
         </section>
 
-        <Reveal delayMs={40}>
-          <GitHubActivityCard language={language} />
-        </Reveal>
-
         <section className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
@@ -220,31 +170,22 @@ export function AboutPage({ language }: { language: Language }) {
           </div>
         </section>
 
+        <Reveal delayMs={40}>
+          <GitHubActivityCard language={language} />
+        </Reveal>
+
         <section className="mt-16">
           <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
             {t(language, "about.competencies")}
           </h2>
           <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
             {COMPETENCIES.map((group) => {
-              const iconSpecs = resolveTechSpecs(group.items);
               return (
                 <div key={group.labelKey} className="border-t border-foreground/10 py-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                       {t(language, group.labelKey)}
                     </p>
-                    {iconSpecs.length > 0 && (
-                      <div className="flex items-center gap-1.5">
-                        {iconSpecs.map((spec) => (
-                          <TechBadgeIcon
-                            key={spec.id}
-                            id={spec.id}
-                            label={spec.label}
-                            className="h-3.5 w-3.5 opacity-80"
-                          />
-                        ))}
-                      </div>
-                    )}
                   </div>
                   <p className="mt-1.5 text-sm text-foreground/80">{group.items.join(" · ")}</p>
                 </div>

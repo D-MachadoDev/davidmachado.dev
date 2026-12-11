@@ -4,7 +4,6 @@ import { prefetchProjectGallery } from "../lib/prefetch-images";
 import { playStardewNav } from "../lib/sound";
 import { Link } from "../router";
 import { ProjectCover } from "./ProjectCover";
-import { ProjectLogo } from "./ProjectLogo";
 import { MeshStageBackdrop, ProjectThumbnailMosaic } from "./ProjectShowcase";
 
 export function ProjectNextPreview({
@@ -48,7 +47,6 @@ export function ProjectNextPreview({
 									className="relative h-full w-full opacity-95 transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
 								/>
 								<div className="absolute left-3 top-3 flex items-center gap-2">
-									<ProjectLogo projectId={project.id} accent={project.accent} size="sm" />
 									<span className="font-sans text-xs font-medium text-white drop-shadow">
 										{shortTitle}
 									</span>

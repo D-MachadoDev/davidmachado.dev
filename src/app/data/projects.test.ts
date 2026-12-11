@@ -72,12 +72,29 @@ describe("featured projects", () => {
 		}
 	});
 
-	it("backs the Zentric evidence with the documented test count", () => {
+	it("links Zentric evidence to inspectable artifacts rather than a stale count", () => {
 		const zentric = projects.find((project) => project.id === "zentric");
 
-		expect(zentric?.evidence.some((item) => item.value === "592")).toBe(true);
+		expect(zentric?.evidence.some((item) => item.value === "592")).toBe(false);
+		expect(zentric?.evidence.some((item) => item.value === "GitHub")).toBe(true);
 		expect(zentric?.tags).toContain(".NET");
 		expect(zentric?.tags).toContain("C#");
 		expect(zentric?.architectureBadge).toContain("Hexagonal");
 	});
+	it("keeps unsupported legal and performance assurances out of project copy", () => {
+		const payload = JSON.stringify(projects);
+		for (const claim of ["Ley 820", "Lei 820", "Ley 1581", "Lei 1581", "in seconds", "en segundos", "em segundos", "592"]) {
+			expect(payload).not.toContain(claim);
+		}
+	});
+
+	it("labels ChefNutri as a concept in every language", () => {
+		const concept = projects.find((project) => project.id === "chefnutri");
+		expect(concept?.inConstruction).toBe(true);
+		for (const language of languages) {
+			expect(concept?.timeline?.[language]).toBeTruthy();
+			expect(concept?.summary[language]).toMatch(/concept|conceito/i);
+		}
+	});
+
 });

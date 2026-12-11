@@ -6,7 +6,6 @@ import type {
 } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { MediaLightbox, useInspectGesture } from "./MediaLightbox";
-import { ProjectLogo } from "./ProjectLogo";
 import { Reveal } from "./Reveal";
 
 /**
@@ -282,7 +281,7 @@ export function ProjectThumbnailMosaic({
 
 			<div className="relative h-full w-full">
 				{project.previewVideo && !compact ? (
-					<div className="absolute inset-x-[6%] bottom-0 top-[10%] overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
+					<div className="absolute inset-x-[6%] bottom-0 top-[10%] flex flex-col overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
 						<WindowChrome
 							url={primary.url ?? `${project.id}.app`}
 							theme={primary.theme ?? "dark"}
@@ -290,20 +289,13 @@ export function ProjectThumbnailMosaic({
 						<video
 							src={project.previewVideo}
 							poster={primary.src}
-							autoPlay
+							controls
 							muted
 							loop
 							playsInline
 							preload="metadata"
 							aria-label={primary.alt[language]}
-							className="block aspect-[16/10] w-full object-cover object-top motion-reduce:hidden"
-						/>
-						<StageImage
-							src={primary.src}
-							alt={primary.alt[language]}
-							loading={eager ? "eager" : "lazy"}
-							priority={eager ? "high" : undefined}
-							className="hidden aspect-[16/10] w-full object-cover object-top motion-reduce:block"
+							className="block min-h-0 w-full flex-1 object-contain"
 						/>
 					</div>
 				) : (
@@ -434,7 +426,6 @@ export function CinematicHeroCollage({
 			/>
 
 			<div className="pointer-events-none absolute left-4 top-[4.75rem] z-20 inline-flex items-center gap-2.5 rounded-[14px] border border-white/20 bg-[#07090e]/92 px-2.5 py-1.5 sm:left-8 sm:top-20 sm:gap-3">
-				<ProjectLogo projectId={project.id} accent={project.accent} size="md" />
 				<span className="font-sans text-lg font-medium tracking-tight text-white sm:text-2xl">
 					{shortTitle}
 				</span>
