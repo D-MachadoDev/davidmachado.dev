@@ -100,6 +100,8 @@ export async function fetchLiveGitHubActivity(
 	}
 }
 
+const WEEK_STRIDE = 24 + 3; // Day target plus column gap.
+
 const ContributionGrid = memo(function ContributionGrid({
 	weeks,
 	busiestDate,
@@ -155,7 +157,7 @@ const ContributionGrid = memo(function ContributionGrid({
 								data-date={day.date}
 								aria-label={tooltip}
 								title={tooltip}
-								className={`appearance-none border-0 p-0 m-0 cursor-default h-[15px] w-[15px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
+								className={`appearance-none border-0 p-0 m-0 cursor-default size-[24px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
 							>
 								{count > 0 ? count : ""}
 							</button>
@@ -319,13 +321,13 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 					<div className="inline-flex min-w-max flex-col gap-1.5">
 						<div
 							className="relative h-4 font-mono text-[10px] text-muted/80"
-							style={{ width: `${weeks.length * 18 - 3}px` }}
+							style={{ width: `${weeks.length * WEEK_STRIDE - 3}px` }}
 						>
 							{markers.map((marker) => (
 								<span
 									key={`${marker.col}-${marker.label}`}
 									className="absolute top-0"
-									style={{ left: `${marker.col * 18}px` }}
+									style={{ left: `${marker.col * WEEK_STRIDE}px` }}
 								>
 									{marker.label}
 								</span>

@@ -12,3 +12,9 @@
 
 /assets/cv/*
   Cache-Control: public, max-age=86400, must-revalidate
+
+/videos/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff

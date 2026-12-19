@@ -1,9 +1,8 @@
-# David Machado - Junior Software Developer
+# David Machado - Full-stack Developer · .NET and React
 
 > Software Engineering student at Universidad Pascual Bravo in Medellín, Colombia.
-> Builds independent web applications for shopping, rental payments and local businesses.
-> Seeking internships and junior developer roles. Projects demonstrate work across
-> interfaces, APIs and data; they are not claims of paid employment or customer adoption.
+> Looking for an internship or a first developer job. My independent projects use
+> .NET, React and PostgreSQL to handle orders across stores and track rental payments.
 
 ## Portfolio
 
@@ -11,7 +10,7 @@
 - Projects: https://davidmachado.dev/projects
 - Learning and credentials: https://davidmachado.dev/gallery
 - About: https://davidmachado.dev/about
-- English CV: https://davidmachado.dev/assets/cv/david-machado-cv.pdf
+- Spanish CV: https://davidmachado.dev/assets/cv/david-machado-cv.pdf
 
 ## Projects with inspectable work
 
@@ -24,17 +23,16 @@
   Demo: https://faroo.tech
   Code: https://github.com/D-MachadoDev/faroo
   Project: https://davidmachado.dev/projects/faroo
-- NegozioApp: local business directory with owner-managed listings and photos.
-  Private repository; review the product preview rather than assuming public code access.
+- NegozioApp: local directory with appointment booking, service schedules and a calendar for business owners.
+  The source code is private. The case study includes a demo and screenshots.
   Project: https://davidmachado.dev/projects/negozio
-- ChefNutri: nutrition and meal-planning concept. Product design work, not a shipped application.
+- ChefNutri: a concept for planning weekly meals and grouping ingredients into a shopping list.
   Project: https://davidmachado.dev/projects/chefnutri
 
 ## Tools used
 
 C#, TypeScript, React, .NET, PostgreSQL, SQLite, automated tests, Git and Docker.
-Tools are listed as project context, not as a claim of seniority or professional certification.
-Credential status and available verification links are shown on the gallery page.
+The gallery lists courses in progress. These courses have no issued credentials yet.
 
 ## Contact
 

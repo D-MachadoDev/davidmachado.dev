@@ -37,4 +37,4 @@ Branch: `main` (synced and committed, pending deploy).
    `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`.
 2. Deploy updated Worker (`npx wrangler deploy`) so `/api/github` and `/api/spotify` go live on `davidmachado.dev`.
 3. Push commit `bfe19fb` to `origin/main` to activate the daily sync cron and refresh the live site with the latest activity snapshot.
-4. Reconcile email in `scripts/cv-*.html` (`davidmachado.dev07@gmail.com`) vs portfolio (`avidmachado@gmail.com`) if desired.
+4. Keep the contact address in the downloadable Spanish CV consistent with the website and both CV templates.

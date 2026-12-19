@@ -2,8 +2,8 @@ import homeSource from "./HomePage.tsx?raw";
 import aboutSource from "./AboutPage.tsx?raw";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { ProjectThumbnailMosaic } from "../components/ProjectShowcase";
+import { describe, expect, it, vi } from "vitest";
+import { ProjectThumbnailMosaic, WindowChrome } from "../components/ProjectShowcase";
 import App from "../App";
 import { projects } from "../data/projects";
 
@@ -22,18 +22,57 @@ describe("recruiter-first hierarchy", () => {
     expect(html).not.toContain("Prompt Engineering");
   });
 
-  it("never nests playable preview controls inside navigation links", () => {
-    const html = renderToStaticMarkup(createElement(App as FunctionComponent<{ initialPath: string }>, { initialPath: "/projects" }));
-    for (const anchor of html.match(/<a\b[\s\S]*?<\/a>/g) ?? []) {
-      expect(anchor).not.toContain("<video");
+  it("only declares video previews backed by public files", async () => {
+    const { statSync } = await vi.importActual<{
+      statSync(path: string): { isFile(): boolean; size: number };
+    }>("node:fs");
+    for (const { previewVideo } of projects) {
+      if (previewVideo === undefined) continue;
+      expect(previewVideo).toMatch(/^\/(?!\/)(?!.*\.\.)[^?#]+$/);
+      const file = statSync(`public${previewVideo}`);
+      expect(file.isFile()).toBe(true);
+      expect(file.size).toBeGreaterThan(0);
     }
   });
 
-  it("gives visitors native playback controls rather than forcing autoplay", () => {
-    const project = projects.find((entry) => entry.previewVideo);
-    if (!project) throw new Error("A project preview is required");
-    const html = renderToStaticMarkup(createElement(ProjectThumbnailMosaic, { project, language: "en" }));
-    expect(html).toMatch(/<video[^>]*controls=""/);
-    expect(html).not.toContain('autoplay=""');
+  it("links each static cover to its case and keeps playback outside links", () => {
+    const html = renderToStaticMarkup(createElement(App as FunctionComponent<{ initialPath: string }>, { initialPath: "/projects" }));
+    const anchors = html.match(/<a\b[\s\S]*?<\/a>/g) ?? [];
+    for (const anchor of anchors) expect(anchor).not.toMatch(/<(video|button)\b/);
+    for (const project of projects) {
+
+      const cover = anchors.find((anchor) =>
+        anchor.includes(`href="/projects/${project.id}"`) && anchor.includes("aria-label=")
+      );
+      expect(cover, project.id).toMatch(/<(img|svg)\b/);
+    }
   });
+
+  it("defers the three project previews and keeps the next case static", () => {
+    const previews = projects.filter((project) => project.previewVideo);
+    expect(previews.map(({ id }) => id)).toEqual(["zentric", "faroo", "negozio"]);
+    const html = renderToStaticMarkup(createElement(App as FunctionComponent<{ initialPath: string }>, { initialPath: "/projects" }));
+    expect(html.match(/<video\b/g)).toHaveLength(previews.length);
+    expect(html.match(/<video[^>]*poster="[^"]+"/g)).toHaveLength(previews.length);
+    expect(html).not.toMatch(/<video[^>]* (src|autoPlay|controls)=/i);
+    for (const project of previews) {
+      expect(project.previewVideo).toBe(`/videos/${project.id}-preview.mp4`);
+      const next = renderToStaticMarkup(createElement(ProjectThumbnailMosaic, { project, language: "en", compact: true }));
+      expect(next).not.toContain("<video");
+    }
+  });
+});
+
+it("keeps the desktop navigation centered without animating a translation", () => {
+  const html = renderToStaticMarkup(createElement(App as FunctionComponent<{ initialPath: string }>, { initialPath: "/projects" }));
+  const nav = html.match(/<nav[^>]*lg:flex[^>]*>/)?.[0];
+  expect(nav).toContain("2xl:inset-x-0");
+  expect(nav).not.toContain("translate");
+});
+
+it("uses high contrast labels on light and dark preview bars", () => {
+  for (const theme of ["light", "dark"] as const) {
+    const html = renderToStaticMarkup(createElement(WindowChrome, { url: "https://example.org", theme }));
+    expect(html).toContain(theme === "light" ? "text-neutral-700" : "text-neutral-400");
+  }
 });

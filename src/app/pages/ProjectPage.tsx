@@ -9,7 +9,7 @@ import {
   MeshStageBackdrop,
   ProjectFeatureShowcases,
 } from "../components/ProjectShowcase";
-import { projects, type Project } from "../data/projects";
+import { projects, projectTerm, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { trackEvent } from "../lib/analytics";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
@@ -75,7 +75,7 @@ export function ProjectPage({
         style={{ transform: "scaleX(0)" }}
       />
       <section
-        aria-label={project.title}
+        aria-label={shortTitle}
         className="relative w-full scroll-mt-20 overflow-hidden"
       >
         {project.showcase && project.showcase.length >= 3 ? (
@@ -128,7 +128,7 @@ export function ProjectPage({
             <div className="flex flex-wrap items-center gap-3">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                 {t(language, "projects.caseStudy")}{" "}
-                <span className="text-muted/40">/</span> {project.category}
+                <span className="text-muted/40">/</span> {projectTerm(project.category, language)}
               </p>
               {project.inConstruction && project.timeline && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-card px-2.5 py-0.5 font-mono text-[10px] lowercase text-accent">
@@ -138,7 +138,7 @@ export function ProjectPage({
               )}
             </div>
             <h1 className="mt-4 text-balance font-sans text-[clamp(36px,5vw,64px)] font-medium leading-[0.98] tracking-[-0.04em]">
-              {project.title}
+              {shortTitle}
             </h1>
             <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted">
               {project.summary[language]}
@@ -198,7 +198,7 @@ export function ProjectPage({
               <dt className="uppercase tracking-[0.14em] text-muted/80">
                 {t(language, "projects.role")}
               </dt>
-              <dd className="mt-1 leading-relaxed text-foreground">{project.role}</dd>
+              <dd className="mt-1 leading-relaxed text-foreground">{projectTerm(project.role, language)}</dd>
             </div>
             <div>
               <dt className="uppercase tracking-[0.14em] text-muted/80">
@@ -251,7 +251,7 @@ export function ProjectPage({
                   className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-3 last:border-b-0"
                 >
                   <dt className="text-xs leading-relaxed text-muted">{item.label[language]}</dt>
-                  <dd className="font-mono text-lg text-foreground">{item.value}</dd>
+                  <dd className="font-mono text-lg text-foreground">{projectTerm(item.value, language)}</dd>
                 </div>
               ))}
             </dl>

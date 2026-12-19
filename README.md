@@ -1,8 +1,8 @@
 # David Machado — Portfolio
 
-Personal portfolio of David Machado, a backend-focused software engineering student in
-Medellín, Colombia. The site presents three projects with inspectable evidence: public
-repositories, documented architecture decisions, and test suites.
+Personal portfolio of David Machado, a full-stack developer and software engineering student in
+Medellín, Colombia. The site presents three working projects and a meal-planning concept.
+Zentric and Faroo include source links. NegozioApp has a private repository.
 
 Live: https://davidmachado.dev/ (ES: https://davidmachado.dev/es)
 

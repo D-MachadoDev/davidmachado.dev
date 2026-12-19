@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { ProjectCover } from "../components/ProjectCover";
-import { MeshStageBackdrop, ProjectThumbnailMosaic } from "../components/ProjectShowcase";
+import { MeshStageBackdrop, ProjectPreview, ProjectThumbnailMosaic } from "../components/ProjectShowcase";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
-import { projects, type Project } from "../data/projects";
+import { projects, projectTerm, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { GMAIL_COMPOSE_URL } from "../lib/mailto";
 import { prefetchProjectCovers, prefetchProjectGallery } from "../lib/prefetch-images";
@@ -34,22 +34,23 @@ function ProjectCard({ project, language, index }: { project: Project; language:
       onFocus={() => prefetchProjectGallery(project)}
       className="grid gap-6 border-t border-foreground/10 py-8 first:border-t-0 first:pt-2 sm:gap-8 sm:py-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14 lg:py-14"
     >
-      {project.previewVideo ? (
-        <ProjectMedia project={project} language={language} eager={index === 0} />
-      ) : (
-      <Link
-        href={`/projects/${project.id}`}
-        onClick={() => playStardewNav()}
-        aria-label={`${t(language, "projects.viewCase")}: ${shortTitle}`}
-        className="group block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4"
-      >
-        <ProjectMedia project={project} language={language} eager={index === 0} />
-      </Link>
-      )}
+      <div className="relative">
+        <Link
+          href={`/projects/${project.id}`}
+          onClick={() => playStardewNav()}
+          aria-label={`${t(language, "projects.viewCase")}: ${shortTitle}`}
+          className="group block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4"
+        >
+          <ProjectMedia project={project} language={language} eager={index === 0} />
+        </Link>
+        {project.previewVideo && project.showcase?.[0] && (
+          <ProjectPreview src={project.previewVideo} poster={project.showcase[0].src} title={shortTitle} language={language} />
+        )}
+      </div>
 
       <div className="flex min-w-0 flex-col items-start">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.13em] text-muted">
-          <span>{project.role}</span>
+          <span>{projectTerm(project.role, language)}</span>
           <span aria-hidden="true" className="text-muted/40">·</span>
           <span>{project.year}</span>
           {project.inConstruction && project.timeline && <span className="text-accent">{project.timeline[language]}</span>}
@@ -61,7 +62,7 @@ function ProjectCard({ project, language, index }: { project: Project; language:
           </Link>
         </h2>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-[17px]">{project.summary[language]}</p>
-        <p className="mt-4 font-mono text-[11px] leading-relaxed text-muted/75">{visibleTags}</p>
+        <p className="mt-4 font-mono text-[11px] leading-relaxed text-muted">{visibleTags}</p>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-[11px] font-medium lowercase">
           <Link

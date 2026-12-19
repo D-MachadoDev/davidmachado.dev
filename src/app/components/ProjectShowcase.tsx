@@ -215,7 +215,7 @@ export function WindowChrome({
 			<span
 				className={
 					isLight
-						? "max-w-full truncate font-mono text-[8px] leading-none text-neutral-500 sm:text-[9px]"
+						? "max-w-full truncate font-mono text-[8px] leading-none text-neutral-700 sm:text-[9px]"
 						: "max-w-full truncate font-mono text-[8px] leading-none text-neutral-400 sm:text-[9px]"
 				}
 			>
@@ -260,6 +260,101 @@ export function ThumbnailStatusPill({
 	);
 }
 
+export function ProjectPreview({ src, poster, title, language }: {
+	src: string;
+	poster: string;
+	title: string;
+	language: Language;
+}) {
+	const ref = useRef<HTMLVideoElement>(null);
+	const [playing, setPlaying] = useState(false);
+	const [started, setStarted] = useState(false);
+	const [failed, setFailed] = useState(false);
+	const manual = useRef<boolean | null>(null);
+
+	const play = useCallback(() => {
+		const video = ref.current;
+		if (!video) return;
+		video.muted = true;
+		if (!video.hasAttribute("src")) video.src = src;
+		void video.play().catch((error: unknown) => {
+			if (error instanceof DOMException && error.name === "AbortError") return;
+			manual.current = false;
+			setPlaying(false);
+			if (video.error) setFailed(true);
+		});
+	}, [src]);
+
+	useEffect(() => {
+		const video = ref.current;
+		if (!video || failed || typeof IntersectionObserver === "undefined") return;
+		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+		let visible = false;
+		const sync = () => {
+			const allowed = manual.current ?? (!motion.matches && !connection?.saveData);
+			if (visible && !document.hidden && allowed) play();
+			else video.pause();
+		};
+		const preferencesChanged = () => {
+			if (motion.matches || connection?.saveData) manual.current = false;
+			sync();
+		};
+		const observer = new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+			sync();
+		}, { threshold: [0, 0.25] });
+		observer.observe(video);
+		document.addEventListener("visibilitychange", sync);
+		motion.addEventListener("change", preferencesChanged);
+		connection?.addEventListener("change", preferencesChanged);
+		return () => {
+			observer.disconnect();
+			document.removeEventListener("visibilitychange", sync);
+			motion.removeEventListener("change", preferencesChanged);
+			connection?.removeEventListener("change", preferencesChanged);
+			video.pause();
+		};
+	}, [failed, play]);
+
+	if (failed) return null;
+	return (
+		<>
+			<video
+				ref={ref}
+				poster={poster}
+				muted
+				loop
+				playsInline
+				preload="none"
+				tabIndex={-1}
+				aria-hidden="true"
+				onPlaying={() => {
+					setStarted(true);
+					setPlaying(true);
+				}}
+				onPause={() => setPlaying(false)}
+				onError={() => setFailed(true)}
+				className={`pointer-events-none absolute inset-0 size-full rounded-2xl bg-[#07090e] object-contain ${started ? "opacity-100" : "opacity-0"}`}
+			/>
+			<button
+				type="button"
+				aria-label={`${t(language, playing ? "projects.pausePreview" : "projects.playPreview")}: ${title}`}
+				className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-full bg-black/80 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+				onClick={() => {
+					manual.current = !playing;
+					if (playing) ref.current?.pause();
+					else play();
+				}}
+			>
+				<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+					<path d={playing ? "M4 2h3v14H4zM11 2h3v14h-3z" : "M4 2v14l12-7z"} />
+				</svg>
+			</button>
+		</>
+	);
+}
+
 export function ProjectThumbnailMosaic({
 	project,
 	language,
@@ -280,61 +375,38 @@ export function ProjectThumbnailMosaic({
 			<MeshStageBackdrop accent={project.accent} />
 
 			<div className="relative h-full w-full">
-				{project.previewVideo && !compact ? (
-					<div className="absolute inset-x-[6%] bottom-0 top-[10%] flex flex-col overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
+				<div
+					className={
+						compact
+							? "absolute inset-x-3 bottom-0 top-3 overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-2xl"
+							: "absolute left-[7%] top-[12%] w-[94%] overflow-hidden rounded-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.02] sm:left-[10%] sm:top-[12%]"
+					}
+				>
+					<WindowChrome
+						url={primary.url ?? `${project.id}.app`}
+						theme={primary.theme ?? "dark"}
+					/>
+					<StageImage
+						src={primary.src}
+						alt={primary.alt[language]}
+						loading={eager ? "eager" : "lazy"}
+						priority={eager ? "high" : undefined}
+						className="block aspect-[16/10] w-full object-cover object-top"
+					/>
+				</div>
+				{secondary && (
+					<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-2 sm:bottom-5 sm:right-5 sm:w-[54%]">
 						<WindowChrome
-							url={primary.url ?? `${project.id}.app`}
-							theme={primary.theme ?? "dark"}
+							url={secondary.url ?? `${project.id}.app`}
+							theme={secondary.theme ?? "light"}
 						/>
-						<video
-							src={project.previewVideo}
-							poster={primary.src}
-							controls
-							muted
-							loop
-							playsInline
-							preload="metadata"
-							aria-label={primary.alt[language]}
-							className="block min-h-0 w-full flex-1 object-contain"
+						<StageImage
+							src={secondary.src}
+							alt={secondary.alt[language]}
+							loading={eager ? "eager" : "lazy"}
+							className="block aspect-[16/10] w-full object-cover object-top"
 						/>
 					</div>
-				) : (
-					<>
-						<div
-							className={
-								compact
-									? "absolute inset-x-3 bottom-0 top-3 overflow-hidden rounded-t-lg border border-white/15 bg-[#0e1118] shadow-2xl"
-									: "absolute left-[7%] top-[12%] w-[94%] overflow-hidden rounded-lg border border-white/15 bg-[#0e1118] shadow-[0_32px_85px_-14px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.02] sm:left-[10%] sm:top-[12%]"
-							}
-						>
-							<WindowChrome
-								url={primary.url ?? `${project.id}.app`}
-								theme={primary.theme ?? "dark"}
-							/>
-							<StageImage
-								src={primary.src}
-								alt={primary.alt[language]}
-								loading={eager ? "eager" : "lazy"}
-								priority={eager ? "high" : undefined}
-								className="block aspect-[16/10] w-full object-cover object-top"
-							/>
-						</div>
-
-						{secondary && (
-							<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-2 sm:bottom-5 sm:right-5 sm:w-[54%]">
-								<WindowChrome
-									url={secondary.url ?? `${project.id}.app`}
-									theme={secondary.theme ?? "light"}
-								/>
-								<StageImage
-									src={secondary.src}
-									alt={secondary.alt[language]}
-									loading={eager ? "eager" : "lazy"}
-									className="block aspect-[16/10] w-full object-cover object-top"
-								/>
-							</div>
-						)}
-					</>
 				)}
 			</div>
 		</div>
