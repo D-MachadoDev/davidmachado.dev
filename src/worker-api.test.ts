@@ -223,3 +223,62 @@ describe("worker API routes", () => {
 		}
 	});
 });
+
+describe("upstream resilience", () => {
+	beforeEach(() => resetSpotifyTokenCache());
+	const env = { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "secret", SPOTIFY_REFRESH_TOKEN: "refresh" };
+	it.each(["currently-playing", "recently-played"])("refreshes once when %s returns 401", async (failedRoute) => {
+		let tokens = 0;
+		const auth: string[] = [];
+		let rejected = false;
+		const mockFetch: typeof fetch = async (input, init) => {
+			const url = String(input);
+			if (url.includes("accounts.spotify.com")) return Response.json({ access_token: `token-${++tokens}` });
+			const authorization = new Headers(init?.headers).get("Authorization") ?? "";
+			auth.push(authorization);
+			if (url.includes(failedRoute) && !rejected) { rejected = true; return new Response(null, { status: 401 }); }
+			if (url.includes("currently-playing")) return new Response(null, { status: 204 });
+			return Response.json({ items: [{ track: { name: "Example" } }] });
+		};
+		const response = await handleSpotifyRequest(env, mockFetch);
+		expect((await response.json()).status).toBe("last_played");
+		expect(tokens).toBe(2);
+		const firstNew = auth.indexOf("Bearer token-2");
+		expect(firstNew).toBeGreaterThan(-1);
+		expect(auth.slice(firstNew)).not.toContain("Bearer token-1");
+	});
+	it("stops after a second 401", async () => {
+		let tokens = 0;
+		let requests = 0;
+		const mockFetch: typeof fetch = async (input) => {
+			if (String(input).includes("accounts.spotify.com")) return Response.json({ access_token: `token-${++tokens}` });
+			requests++;
+			return new Response(null, { status: 401 });
+		};
+		const response = await handleSpotifyRequest(env, mockFetch);
+		expect((await response.json()).status).toBe("unavailable");
+		expect(tokens).toBe(2);
+		expect(requests).toBe(2);
+	});
+	it("bounds a stalled GitHub response body", async () => {
+		vi.useFakeTimers();
+		try {
+			const mockFetch: typeof fetch = async () => new Response(new ReadableStream({ start() {} }));
+			const promise = handleGitHubRequest({}, mockFetch);
+			await vi.advanceTimersByTimeAsync(15_000);
+			expect((await promise).status).toBe(502);
+		} finally { vi.useRealTimers(); }
+	});
+	it.each(["github", "spotify"])("bounds a stalled %s upstream", async (provider) => {
+		vi.useFakeTimers();
+		try {
+			const stalled: typeof fetch = async (_input, init) => new Promise((_resolve, reject) => {
+				init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+			});
+			const promise = provider === "github" ? handleGitHubRequest({}, stalled) : handleSpotifyRequest(env, stalled);
+			await vi.advanceTimersByTimeAsync(15_000);
+			const response = await promise;
+			expect(response.status).toBe(provider === "github" ? 502 : 200);
+		} finally { vi.useRealTimers(); }
+	});
+});

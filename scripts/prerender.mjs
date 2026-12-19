@@ -52,6 +52,12 @@ try {
 	});
 	await writeFile(join(dist, "404.html"), notFoundHtml, "utf8");
 
+	const spanishNotFound = applySeoToHtml(template, getSeoMetadata({ name: "notFound" }, "es"), {
+		ssrHtml: renderToString(createElement(App, { initialPath: "/es/404", initialLanguage: "es" })),
+	});
+	await mkdir(join(dist, "es"), { recursive: true });
+	await writeFile(join(dist, "es", "404.html"), spanishNotFound, "utf8");
+
 	await writeFile(join(dist, "sitemap.xml"), buildSitemapXml(), "utf8");
 
 	console.log(

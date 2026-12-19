@@ -49,6 +49,21 @@ interface CachedSpotifyToken {
 }
 
 let cachedSpotifyToken: CachedSpotifyToken | null = null;
+const UPSTREAM_TIMEOUT_MS = 8_000;
+
+async function fetchWithTimeout(fetchImpl: typeof fetch, input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			fetchImpl(input, { ...init, signal: controller.signal }),
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(() => { controller.abort(); reject(new Error("Upstream timeout")); }, UPSTREAM_TIMEOUT_MS);
+			}),
+		]);
+	} finally { if (timer !== undefined) clearTimeout(timer); }
+}
+
 
 export function resetSpotifyTokenCache(): void {
 	cachedSpotifyToken = null;
@@ -93,8 +108,20 @@ function mapSpotifyTrack(
 	};
 }
 
+async function readResponseText(response: Response): Promise<string> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			response.text(),
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(() => reject(new Error("Upstream body timeout")), UPSTREAM_TIMEOUT_MS);
+			}),
+		]);
+	} finally { if (timer !== undefined) clearTimeout(timer); }
+}
+
 async function safeParseJson(response: Response): Promise<unknown> {
-	const text = await response.text();
+	const text = await readResponseText(response);
 	if (!text) return null;
 	try {
 		return JSON.parse(text);
@@ -130,7 +157,7 @@ async function getSpotifyAccessToken(
 		refresh_token: refreshToken,
 	});
 
-	const res = await fetchImpl("https://accounts.spotify.com/api/token", {
+	const res = await fetchWithTimeout(fetchImpl, "https://accounts.spotify.com/api/token", {
 		method: "POST",
 		headers: {
 			Authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
@@ -171,7 +198,7 @@ export async function handleGitHubRequest(
 ): Promise<Response> {
 	const username = env.GITHUB_USERNAME?.trim() || DEFAULT_GITHUB_USERNAME;
 	try {
-		const res = await fetchImpl(
+		const res = await fetchWithTimeout(fetchImpl,
 			`https://github.com/users/${encodeURIComponent(username)}/contributions`,
 			{
 				headers: {
@@ -185,7 +212,7 @@ export async function handleGitHubRequest(
 			return jsonResponse({ error: `GitHub returned ${res.status}` }, 502, "no-store");
 		}
 
-		const html = await res.text();
+		const html = await readResponseText(res);
 		const snapshot = parseGitHubContributionsHtml(html, username);
 		if (snapshot.weeks.length === 0) {
 			return jsonResponse({ error: "Parsed 0 contribution weeks" }, 502, "no-store");
@@ -208,50 +235,45 @@ export async function handleSpotifyRequest(
 	const unavailable: SpotifyTrackPayload = { status: "unavailable", isPlaying: false };
 
 	try {
-		const token = await getSpotifyAccessToken(env, fetchImpl);
+		let token = await getSpotifyAccessToken(env, fetchImpl);
 		if (!token) {
 			return jsonResponse(unavailable, 200, "no-store");
 		}
 
-		const currentRes = await fetchImpl(
-			"https://api.spotify.com/v1/me/player/currently-playing",
-			{
-				headers: { Authorization: `Bearer ${token}` },
-			},
-		);
-
-		if (currentRes.status === 401) {
-			resetSpotifyTokenCache();
-		} else if (currentRes.status === 200) {
-			const current = (await safeParseJson(currentRes)) as {
-				is_playing?: boolean;
-				item?: SpotifyTrackRaw;
-			} | null;
-			if (current?.item) {
-				const mapped = mapSpotifyTrack(current.item, Boolean(current.is_playing));
-				if (mapped) {
-					return jsonResponse(mapped, 200, "public, max-age=15, s-maxage=15");
+		let refreshed = false;
+		const spotifyFetch = async (url: string): Promise<Response | null> => {
+			let response = await fetchWithTimeout(fetchImpl, url, { headers: { Authorization: `Bearer ${token}` } });
+			if (response.status === 401) {
+				const rejectedToken = token;
+				if (cachedSpotifyToken?.token === rejectedToken) resetSpotifyTokenCache();
+				if (refreshed) return null;
+				refreshed = true;
+				token = await getSpotifyAccessToken(env, fetchImpl);
+				if (!token || token === rejectedToken) return null;
+				response = await fetchWithTimeout(fetchImpl, url, { headers: { Authorization: `Bearer ${token}` } });
+				if (response.status === 401) {
+					if (cachedSpotifyToken?.token === token) resetSpotifyTokenCache();
+					return null;
 				}
 			}
+			return response;
+		};
+		const currentRes = await spotifyFetch("https://api.spotify.com/v1/me/player/currently-playing");
+		if (!currentRes) return jsonResponse(unavailable, 200, "no-store");
+		if (currentRes.status === 200) {
+			const current = (await safeParseJson(currentRes)) as { is_playing?: boolean; item?: SpotifyTrackRaw } | null;
+			if (current?.item) {
+				const mapped = mapSpotifyTrack(current.item, Boolean(current.is_playing));
+				if (mapped) return jsonResponse(mapped, 200, "public, max-age=15, s-maxage=15");
+			}
 		}
-
-		const recentRes = await fetchImpl(
-			"https://api.spotify.com/v1/me/player/recently-played?limit=1",
-			{
-				headers: { Authorization: `Bearer ${token}` },
-			},
-		);
-
-		if (recentRes.ok) {
-			const recent = (await safeParseJson(recentRes)) as {
-				items?: { track?: SpotifyTrackRaw; played_at?: string }[];
-			} | null;
+		const recentRes = await spotifyFetch("https://api.spotify.com/v1/me/player/recently-played?limit=1");
+		if (recentRes?.ok) {
+			const recent = (await safeParseJson(recentRes)) as { items?: { track?: SpotifyTrackRaw; played_at?: string }[] } | null;
 			const first = recent?.items?.[0];
 			if (first?.track) {
 				const mapped = mapSpotifyTrack(first.track, false, first.played_at ?? null);
-				if (mapped) {
-					return jsonResponse(mapped, 200, "public, max-age=60, s-maxage=60");
-				}
+				if (mapped) return jsonResponse(mapped, 200, "public, max-age=60, s-maxage=60");
 			}
 		}
 

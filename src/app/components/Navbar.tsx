@@ -206,7 +206,7 @@ export function Navbar({
 
         <nav
           aria-label={t(language, "a11y.primaryNav")}
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex"
+          className="hidden items-center gap-4 lg:flex xl:gap-6 2xl:absolute 2xl:inset-x-0 2xl:mx-auto 2xl:w-fit transition-none"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(route, item);

@@ -68,18 +68,19 @@ export interface Project {
 export const projects: Project[] = [
 	{
 		id: "zentric",
+		previewVideo: "/videos/zentric-preview.mp4",
 		title: "Zentric — One cart, many stores",
 		category: "Marketplace",
 		role: "Developer",
 		summary: {
-			en: "One checkout for several independent stores, with each seller still managing their own stock and deliveries.",
-			es: "Marketplace donde una persona puede comprar a varios comercios en un solo pedido, mientras cada vendedor controla su inventario y sus entregas.",
-			pt: "Uma compra para várias lojas independentes, enquanto cada lojista mantém o controle do estoque e das entregas.",
+			en: "Order from several stores in one checkout. Each seller sees their part of the order and manages their own inventory and deliveries.",
+			es: "Un solo pedido reúne productos de varias tiendas. Cada vendedor recibe su parte y gestiona su inventario y sus entregas.",
+			pt: "Um único pedido reúne produtos de várias lojas. Cada lojista recebe a sua parte e gerencia o estoque e as entregas.",
 		},
 		description: {
-			en: "Buying from several stores creates separate orders, stock checks, and deliveries. I built a shared cart and role-specific workspaces for buyers, sellers, and delivery teams. The public repository lets you inspect the order rules, tests, and deployment setup; the screenshots below show the buying flow.",
-			es: "Comprar en varios comercios implica separar pedidos, revisar existencias y coordinar entregas. Construí un carrito compartido y paneles para compradores, vendedores y equipos de entrega. El repositorio público permite revisar las reglas de pedidos, las pruebas y la configuración de despliegue; las capturas muestran el recorrido de compra.",
-			pt: "Comprar em várias lojas exige separar pedidos, conferir estoque e coordenar entregas. Construí um carrinho compartilhado e painéis para compradores, vendedores e equipes de entrega. O repositório público permite consultar as regras dos pedidos, os testes e a configuração de implantação; as capturas mostram o fluxo de compra.",
+			en: "How do you keep checkout simple when several stores need to fulfill the order? I built a shared cart that reserves stock while the buyer pays. Zentric then splits the order by seller so each store can prepare its own delivery. The order rules and tests are public on GitHub.",
+			es: "¿Cómo hacer una sola compra si cada tienda prepara su envío? Construí un carrito que reserva las unidades mientras el comprador paga. Zentric divide el pedido por vendedor para que cada tienda pueda preparar su entrega. Las reglas del pedido y sus pruebas están en GitHub.",
+			pt: "Como fazer uma única compra se cada loja prepara a própria entrega? Criei um carrinho que reserva os itens durante o pagamento. O Zentric separa o pedido por lojista para que cada loja organize a entrega. As regras do pedido e os testes estão no GitHub.",
 		},
 		architectureHighlights: {
 			en: [
@@ -118,7 +119,6 @@ export const projects: Project[] = [
 		tags: [".NET", "C#", "React 19", "TypeScript", "PostgreSQL", "Docker", "Nginx", "CI/CD"],
 		link: "https://zentric.me/buyer",
 		github: "https://github.com/D-MachadoDev/Zentric",
-		previewVideo: "/videos/zentric-preview.mp4",
 		license: "MIT",
 		showcase: [
 			{
@@ -132,7 +132,7 @@ export const projects: Project[] = [
 				},
 				caption: {
 					en: "Storefront & Category Discovery (Dark Mode), live on zentric.me with Neon PostgreSQL",
-					es: "Vitrina y Exploración por Categorías (Modo Oscuro), en vivo en zentric.me con Neon PostgreSQL",
+					es: "Explorar categorías en el catálogo oscuro",
 					pt: "Vitrine e Categorias (Modo Escuro), ao vivo em zentric.me com Neon PostgreSQL",
 				},
 			},
@@ -147,7 +147,7 @@ export const projects: Project[] = [
 				},
 				caption: {
 					en: "Transactional Cart & 15-Minute Warehouse Reservation",
-					es: "Carrito Transaccional y Reserva de Stock por 15 Minutos",
+					es: "Carrito y reserva temporal de inventario",
 					pt: "Carrinho Transacional e Reserva de Estoque por 15 Minutos",
 				},
 			},
@@ -354,18 +354,19 @@ export const projects: Project[] = [
 	},
 	{
 		id: "faroo",
+		previewVideo: "/videos/faroo-preview.mp4",
 		title: "Faroo — Rental Control & Reconciliation",
 		category: "Rental management",
 		role: "Developer",
 		summary: {
-			en: "Rental directory in Medellín and management workspace for independent landlords to list properties, organize contracts, and track rent payments.",
-			es: "Directorio y plataforma de arriendos en Medellín para publicar inmuebles, organizar contratos y seguir los pagos desde un solo lugar.",
-			pt: "Diretório de aluguéis em Medellín e painel para proprietários independentes: publique imóveis, organize contratos e acompanhe pagamentos.",
+			en: "Owners can list rental properties, schedule rent charges and see what each tenant still owes after a partial payment.",
+			es: "Los propietarios pueden publicar inmuebles en arriendo, programar cobros y ver cuánto queda por pagar después de cada abono.",
+			pt: "Proprietários podem anunciar imóveis para alugar, programar cobranças e conferir o saldo de cada contrato após um pagamento parcial.",
 		},
 		description: {
-			en: "Faroo brings property listings, rental contracts, and payment records into one workspace for independent landlords. I built the public directory and the owner dashboard, including scheduled charges and receipt review. The public repository and the screens below show how the rental workflow is organized.",
-			es: "Faroo reúne publicaciones de inmuebles, contratos y registros de pago en un espacio para propietarios independientes. Construí el directorio público y el panel del propietario, con cobros programados y revisión de comprobantes. El repositorio público y las capturas muestran cómo está organizado el seguimiento de los arriendos.",
-			pt: "Faroo reúne anúncios de imóveis, contratos e registros de pagamento em um espaço para proprietários independentes. Construí o diretório público e o painel do proprietário, com cobranças programadas e revisão de comprovantes. O repositório público e as capturas mostram como o acompanhamento dos aluguéis está organizado.",
+			en: "A rent charge can have several payments. I built a dashboard that shows charges, payments and receipts together so the owner can check the outstanding balance. People looking for a home can browse listings in the public directory. The code is on GitHub.",
+			es: "Un cobro de arriendo puede pagarse en varios abonos. Construí un panel que reúne cobros, abonos y comprobantes por contrato para que el propietario pueda revisar el saldo. Quien busca vivienda puede consultar los inmuebles en el directorio público. El código está en GitHub.",
+			pt: "Uma cobrança de aluguel pode ser paga em várias parcelas. Criei um painel que reúne cobranças, pagamentos e comprovantes por contrato para que o proprietário confira o saldo. Quem procura um imóvel pode consultar os anúncios no diretório público. O código está no GitHub.",
 		},
 		architectureHighlights: {
 			en: [
@@ -404,7 +405,6 @@ export const projects: Project[] = [
 		tags: [".NET 10", "React 19", "TypeScript", "PostgreSQL", "Hangfire", "AWS S3", "Docker"],
 		link: "https://faroo.tech",
 		github: "https://github.com/D-MachadoDev/faroo",
-		previewVideo: "/videos/faroo-preview.mp4",
 		license: "MIT",
 		showcase: [
 			{
@@ -418,7 +418,7 @@ export const projects: Project[] = [
 				},
 				caption: {
 					en: "Owner Dashboard & Chromatic Arrears Traffic Light",
-					es: "Dashboard de Propietario y Semáforo Cromático de Mora",
+					es: "Cobros vencidos y saldos por contrato",
 					pt: "Painel do Proprietário e Semáforo Cromático",
 				},
 			},
@@ -662,18 +662,19 @@ export const projects: Project[] = [
 	},
 	{
 		id: "negozio",
+		previewVideo: "/videos/negozio-preview.mp4",
 		title: "NegozioApp — Local Booking & Business Directory",
 		category: "Appointment booking",
 		role: "Developer",
 		summary: {
-			en: "A local business directory where customers choose an appointment and owners manage their services and daily schedule.",
-			es: "Directorio de negocios locales donde los clientes eligen una cita y cada propietario organiza sus servicios y su agenda.",
-			pt: "Diretório de negócios locais onde clientes escolhem um horário e proprietários organizam serviços e agenda.",
+			en: "Find a local business, choose a service and book an available time. Owners manage appointments and walk-ins on the same calendar. The code is private.",
+			es: "Busca un negocio, elige un servicio y reserva una cita. El negocio organiza las citas y las visitas sin reserva en una misma agenda. El código es privado.",
+			pt: "Encontre um estabelecimento, escolha um serviço e agende um horário. O negócio organiza os agendamentos e os atendimentos por ordem de chegada na mesma agenda. O código é privado.",
 		},
 		description: {
-			en: "NegozioApp connects a local business directory with appointment booking. I built the customer search and booking flow, plus an owner workspace for services, appointments, and walk-ins. The source code is private; the demo and screenshots below show the interface and its main workflows.",
-			es: "NegozioApp conecta un directorio de negocios locales con la reserva de citas. Construí la búsqueda y el recorrido de reserva, además de un panel para gestionar servicios, citas y atenciones sin reserva. El código es privado; la demo y las capturas muestran la interfaz y sus recorridos principales.",
-			pt: "NegozioApp conecta um diretório de negócios locais ao agendamento de serviços. Construí a busca e o fluxo de reserva, além de um painel para gerenciar serviços, agendamentos e atendimentos sem reserva. O código é privado; a demonstração e as capturas mostram a interface e seus principais fluxos.",
+			en: "A haircut and a longer treatment need different time slots. I built a booking flow that checks service duration against opening hours. Owners can change services and review the day’s appointments. The demo and screenshots show both sides of the booking process.",
+			es: "Un corte de pelo y un tratamiento más largo necesitan tiempos distintos. Diseñé la reserva para mostrar horarios según la duración del servicio y la jornada del negocio. El propietario puede actualizar sus servicios y consultar las citas del día. Las capturas muestran ambos recorridos.",
+			pt: "Um corte de cabelo e um tratamento mais longo exigem tempos diferentes. Criei um fluxo de agendamento que considera a duração do serviço e o horário de funcionamento. O proprietário pode atualizar os serviços e consultar os agendamentos do dia. As capturas mostram os dois percursos.",
 		},
 		architectureHighlights: {
 			en: [
@@ -683,7 +684,7 @@ export const projects: Project[] = [
 			],
 			es: [
 				"Calcular citas disponibles según horario del negocio, duración del servicio y antelación mínima.",
-				"Usar una regla de unicidad en la base de datos para rechazar reservas que coincidan en un turno.",
+				"Impedir que dos personas reserven el mismo turno con una restricción en la base de datos.",
 				"Enviar confirmaciones mediante una cola separada de la reserva; la entrega depende del proveedor externo.",
 			],
 			pt: [
@@ -719,7 +720,6 @@ export const projects: Project[] = [
 			"WhatsApp",
 		],
 		link: "https://temp-auth.react-directoriomvp.pages.dev/",
-		previewVideo: "/videos/negozio-preview.mp4",
 		showcase: [
 			{
 				src: "/images/negozio/negozio-dashboard.webp",
@@ -807,7 +807,7 @@ export const projects: Project[] = [
 				},
 				caption: {
 					en: "Category Explorer & Verified Local Businesses",
-					es: "Categorías Especializadas y Negocios Verificados",
+					es: "Categorías y negocios destacados",
 					pt: "Categorias Especializadas e Negócios Verificados",
 				},
 			},
@@ -822,7 +822,7 @@ export const projects: Project[] = [
 				},
 				caption: {
 					en: "Owner Onboarding & Google OAuth (HS256 JWT)",
-					es: "Acceso de Negocios con Google OAuth (JWT HS256)",
+					es: "Acceso del negocio con Google",
 					pt: "Acesso de Negócios com Google OAuth (JWT HS256)",
 				},
 			},
@@ -993,14 +993,14 @@ export const projects: Project[] = [
 		category: "Product concept",
 		role: "Product concept author",
 		summary: {
-			en: "A meal-planning concept exploring how recipes, nutrition targets, and a shared shopping list could work together.",
-			es: "Concepto de planificación de comidas que explora cómo combinar recetas, metas nutricionales y una lista de compras compartida.",
-			pt: "Conceito de planejamento de refeições que explora como combinar receitas, metas nutricionais e uma lista de compras compartilhada.",
+			en: "A meal-planning concept that turns a week of recipes into one shared shopping list.",
+			es: "Concepto para planear las comidas de la semana y reunir los ingredientes de varias recetas en una lista de compras compartida.",
+			pt: "Conceito para planejar as refeições da semana e reunir os ingredientes de várias receitas em uma lista de compras compartilhada.",
 		},
 		description: {
-			en: "ChefNutri is a product concept, not a released application. The proposal connects recipe selection to a weekly meal plan and a shopping list that groups shared ingredients. Nutrition and budget calculations would use structured data; recipe interpretation would be a separate assisted step. The implementation and price data sources remain to be validated.",
-			es: "ChefNutri es un concepto de producto, no una aplicación publicada. La propuesta conecta la elección de recetas con un plan semanal y una lista de compras que agrupa ingredientes repetidos. Los cálculos nutricionales y de presupuesto usarían datos estructurados; la interpretación de recetas sería un paso asistido aparte. La implementación y las fuentes de precios todavía deben validarse.",
-			pt: "ChefNutri é um conceito de produto, não um aplicativo lançado. A proposta conecta a escolha de receitas a um plano semanal e a uma lista de compras que agrupa ingredientes repetidos. Os cálculos nutricionais e de orçamento usariam dados estruturados; a interpretação de receitas seria uma etapa assistida separada. A implementação e as fontes de preços ainda precisam ser validadas.",
+			en: "When several recipes call for the same ingredient, how much should you buy? I sketched a flow that combines quantities across a weekly menu. The idea still needs reliable price and nutrition data. There is no published app.",
+			es: "Si varias recetas llevan el mismo ingrediente, ¿cuánto hay que comprar? Propuse sumar las cantidades de todo el menú semanal. Aún falta validar las fuentes de precios y datos nutricionales. Es una propuesta de diseño sin aplicación publicada.",
+			pt: "Se várias receitas usam o mesmo ingrediente, quanto comprar? Propus somar as quantidades do cardápio semanal. Ainda preciso validar as fontes de preços e dados nutricionais. É uma proposta de design sem aplicativo publicado.",
 		},
 		architectureHighlights: {
 			en: [
@@ -1027,7 +1027,7 @@ export const projects: Project[] = [
 			} },
 			{ value: "Flow", label: {
 				en: "planned meal workflow",
-				es: "recorrido de comidas propuesto",
+				es: "planificación semanal",
 				pt: "fluxo de refeições proposto",
 			} },
 			{ value: "Design", label: {
@@ -1043,3 +1043,20 @@ export const projects: Project[] = [
 		architectureBadge: "Product design + hybrid AI",
 	},
 ];
+
+const projectTerms: Record<string, Record<"es" | "pt", string>> = {
+	Developer: { es: "Desarrollador", pt: "Desenvolvedor" },
+	"Product concept author": { es: "Diseño de producto", pt: "Design de produto" },
+	"Rental management": { es: "Arriendos y cobros", pt: "Aluguéis e cobranças" },
+	"Appointment booking": { es: "Reserva de citas", pt: "Agendamento de serviços" },
+	"Product concept": { es: "Planificación de comidas", pt: "Planejamento de refeições" },
+	Screens: { es: "Capturas", pt: "Telas" },
+	Private: { es: "Privado", pt: "Privado" },
+	Concept: { es: "Concepto", pt: "Conceito" },
+	Flow: { es: "Recorrido", pt: "Fluxo" },
+	Design: { es: "Diseño", pt: "Design" },
+};
+
+export function projectTerm(value: string, language: Language): string {
+	return language === "en" ? value : projectTerms[value]?.[language] ?? value;
+}

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>David Machado — Junior Software Developer</title>
+    <title>David Machado — Full-Stack Developer</title>
     <style>
       @page { size: A4; margin: 0; }
       * { box-sizing: border-box; }
@@ -10,142 +10,143 @@
       body {
         color: #111827;
         font-family: "Segoe UI", Calibri, Arial, sans-serif;
-        font-size: 10pt;
-        line-height: 1.38;
+        font-size: 9.4pt;
+        line-height: 1.34;
       }
       .page {
         width: 210mm;
         min-height: 297mm;
-        padding: 13mm 15mm 12mm;
+        padding: 10mm 13mm 9mm;
       }
-      header { border-bottom: 2px solid #111827; padding-bottom: 8px; }
+      header { border-bottom: 2px solid #0f172a; padding-bottom: 6px; }
       h1 {
         margin: 0;
-        font-size: 21pt;
-        letter-spacing: -0.5px;
+        font-size: 19pt;
+        letter-spacing: -0.4px;
         font-weight: 700;
       }
       .title {
-        margin-top: 3px;
-        font-size: 11.5pt;
+        margin-top: 2px;
+        font-size: 10.6pt;
         font-weight: 600;
-        color: #1d4ed8;
+        color: #1e3a8a;
       }
       .contact {
-        margin-top: 6px;
-        font-size: 8.4pt;
+        margin-top: 4px;
+        font-size: 8.2pt;
         color: #374151;
+        line-height: 1.45;
       }
-      .contact span + span::before { content: "  ·  "; color: #9ca3af; }
+      .contact span + span::before { content: " | "; color: #9ca3af; }
       a { color: inherit; text-decoration: none; }
       h2 {
-        margin: 13px 0 5px;
-        font-size: 9pt;
-        letter-spacing: 1.4px;
+        margin: 7px 0 2px;
+        font-size: 8.5pt;
+        letter-spacing: 1.2px;
         text-transform: uppercase;
-        color: #1d4ed8;
+        color: #1e3a8a;
         border-bottom: 1px solid #d1d5db;
-        padding-bottom: 3px;
+        padding-bottom: 2px;
       }
       p { margin: 0; }
-      .role-line {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 12px;
-      }
-      .role-line strong { font-size: 10.6pt; }
-      .role-line em { font-style: normal; color: #4b5563; font-size: 9pt; }
+      .role-line strong { font-size: 9.9pt; }
+      .role-line em { font-style: normal; color: #374151; font-size: 8.8pt; }
       .muted { color: #4b5563; }
-      ul { margin: 4px 0 0; padding-left: 16px; }
-      li { margin-bottom: 3px; }
-      .item { margin-bottom: 7px; }
+      ul { margin: 2px 0 0; padding-left: 15px; }
+      li { margin-bottom: 1.4px; }
+      .item { margin-bottom: 5px; }
       .item:last-child { margin-bottom: 0; }
-      .skills p { margin-bottom: 3px; }
-      .skills strong { display: inline-block; min-width: 92px; }
-      .two-col { display: flex; gap: 18px; }
-      .two-col > div { flex: 1; }
+      .skills p { display: flex; gap: 8px; margin-bottom: 1.4px; }
+      .skills strong { flex: 0 0 122px; }
+      .skills span { flex: 1; min-width: 0; }
+      .proj { margin-bottom: 5px; }
+      .proj:last-child { margin-bottom: 0; }
+      .proj .name { font-size: 9.6pt; font-weight: 700; }
+      .proj .stack { font-size: 8.4pt; color: #1e3a8a; }
+      .evidence { font-size: 8.4pt; color: #374151; margin-top: 1px; }
     </style>
   </head>
   <body>
     <div class="page">
       <header>
         <h1>David Alexander Machado Alzate</h1>
-        <div class="title">Junior Software Developer</div>
+        <div class="title">Full-Stack Developer · .NET &amp; React | Software Engineering Student</div>
         <div class="contact">
-          <span>Medellín, Colombia · UTC-5</span>
+          <span>Medellín, Colombia</span>
           <span><a href="mailto:avidmachado@gmail.com">avidmachado@gmail.com</a></span>
-          <span><a href="https://davidmachado.dev/">davidmachado.dev</a></span>
-          <span><a href="https://github.com/D-MachadoDev">github.com/D-MachadoDev</a></span>
-          <span><a href="https://www.linkedin.com/in/david-machado-94b3921a2/">linkedin.com/in/david-machado-94b3921a2</a></span>
+          <span>Portfolio: <a href="https://davidmachado.dev/">davidmachado.dev</a></span>
+          <span>GitHub: <a href="https://github.com/D-MachadoDev">github.com/D-MachadoDev</a></span>
+          <span>LinkedIn: <a href="https://www.linkedin.com/in/david-machado-94b3921a2/">linkedin.com/in/david-machado-94b3921a2</a></span>
         </div>
       </header>
 
       <h2>Profile</h2>
       <p>
-        Software Engineering student at Universidad Pascual Bravo seeking an internship
-        or junior developer role. I build independent web applications for shopping,
-        rental payments and local businesses, connecting user interfaces with APIs and
-        stored data. My portfolio includes product demos and public code for review.
-        I want to contribute to a team and develop my skills through code review and
-        maintaining software with other developers.
+        Software Engineering student at Universidad Pascual Bravo (final semester; expected
+        graduation in 2026) and full-stack developer. I build end-to-end web applications:
+        React and TypeScript interfaces, .NET APIs, PostgreSQL data models, and Docker/CI
+        deployment. My independent projects include a multi-seller marketplace, a rental
+        management platform, and a local business booking directory. I publish the code, demos,
+        and technical decisions for review.
       </p>
 
-      <h2>Independent Projects</h2>
-      <div class="item">
-        <div class="role-line">
-          <strong>Zentric | Multi-store marketplace</strong>
-          <em>Independent project</em>
-        </div>
-        <p class="muted">C# · .NET · React · TypeScript · PostgreSQL</p>
-        <ul>
-          <li>Built buyer and seller flows for placing an order across independent stores and managing each seller’s inventory.</li>
-          <li>Implemented stock reservations during checkout and separated order handling by seller.</li>
-          <li>Published the implementation, automated tests and notes explaining development decisions.</li>
-        </ul>
-        <p><a href="https://zentric.me/buyer">Demo: zentric.me/buyer</a> · <a href="https://github.com/D-MachadoDev/Zentric">Code: github.com/D-MachadoDev/Zentric</a></p>
-      </div>
-      <div class="item">
-        <div class="role-line">
-          <strong>Faroo | Rental payment management</strong>
-          <em>Independent project</em>
-        </div>
-        <p class="muted">C# · .NET · React · TypeScript · PostgreSQL</p>
-        <ul>
-          <li>Built workflows for rental contracts, scheduled charges and payment records to show what remains unpaid.</li>
-          <li>Connected payment receipts with rental records so charges and partial payments can be reviewed together.</li>
-          <li>Published the source code and database migrations for inspection.</li>
-        </ul>
-        <p><a href="https://faroo.tech">Demo: faroo.tech</a> · <a href="https://github.com/D-MachadoDev/faroo">Code: github.com/D-MachadoDev/faroo</a></p>
-      </div>
-      <div class="item">
-        <div class="role-line">
-          <strong>NegozioApp | Local business directory</strong>
-          <em>Private repository</em>
-        </div>
-        <p class="muted">React · TypeScript · Cloudflare · SQLite</p>
-        <ul>
-          <li>Built a directory where visitors can find local businesses and owners can manage their listings and photos.</li>
-          <li>Implemented sign-in and permissions for business owners, with a public product preview available in the portfolio.</li>
-        </ul>
-        <p><a href="https://davidmachado.dev/projects/negozio">Project: davidmachado.dev/projects/negozio</a></p>
+      <h2>Technical Skills</h2>
+      <div class="skills">
+        <p><strong>Languages</strong><span>C#, TypeScript, SQL, Python, Java</span></p>
+        <p><strong>Frontend</strong><span>React 19, Vite, TanStack Router, TanStack Query, Tailwind CSS, HTML/CSS, web accessibility</span></p>
+        <p><strong>Backend</strong><span>.NET 10, ASP.NET Core, Spring Boot, REST APIs, microservices, CQRS</span></p>
+        <p><strong>Data</strong><span>PostgreSQL, SQL Server, SQLite, EF Core, Cloudflare D1, entity-relationship modeling, versioned migrations</span></p>
+        <p><strong>Architecture</strong><span>Hexagonal, Clean Architecture, DDD, SOLID, design patterns</span></p>
+        <p><strong>Testing</strong><span>xUnit, Vitest, JUnit, NetArchTest, unit, integration, and E2E tests</span></p>
+        <p><strong>Quality &amp; security</strong><span>code review, input validation, secrets through environment variables, Biome</span></p>
+        <p><strong>Cloud &amp; DevOps</strong><span>Docker, Docker Compose, GitHub Actions (CI/CD), AWS (Lambda, SQS, S3), Cloudflare Pages, R2, and Queues</span></p>
+        <p><strong>Tools</strong><span>Git, GitHub, Maven, Swagger / OpenAPI, Postman, UML and C4 diagrams</span></p>
+        <p><strong>Methodologies</strong><span>Scrum, Kanban, agile practices, technical documentation (ADRs, use cases, prototypes)</span></p>
       </div>
 
-      <h2>Technical Skills Used in These Projects</h2>
-      <div class="skills">
-        <p><strong>Languages</strong> C#, TypeScript, SQL</p>
-        <p><strong>Applications</strong> React, .NET, REST APIs</p>
-        <p><strong>Data</strong> PostgreSQL, SQLite, Entity Framework Core</p>
-        <p><strong>Testing</strong> xUnit, Vitest</p>
-        <p><strong>Tools</strong> Git, Docker, GitHub Actions, Cloudflare</p>
+      <h2>Independent Projects</h2>
+      <div class="proj">
+        <div class="name">Zentric — Multi-seller marketplace <span class="muted">| 2026</span></div>
+        <div class="stack">.NET 10 | React 19 | TypeScript | PostgreSQL | Docker | Nginx | CI</div>
+        <ul>
+          <li>Shared cart for buying from several sellers in one order, with a 15-minute stock reservation during checkout.</li>
+          <li>Orders and deliveries split by seller, so each store manages its own inventory and fulfillment.</li>
+          <li>Backend built with hexagonal architecture, DDD, and CQRS; React 19 + TypeScript frontend; order rules separated from database and UI code so they can be tested independently.</li>
+        </ul>
+        <div class="evidence">Demo: <a href="https://zentric.me/buyer">zentric.me/buyer</a> · Code: <a href="https://github.com/D-MachadoDev/Zentric">github.com/D-MachadoDev/Zentric</a></div>
+      </div>
+      <div class="proj">
+        <div class="name">Faroo — Rental contracts, charges, and reconciliation <span class="muted">| 2026</span></div>
+        <div class="stack">.NET 10 | React 19 | TypeScript | PostgreSQL | Hangfire | AWS S3 | Docker</div>
+        <ul>
+          <li>Public rental directory and owner dashboard covering contracts, scheduled charges, payment receipts, and outstanding balances.</li>
+          <li>Payment reconciliation and arrears tracking in a traceable flow, with versioned SQL migrations.</li>
+          <li>.NET backend and React + TypeScript frontend in a monorepo with Clean Architecture and automated tests.</li>
+        </ul>
+        <div class="evidence">Demo: <a href="https://faroo.tech">faroo.tech</a> · Code: <a href="https://github.com/D-MachadoDev/faroo">github.com/D-MachadoDev/faroo</a></div>
+      </div>
+      <div class="proj">
+        <div class="name">NegozioApp — Local business directory and appointment booking <span class="muted">| 2026</span></div>
+        <div class="stack">React 19 | TypeScript | Cloudflare Pages | D1 (SQLite) | R2 | Queues | WhatsApp</div>
+        <ul>
+          <li>Business search by category and city, plus appointment booking with availability calculated from opening hours, service duration, and advance notice.</li>
+          <li>Database uniqueness rule that rejects bookings competing for the same time slot.</li>
+          <li>Confirmations sent through a queue separate from the booking request; delivery depends on the external provider.</li>
+        </ul>
+        <div class="evidence">Demo: <a href="https://temp-auth.react-directoriomvp.pages.dev/">temp-auth.react-directoriomvp.pages.dev</a> · Case study: <a href="https://davidmachado.dev/projects/negozio">davidmachado.dev/projects/negozio</a> · Code: private</div>
       </div>
 
       <h2>Education</h2>
       <div class="role-line">
-        <strong>Universidad Pascual Bravo — Ingeniería de Software</strong>
-        <em>2022 – Present</em>
+        <strong>Software Engineering — Universidad Pascual Bravo</strong> —
+        <em>2022 – 2026 · final semester</em>
       </div>
-      <p class="muted">Software Engineering student · Medellín, Colombia</p>
+      <p class="muted">
+        Final internship requirement in progress. Expected graduation: 2026. Relevant coursework:
+        object-oriented programming, software architecture, relational databases, data structures,
+        and operating systems.
+      </p>
+      <p class="muted">Available immediately · Medellín, on-site or hybrid.</p>
     </div>
   </body>
 </html>

@@ -43,7 +43,7 @@ export default {
 			return env.ASSETS.fetch(request);
 		}
 
-		const notFoundUrl = new URL("/404.html", url.origin);
+		const notFoundUrl = new URL(normalizedPath.startsWith("/es/") ? "/es/404.html" : "/404.html", url.origin);
 		const notFoundRes = await env.ASSETS.fetch(
 			new Request(notFoundUrl.toString(), {
 				method: request.method === "HEAD" ? "HEAD" : "GET",

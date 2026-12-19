@@ -4,9 +4,16 @@ import cvHtml from "../../scripts/cv-template.html?raw";
 import profile from "../../public/llms.txt?raw";
 
 describe("public candidate positioning", () => {
-  it("uses the same junior title in static metadata, CV and public profile", () => {
+  it("positions the web profile consistently and checks the existing CV separately", () => {
+    expect(cvHtml).toMatch(/full-stack developer.*\.NET.*React/i);
+    expect(cvHtml).not.toMatch(/junior/i);
+    expect(cvHtml).toContain("avidmachado@gmail.com");
+    for (const source of [indexHtml, profile]) {
+      expect(source).toContain("Full-stack Developer · .NET and React");
+      expect(source).toContain("PostgreSQL");
+      expect(source).not.toMatch(/junior/i);
+    }
     for (const source of [indexHtml, cvHtml, profile]) {
-      expect(source).toContain("Junior Software Developer");
       expect(source).not.toMatch(/Backend Software Engineer|592|Retail Analytics|Traza AI/);
     }
   });
