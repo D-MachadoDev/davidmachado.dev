@@ -21,10 +21,26 @@ npm install
 npm run dev        # local development server
 npm run build      # production bundle + route-specific static HTML
 npm run preview    # preview the production bundle
-npm run typecheck  # tsc --noEmit
-npm run lint       # biome check .
-npm test           # vitest run
+npm run typecheck         # tsc --noEmit
+npm run lint              # biome check .
+npm test                  # vitest run
+npm run test:e2e:github   # GitHub activity calendar checks (needs playwright-cli session)
+npm run test:e2e:keyboard # Pond Breakout keyboard navigation checks (needs playwright-cli session)
 ```
+
+### Browser E2E checks
+
+Both E2E scripts use `playwright-cli` (installed separately; not a project dependency) against an already running local server (for example `npm run dev` on `http://127.0.0.1:5173`). Open a session on `/es` first, then run the scripts:
+
+```bash
+playwright-cli open http://127.0.0.1:5173/es
+npm run test:e2e:github
+npm run test:e2e:keyboard
+playwright-cli close
+```
+
+- `scripts/github-activity.e2e.js`: checks `/es/about` at `320px`, `375px`, and `1440px` in light and dark themes, recent-vs-full-year expansion without clipping, keyboard traversal (`Tab`, arrows, `Home`, `End`), touch selection, exact unclipped 2/3-digit counts (using a mocked `/api/github` response for boundary values `0`, `77`, `999`, and missing count), and contrast ratios.
+- `scripts/pond-breakout-keyboard.e2e.js`: checks on `/es` at `1440px` that with Pond Breakout open and visible, pressing `Enter` on the projects link navigates to `/es/projects` without hijacking focus, while pressing `Enter` on the focused game canvas starts the game.
 
 ## Structure
 
