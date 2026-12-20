@@ -25,12 +25,28 @@ export function ThemeLamp({
 			aria-pressed={lit}
 			aria-label={label}
 			title={label}
-			className={`tactile nav-lamp ${lit ? "is-lit" : ""} ${className ?? ""}`}
+			className={`tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-transparent text-muted transition-colors hover:border-foreground/25 hover:text-foreground ${className ?? ""}`}
 		>
-			<span aria-hidden="true" className="nav-lamp__wire" />
-			<span aria-hidden="true" className="nav-lamp__shade" />
-			<span aria-hidden="true" className="nav-lamp__bulb" />
-			<span aria-hidden="true" className="nav-lamp__cone" />
+			{lit ? (
+				<svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
+					<circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.5" />
+					<path
+						d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3"
+						stroke="currentColor"
+						strokeWidth="1.5"
+						strokeLinecap="round"
+					/>
+				</svg>
+			) : (
+				<svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
+					<path
+						d="M16.2 12.6A6.5 6.5 0 0 1 7.4 3.8a6.7 6.7 0 1 0 8.8 8.8Z"
+						stroke="currentColor"
+						strokeWidth="1.5"
+						strokeLinejoin="round"
+					/>
+				</svg>
+			)}
 		</button>
 	);
 }

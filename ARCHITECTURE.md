@@ -15,7 +15,6 @@ Este repositorio está organizado bajo separación estricta entre **datos**, **e
 | **Océano ASCII (peces y tiburones)** | [`src/app/vendor/ascii-sharks/`](src/app/vendor/ascii-sharks/) | `species.ts` (cardúmenes/paletas), `world.ts` (física, pellets, órbitas de tiburones), `renderer.ts` (rasterización canvas). |
 | **Minijuego Breakout de esquina** | [`src/app/components/PondBreakout.tsx`](src/app/components/PondBreakout.tsx) | Niveles matriciales en `LEVELS`, poderes (`multi`, `wide`, `drone`) y controles con teclado minimalistas. |
 | **Sonido interactivo (Stardew chimes)** | [`src/app/lib/sound.ts`](src/app/lib/sound.ts) | Síntesis Web Audio sin MP3 externos, límite de ganancia `MAX_GAIN = 0.06`, cooldown anti-spam y preferencia persistida. |
-| **Seguidor Pac-Man neón** | [`src/app/components/NeonPacmanCursor.tsx`](src/app/components/NeonPacmanCursor.tsx) | Activo solo fuera de Pond (`route.name !== "home"`). Se oculta en el navbar (`y <= 72`), sigue a `46px` de distancia y se desvanece tras `0.85s` en reposo. |
 | **Galería Accordion Peek & Vistas de Proyectos** | [`src/app/components/AccordionPeekShowcase.tsx`](src/app/components/AccordionPeekShowcase.tsx), [`src/app/components/ProjectShowcase.tsx`](src/app/components/ProjectShowcase.tsx) | Reutilizan `StageImage`, `WindowChrome` y `MeshStageBackdrop`. |
 | **Prefetch y caché de imágenes** | [`src/app/lib/prefetch-images.ts`](src/app/lib/prefetch-images.ts), [`public/_headers`](public/_headers) | Pre-carga portadas en tiempo libre (`requestIdleCallback`) y activa caché HTTP en Cloudflare. |
 

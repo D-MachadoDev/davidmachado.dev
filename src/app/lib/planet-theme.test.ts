@@ -112,6 +112,6 @@ describe("planet-theme", () => {
 
 	it("renders deterministic SSR output in MedellinClock without post-mount planet state", () => {
 		const html = renderToString(createElement(MedellinClock));
-		expect(html).toBe("<span>Medellín, Colombia / UTC−5</span>");
+		expect(html).toBe("<span>Medellín, Colombia / COT</span>");
 	});
 });

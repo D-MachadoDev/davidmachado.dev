@@ -13,6 +13,29 @@ interface FieldPalette {
   theme: string;
 }
 
+interface FieldCell {
+  px: number;
+  py: number;
+  h: number;
+  elevationScaled: number;
+  contourRange: number;
+  shiftX: number;
+  shiftY: number;
+  contourGlyph: string;
+  dotGlyph: string;
+  edgeAlpha: number;
+  contourFill: string;
+  dotFill: string;
+}
+
+interface FieldLayout {
+  cssWidth: number;
+  cssHeight: number;
+  fontSize: number;
+  fontFamily: string;
+  cells: FieldCell[];
+}
+
 const DEFAULT_PALETTE: FieldPalette = {
   accent: { r: 201, g: 166, b: 107 },
   muted: { r: 167, g: 170, b: 162 },
@@ -21,11 +44,58 @@ const DEFAULT_PALETTE: FieldPalette = {
 };
 
 const FRAME_INTERVAL_MS = 1000 / 24;
-const TIME_SCALE = 0.00038;
-const STATIC_TIME = 1.65;
+const PHASE_PER_MS = 0.00032;
+const STATIC_PHASE = 0.35;
+const PHASE_PERIOD = 1;
 const CONTOUR_LEVELS = 5.2;
-const GRAD_EPS = 0.04;
+const CONTOUR_INTERVAL = 2 / CONTOUR_LEVELS;
+const MIN_CONTOUR_RANGE = 0.0012;
+const FIELD_SCALE = 2.35;
 const MAX_DPR = 2;
+
+export function advancePhase(phase: number, deltaMs: number): number {
+  return (phase + deltaMs * PHASE_PER_MS) % PHASE_PERIOD;
+}
+
+export function contourShift(
+  elevationScaled: number,
+  phase: number,
+  contourRange: number,
+): number | null {
+  if (contourRange <= MIN_CONTOUR_RANGE) return null;
+  const scaled = elevationScaled + phase;
+  const signedDelta = (scaled - Math.round(scaled)) * CONTOUR_INTERVAL;
+  return Math.abs(signedDelta) <= contourRange ? signedDelta : null;
+}
+
+// Eight unit directions for the gradient-noise lattice.
+const SQRT1_2 = Math.SQRT1_2;
+const GRADIENT_2D = [
+  1,
+  0,
+  SQRT1_2,
+  SQRT1_2,
+  0,
+  1,
+  -SQRT1_2,
+  SQRT1_2,
+  -1,
+  0,
+  -SQRT1_2,
+  -SQRT1_2,
+  0,
+  -1,
+  SQRT1_2,
+  -SQRT1_2,
+];
+
+// Rotated fractal octaves break the lattice alignment of the base noise.
+const FBM_OCTAVES = [
+  { cos: 1, sin: 0, freq: 1, amp: 1, ox: 0, oy: 0, seed: 101 },
+  { cos: 0.8525245220595057, sin: 0.5226872289306592, freq: 2.05, amp: 0.42, ox: 9.3, oy: -5.1, seed: 138 },
+  { cos: 0.4535961214255773, sin: 0.8912073600614354, freq: 4.2025, amp: 0.1764, ox: 18.6, oy: -10.2, seed: 175 },
+];
+const FBM_NORMALIZATION = FBM_OCTAVES.reduce((sum, octave) => sum + octave.amp, 0);
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -33,6 +103,58 @@ function clamp(value: number, min: number, max: number): number {
 
 function mixChannel(a: number, b: number, t: number): number {
   return Math.round(a + (b - a) * t);
+}
+
+function quintic(t: number): number {
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+function hash2(x: number, y: number, seed: number): number {
+  let h =
+    Math.imul(x | 0, 374761393) ^
+    Math.imul(y | 0, 668265263) ^
+    Math.imul(seed | 0, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+// Deterministic gradient noise: no dependency, no Math.random, no time input.
+function gradientNoise(x: number, y: number, seed: number): number {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = quintic(xf);
+  const v = quintic(yf);
+
+  const dot = (cx: number, cy: number, dx: number, dy: number): number => {
+    const g = (hash2(cx, cy, seed) & 7) * 2;
+    return GRADIENT_2D[g] * dx + GRADIENT_2D[g + 1] * dy;
+  };
+
+  const a = dot(xi, yi, xf, yf);
+  const b = dot(xi + 1, yi, xf - 1, yf);
+  const c = dot(xi, yi + 1, xf, yf - 1);
+  const d = dot(xi + 1, yi + 1, xf - 1, yf - 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+function fbmTerrain(x: number, y: number): number {
+  let sum = 0;
+  for (const octave of FBM_OCTAVES) {
+    const rx = x * octave.cos - y * octave.sin;
+    const ry = x * octave.sin + y * octave.cos;
+    sum +=
+      octave.amp *
+      gradientNoise(rx * octave.freq + octave.ox, ry * octave.freq + octave.oy, octave.seed);
+  }
+  return sum / FBM_NORMALIZATION;
+}
+
+function sampleTerrain(x: number, y: number): number {
+  const warpX = gradientNoise(x * 0.72 + 11.3, y * 0.72 - 4.7, 19) * 0.48;
+  const warpY = gradientNoise(x * 0.72 - 7.1, y * 0.72 + 8.2, 53) * 0.48;
+  return clamp(fbmTerrain(x + warpX, y + warpY) * 2.05, -1, 1);
 }
 
 function parseCssColor(raw: string, fallback: RgbColor): RgbColor {
@@ -76,137 +198,199 @@ function readPalette(): FieldPalette {
   };
 }
 
-function sampleField(x: number, y: number, t: number): number {
-  const wx =
-    x +
-    0.36 * Math.sin(y * 1.42 + t * 0.62) +
-    0.16 * Math.cos((x - y) * 1.08 - t * 0.34);
-  const wy =
-    y +
-    0.34 * Math.cos(x * 1.32 - t * 0.54) +
-    0.16 * Math.sin((x + y) * 1.04 + t * 0.38);
-
-  const primary = Math.sin(wx * 2.15 + t * 0.42) * Math.cos(wy * 1.82 - t * 0.32);
-  const ridge = Math.cos((wx * 1.45 - wy * 1.65) * 1.12 + t * 0.35);
-  const basin = Math.sin(Math.hypot(wx - 0.18, wy + 0.06) * 3.05 - t * 0.58);
-  return 0.52 * primary + 0.32 * ridge + 0.16 * basin;
+function readFontFamily(): string {
+  return (
+    getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() ||
+    'ui-monospace, "SFMono-Regular", Menlo, monospace'
+  );
 }
 
 function pickContourGlyph(
+  h: number,
   gx: number,
   gy: number,
-  elevation: number,
-  lineDist: number,
-  isLight: boolean,
-): { glyph: string; tier: "contour" | "shoulder" | "stipple" } | null {
-  const gradMag = Math.hypot(gx, gy);
-  const contourHalfWidth = isLight ? 0.048 : 0.046;
-  if (lineDist < contourHalfWidth) {
-    if (gradMag < 0.22) return { glyph: "+", tier: "contour" };
-    // Tangent along the level set is perpendicular to the elevation gradient.
-    let angle = Math.atan2(gx, -gy);
-    if (angle < 0) angle += Math.PI;
-    const sector = angle / Math.PI;
-    if (sector < 0.14 || sector >= 0.86) {
-      return { glyph: elevation > 0.44 ? "=" : elevation > 0.12 ? "~" : "-", tier: "contour" };
-    }
-    if (sector < 0.36) return { glyph: "\\", tier: "contour" };
-    if (sector < 0.64) return { glyph: "|", tier: "contour" };
-    return { glyph: "/", tier: "contour" };
+  cellW: number,
+  cellH: number,
+): string {
+  // Monospace cells are taller than they are wide: correct the gradient before
+  // deriving the tangent so diagonal banks are not rendered as vertical walls.
+  const tangentX = -gy;
+  const tangentY = gx * (cellH / cellW);
+  let angle = Math.atan2(tangentY, tangentX);
+  if (angle < 0) angle += Math.PI;
+  const sector = angle / Math.PI;
+  if (sector < 0.125 || sector >= 0.875) {
+    return h > 0.36 ? "=" : h > 0.04 ? "~" : "-";
   }
-  if (lineDist < contourHalfWidth * 2.15 && elevation > -0.18) {
-    return { glyph: elevation > 0.3 ? ":" : ".", tier: "shoulder" };
-  }
-  if (elevation > 0.48 && lineDist < contourHalfWidth * 3.4) {
-    return { glyph: ".", tier: "stipple" };
-  }
-  return null;
+  if (sector < 0.375) return "\\";
+  if (sector < 0.625) return "|";
+  return "/";
 }
 
-function drawFlowField(
+function buildFieldLayout(
   ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  time: number,
-  palette: FieldPalette,
+  cssWidth: number,
+  cssHeight: number,
   fontFamily: string,
-): void {
-  ctx.clearRect(0, 0, width, height);
-  if (width <= 0 || height <= 0) return;
+): FieldLayout | null {
+  if (cssWidth <= 0 || cssHeight <= 0) return null;
 
-  const fontSize = width < 360 ? 10 : 11;
-  const cellW = fontSize * 0.68;
-  const cellH = fontSize * 1.2;
-  const cols = Math.max(12, Math.floor(width / cellW));
-  const rows = Math.max(8, Math.floor(height / cellH));
-  const offsetX = (width - cols * cellW) * 0.5 + cellW * 0.5;
-  const offsetY = (height - rows * cellH) * 0.5 + cellH * 0.5;
-  const aspect = width / Math.max(height, 1);
-
+  const fontSize = cssWidth < 360 ? 10 : 11;
   ctx.font = `400 ${fontSize}px ${fontFamily}`;
+  const measuredWidth = ctx.measureText("M").width;
+  const cellW = Math.max(fontSize * 0.54, measuredWidth > 0 ? measuredWidth : fontSize * 0.6);
+  const cellH = fontSize * 1.22;
+  const cols = Math.max(12, Math.floor(cssWidth / cellW));
+  const rows = Math.max(8, Math.floor(cssHeight / cellH));
+  const offsetX = (cssWidth - cols * cellW) * 0.5 + cellW * 0.5;
+  const offsetY = (cssHeight - rows * cellH) * 0.5 + cellH * 0.5;
+
+  // Physical coordinates share one scale (the canvas height) so blobs stay
+  // round despite the non-square character grid, then noise is sampled once.
+  const sampleCols = cols + 2;
+  const sampleRows = rows + 2;
+  const fieldScale = FIELD_SCALE / Math.max(cssHeight, 1);
+  const sampleX = new Float32Array(sampleCols);
+  const sampleY = new Float32Array(sampleRows);
+  for (let col = 0; col < sampleCols; col += 1) {
+    const px = offsetX + (col - 1) * cellW;
+    sampleX[col] = (px - cssWidth * 0.5) * fieldScale;
+  }
+  for (let row = 0; row < sampleRows; row += 1) {
+    const py = offsetY + (row - 1) * cellH;
+    sampleY[row] = (py - cssHeight * 0.5) * fieldScale;
+  }
+
+  const heights = new Float32Array(sampleCols * sampleRows);
+  for (let row = 0; row < sampleRows; row += 1) {
+    for (let col = 0; col < sampleCols; col += 1) {
+      heights[row * sampleCols + col] = sampleTerrain(sampleX[col], sampleY[row]);
+    }
+  }
+
+  const cells: FieldCell[] = [];
+  for (let row = 0; row < rows; row += 1) {
+    const ny = rows > 1 ? (row / (rows - 1)) * 2 - 1 : 0;
+    const py = offsetY + row * cellH;
+    const centerRow = row + 1;
+    for (let col = 0; col < cols; col += 1) {
+      const nx = cols > 1 ? (col / (cols - 1)) * 2 - 1 : 0;
+      const radial = Math.hypot(nx * 0.82, ny * 0.88);
+      const fade = clamp((1.02 - radial) / 0.4, 0, 1);
+      const edgeAlpha = fade * fade * (3 - 2 * fade);
+      if (edgeAlpha < 0.06) continue;
+
+      const centerCol = col + 1;
+      const index = centerRow * sampleCols + centerCol;
+      const h = heights[index];
+      const gx = (heights[index + 1] - heights[index - 1]) * 0.5;
+      const gy = (heights[index + sampleCols] - heights[index - sampleCols]) * 0.5;
+      const px = offsetX + col * cellW;
+
+      // Gradient in physical pixels keeps the glyph shift glued to the real
+      // contour even on tall monospace cells.
+      const gradPxX = gx / cellW;
+      const gradPxY = gy / cellH;
+      const gradPxSq = gradPxX * gradPxX + gradPxY * gradPxY;
+      const shiftX = gradPxSq > 1e-12 ? -gradPxX / gradPxSq : 0;
+      const shiftY = gradPxSq > 1e-12 ? -gradPxY / gradPxSq : 0;
+
+      const hasDot = h > -0.05 && (hash2(col + 3, row + 5, 211) & 15) === 0;
+
+      cells.push({
+        px,
+        py,
+        h,
+        elevationScaled: ((h + 1) * 0.5) * CONTOUR_LEVELS,
+        // A cell hosts a contour glyph when the nearest level crosses its square.
+        contourRange: 0.5 * (Math.abs(gx) + Math.abs(gy)),
+        shiftX,
+        shiftY,
+        contourGlyph: pickContourGlyph(h, gx, gy, cellW, cellH),
+        dotGlyph: hasDot ? (h > 0.3 ? ":" : ".") : "",
+        edgeAlpha,
+        contourFill: "",
+        dotFill: "",
+      });
+    }
+  }
+
+  return { cssWidth, cssHeight, fontSize, fontFamily, cells };
+}
+
+function applyPalette(layout: FieldLayout, palette: FieldPalette): void {
+  const isLight = palette.theme === "light";
+  for (const cell of layout.cells) {
+    const elevationMix = clamp((cell.h + 0.55) / 1.25, 0, 1);
+    const accentWeight = clamp(elevationMix * 1.08, 0.22, 1);
+
+    let r = mixChannel(palette.muted.r, palette.accent.r, accentWeight);
+    let g = mixChannel(palette.muted.g, palette.accent.g, accentWeight);
+    let b = mixChannel(palette.muted.b, palette.accent.b, accentWeight);
+
+    if (cell.h > 0.5) {
+      const foregroundMix = isLight ? 0.34 : 0.26;
+      r = mixChannel(r, palette.foreground.r, foregroundMix);
+      g = mixChannel(g, palette.foreground.g, foregroundMix);
+      b = mixChannel(b, palette.foreground.b, foregroundMix);
+    }
+
+    const contourAlpha = clamp(
+      (isLight ? 0.58 + elevationMix * 0.38 : 0.5 + elevationMix * 0.44) * cell.edgeAlpha,
+      0,
+      1,
+    );
+    cell.contourFill = `rgba(${r}, ${g}, ${b}, ${contourAlpha.toFixed(3)})`;
+
+    const dotWeight = elevationMix * 0.45;
+    const dr = mixChannel(palette.muted.r, palette.accent.r, dotWeight);
+    const dg = mixChannel(palette.muted.g, palette.accent.g, dotWeight);
+    const db = mixChannel(palette.muted.b, palette.accent.b, dotWeight);
+    const dotAlpha = clamp((isLight ? 0.3 : 0.22) * cell.edgeAlpha, 0, 1);
+    cell.dotFill = `rgba(${dr}, ${dg}, ${db}, ${dotAlpha.toFixed(3)})`;
+  }
+}
+
+function drawField(
+  ctx: CanvasRenderingContext2D,
+  layout: FieldLayout,
+  phase: number,
+): void {
+  ctx.clearRect(0, 0, layout.cssWidth, layout.cssHeight);
+  if (layout.cells.length === 0) return;
+
+  ctx.font = `400 ${layout.fontSize}px ${layout.fontFamily}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  const isLight = palette.theme === "light";
-
-  for (let row = 0; row < rows; row += 1) {
-    const ny = rows > 1 ? (row / (rows - 1)) * 2 - 1 : 0;
-    const y = ny * 1.15;
-    const py = offsetY + row * cellH;
-
-    for (let col = 0; col < cols; col += 1) {
-      const nx = cols > 1 ? (col / (cols - 1)) * 2 - 1 : 0;
-      const radial = Math.hypot(nx * 0.9, ny * 1.12);
-      const fade = clamp((1.08 - radial) / 0.54, 0, 1);
-      const edgeAlpha = fade * fade * (3 - 2 * fade);
-      if (edgeAlpha < 0.08) continue;
-
-      const x = nx * aspect * 0.92;
-      const h = sampleField(x, y, time);
-      const scaled = (h + 1) * 0.5 * CONTOUR_LEVELS;
-      const frac = scaled - Math.floor(scaled);
-      const dist = Math.min(frac, 1 - frac);
-
-      const gx = (sampleField(x + GRAD_EPS, y, time) - sampleField(x - GRAD_EPS, y, time)) / (2 * GRAD_EPS);
-      const gy = (sampleField(x, y + GRAD_EPS, time) - sampleField(x, y - GRAD_EPS, time)) / (2 * GRAD_EPS);
-      // Convert value-space distance to uniform geometric distance so contours stay 1-glyph thin.
-      const gradMag = Math.hypot(gx, gy);
-      const lineDist = (dist * (2 / CONTOUR_LEVELS)) / Math.max(gradMag, 0.36);
-
-      const pick = pickContourGlyph(gx, gy, h, lineDist, isLight);
-      if (!pick) continue;
-
-      const elevationMix = clamp((h + 0.55) / 1.25, 0, 1);
-      const onContour = pick.tier === "contour";
-      const accentWeight = onContour ? clamp(elevationMix * 1.08, 0.22, 1) : elevationMix * 0.45;
-
-      let r = mixChannel(palette.muted.r, palette.accent.r, accentWeight);
-      let g = mixChannel(palette.muted.g, palette.accent.g, accentWeight);
-      let b = mixChannel(palette.muted.b, palette.accent.b, accentWeight);
-
-      if (onContour && h > 0.5) {
-        r = mixChannel(r, palette.foreground.r, isLight ? 0.34 : 0.26);
-        g = mixChannel(g, palette.foreground.g, isLight ? 0.34 : 0.26);
-        b = mixChannel(b, palette.foreground.b, isLight ? 0.34 : 0.26);
-      }
-
-      const baseAlpha = onContour
-        ? isLight
-          ? 0.56 + elevationMix * 0.38
-          : 0.46 + elevationMix * 0.46
-        : pick.tier === "shoulder"
-          ? isLight
-            ? 0.32 + elevationMix * 0.22
-            : 0.24 + elevationMix * 0.22
-          : isLight
-            ? 0.24
-            : 0.18;
-
-      const alpha = clamp(baseAlpha * edgeAlpha, 0, 1);
-      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-      ctx.fillText(pick.glyph, offsetX + col * cellW, py);
+  for (const cell of layout.cells) {
+    const signedDelta = contourShift(cell.elevationScaled, phase, cell.contourRange);
+    if (signedDelta !== null) {
+      ctx.fillStyle = cell.contourFill;
+      ctx.fillText(
+        cell.contourGlyph,
+        cell.px + signedDelta * cell.shiftX,
+        cell.py + signedDelta * cell.shiftY,
+      );
+    } else if (cell.dotGlyph) {
+      ctx.fillStyle = cell.dotFill;
+      ctx.fillText(cell.dotGlyph, cell.px, cell.py);
     }
   }
+}
+
+function isInViewport(element: HTMLElement): boolean {
+  const rect = element.getBoundingClientRect();
+  const viewWidth = window.innerWidth || document.documentElement.clientWidth;
+  const viewHeight = window.innerHeight || document.documentElement.clientHeight;
+  return (
+    rect.width > 0 &&
+    rect.height > 0 &&
+    rect.bottom > 0 &&
+    rect.top < viewHeight &&
+    rect.right > 0 &&
+    rect.left < viewWidth
+  );
 }
 
 export function AboutFlowField() {
@@ -226,40 +410,34 @@ export function AboutFlowField() {
         : null;
 
     let palette = readPalette();
-    let fontFamily =
-      getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() ||
-      'ui-monospace, "SFMono-Regular", Menlo, monospace';
-    let cssWidth = 0;
-    let cssHeight = 0;
-    let visible = true;
+    let fontFamily = readFontFamily();
+    let layout: FieldLayout | null = null;
+    let visible = isInViewport(container);
     let reduced = motionQuery?.matches ?? false;
     let rafId: number | null = null;
-    let lastDrawMs = 0;
-    let simTime = STATIC_TIME;
-    let lastTickMs = performance.now();
+    let lastFrameMs = 0;
+    let phase = STATIC_PHASE;
+    let active = true;
+
+    const canAnimate = () =>
+      !reduced &&
+      visible &&
+      !document.hidden &&
+      layout !== null &&
+      layout.cells.length > 0;
 
     const syncDataset = () => {
       canvas.dataset.theme = palette.theme;
       canvas.dataset.reducedMotion = String(reduced);
-      canvas.dataset.animating = String(!reduced && visible && !document.hidden);
+      canvas.dataset.animating = String(canAnimate());
     };
 
-    const resize = () => {
-      const rect = container.getBoundingClientRect();
-      cssWidth = Math.max(0, Math.round(rect.width));
-      cssHeight = Math.max(0, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      const targetW = Math.round(cssWidth * dpr);
-      const targetH = Math.round(cssHeight * dpr);
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
+    const draw = (drawPhase: number) => {
+      if (!layout) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const render = (time: number) => {
-      drawFlowField(ctx, cssWidth, cssHeight, time, palette, fontFamily);
+      drawField(ctx, layout, drawPhase);
     };
 
     const stopLoop = () => {
@@ -271,18 +449,22 @@ export function AboutFlowField() {
 
     const tick = (now: number) => {
       rafId = null;
-      if (reduced || !visible || document.hidden) {
+      if (!canAnimate()) {
         syncDataset();
         return;
       }
-      const delta = Math.min(now - lastTickMs, 100);
-      lastTickMs = now;
-      simTime += delta * TIME_SCALE;
-
-      if (now - lastDrawMs >= FRAME_INTERVAL_MS) {
-        lastDrawMs = now;
-        render(simTime);
+      if (now - lastFrameMs >= FRAME_INTERVAL_MS) {
+        const delta = Math.min(now - lastFrameMs, 100);
+        lastFrameMs = now;
+        phase = advancePhase(phase, delta);
+        draw(phase);
       }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (rafId !== null || !canAnimate()) return;
+      lastFrameMs = performance.now();
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -290,45 +472,67 @@ export function AboutFlowField() {
       syncDataset();
       if (reduced) {
         stopLoop();
-        render(STATIC_TIME);
+        phase = STATIC_PHASE;
+        if (visible && !document.hidden) draw(STATIC_PHASE);
         return;
       }
       if (!visible || document.hidden) {
         stopLoop();
         return;
       }
-      if (rafId === null) {
-        lastTickMs = performance.now();
-        lastDrawMs = 0;
-        rafId = window.requestAnimationFrame(tick);
+      startLoop();
+    };
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      const cssWidth = Math.max(0, Math.round(rect.width));
+      const cssHeight = Math.max(0, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      const targetWidth = Math.round(cssWidth * dpr);
+      const targetHeight = Math.round(cssHeight * dpr);
+      if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      layout = buildFieldLayout(ctx, cssWidth, cssHeight, fontFamily);
+      if (layout) applyPalette(layout, palette);
+      syncDataset();
+      draw(reduced ? STATIC_PHASE : phase);
+      syncLoop();
     };
 
     const refreshStyles = () => {
       palette = readPalette();
-      fontFamily =
-        getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() ||
-        'ui-monospace, "SFMono-Regular", Menlo, monospace';
+      const nextFontFamily = readFontFamily();
+      if (nextFontFamily !== fontFamily) {
+        fontFamily = nextFontFamily;
+        resize();
+        return;
+      }
+      if (layout) {
+        applyPalette(layout, palette);
+        draw(reduced ? STATIC_PHASE : phase);
+      }
       syncDataset();
-      render(reduced ? STATIC_TIME : simTime);
     };
 
     resize();
-    syncDataset();
-    render(reduced ? STATIC_TIME : simTime);
 
     const resizeObserver =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => {
             resize();
-            render(reduced ? STATIC_TIME : simTime);
           })
         : null;
     resizeObserver?.observe(container);
 
     const intersectionObserver =
       typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(([entry]) => {
+        ? new IntersectionObserver((entries) => {
+            const entry = entries[entries.length - 1];
+            if (!entry) return;
             visible = entry.isIntersecting;
             syncLoop();
           })
@@ -348,13 +552,13 @@ export function AboutFlowField() {
     };
     const handleMotionChange = (event: MediaQueryListEvent) => {
       reduced = event.matches;
+      if (reduced) phase = STATIC_PHASE;
       syncLoop();
     };
 
     document.addEventListener("visibilitychange", handleVisibility);
     motionQuery?.addEventListener("change", handleMotionChange);
 
-    let active = true;
     document.fonts?.ready.then(() => {
       if (!active) return;
       refreshStyles();

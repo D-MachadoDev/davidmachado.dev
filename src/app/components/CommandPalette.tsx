@@ -180,6 +180,14 @@ export function CommandPalette({
 				run: () => onThemeChange(nextTheme),
 			},
 			{
+				id: "action-theme-auto",
+				group: "actions",
+				label: t(language, "nav.themeAuto"),
+				hint: THEME_LABELS[themePreference],
+				keywords: "theme auto system default reset tema sistema",
+				run: () => onThemeChange("system"),
+			},
+			{
 				id: "action-lang",
 				group: "actions",
 				label: `${t(language, "nav.language")} → ${languageMeta[nextLanguage].native}`,

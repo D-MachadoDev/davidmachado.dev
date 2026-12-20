@@ -9,8 +9,8 @@ export function formatMedellinTime(date: Date = new Date()): string {
 			minute: "2-digit",
 			hour12: false,
 		}).format(date);
-		return `${parts} cot`;
+		return `${parts} COT`;
 	} catch {
-		return "utc-5";
+		return "COT";
 	}
 }
