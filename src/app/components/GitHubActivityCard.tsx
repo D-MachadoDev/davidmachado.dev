@@ -39,10 +39,43 @@ function formatDayTooltip(day: ContributionDay, language: Language, dateFormatte
 	return `${day.count} ${unit} · ${date}`;
 }
 
+const GITHUB_FETCH_TIMEOUT_MS = 17_000;
+
 export type LiveGitHubSyncResult =
 	| { status: "live"; snapshot: GitHubActivitySnapshot }
 	| { status: "unavailable" }
 	| { status: "error"; message: string };
+
+function isValidContributionDay(value: unknown): value is ContributionDay {
+	if (!value || typeof value !== "object") return false;
+	const day = value as Record<string, unknown>;
+	if (typeof day.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) return false;
+	if (typeof day.level !== "number" || ![0, 1, 2, 3, 4].includes(day.level)) return false;
+	if (day.count !== undefined && (typeof day.count !== "number" || !Number.isFinite(day.count) || day.count < 0)) {
+		return false;
+	}
+	return true;
+}
+
+export function isValidGitHubSnapshot(value: unknown): value is GitHubActivitySnapshot {
+	if (!value || typeof value !== "object") return false;
+	const candidate = value as Record<string, unknown>;
+	if (typeof candidate.username !== "string" || candidate.username.trim().length === 0) return false;
+	if (typeof candidate.syncedAt !== "string" || candidate.syncedAt.trim().length === 0) return false;
+	if (typeof candidate.totalContributions !== "number" || !Number.isFinite(candidate.totalContributions) || candidate.totalContributions < 0) {
+		return false;
+	}
+	if (!Array.isArray(candidate.weeks) || candidate.weeks.length === 0) return false;
+	let totalDays = 0;
+	for (const week of candidate.weeks) {
+		if (!Array.isArray(week)) return false;
+		for (const day of week) {
+			if (!isValidContributionDay(day)) return false;
+			totalDays += 1;
+		}
+	}
+	return totalDays > 0;
+}
 
 /**
  * Fetches live GitHub contribution data from `/api/github`.
@@ -51,9 +84,26 @@ export type LiveGitHubSyncResult =
  */
 export async function fetchLiveGitHubActivity(
 	fetchImpl: typeof fetch = fetch,
+	options?: { signal?: AbortSignal; timeoutMs?: number },
 ): Promise<LiveGitHubSyncResult> {
+	const timeoutMs = options?.timeoutMs ?? GITHUB_FETCH_TIMEOUT_MS;
+	const controller = new AbortController();
+	const onExternalAbort = () => controller.abort(options?.signal?.reason);
+	if (options?.signal) {
+		if (options.signal.aborted) {
+			controller.abort(options.signal.reason);
+		} else {
+			options.signal.addEventListener("abort", onExternalAbort, { once: true });
+		}
+	}
+	let timedOut = false;
+	const timer = setTimeout(() => {
+		timedOut = true;
+		controller.abort();
+	}, timeoutMs);
+
 	try {
-		const res = await fetchImpl("/api/github");
+		const res = await fetchImpl("/api/github", { signal: controller.signal });
 		const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
 		if (!contentType.includes("application/json")) {
 			return { status: "unavailable" };
@@ -61,16 +111,27 @@ export async function fetchLiveGitHubActivity(
 		if (!res.ok) {
 			return { status: "error", message: `GitHub API responded ${res.status}` };
 		}
-		const next = (await res.json()) as GitHubActivitySnapshot;
-		if (Array.isArray(next?.weeks) && next.weeks.length > 0) {
-			return { status: "live", snapshot: next };
+		let payload: unknown;
+		try {
+			payload = await res.json();
+		} catch {
+			return { status: "error", message: "Invalid JSON from GitHub API" };
 		}
-		return { status: "unavailable" };
+		if (isValidGitHubSnapshot(payload)) {
+			return { status: "live", snapshot: payload };
+		}
+		return { status: "error", message: "Invalid GitHub activity payload" };
 	} catch (err) {
+		if (timedOut) {
+			return { status: "error", message: "GitHub API request timed out" };
+		}
 		return {
 			status: "error",
 			message: err instanceof Error ? err.message : "Unknown error fetching GitHub activity",
 		};
+	} finally {
+		clearTimeout(timer);
+		options?.signal?.removeEventListener("abort", onExternalAbort);
 	}
 }
 
@@ -226,6 +287,7 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 	const [maxWeeks, setMaxWeeks] = useState(SSR_VISIBLE_WEEKS);
 	const calendarId = useId();
 	const viewportRef = useRef<HTMLDivElement>(null);
+	const requestAbortRef = useRef<AbortController | null>(null);
 
 	useEffect(() => {
 		const viewport = viewportRef.current;
@@ -247,36 +309,44 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 			setFetchError(null);
 			return;
 		}
+		if (result.status === "error") {
+			setFetchError(result.message);
+			return;
+		}
 		setIsLive(false);
-		setFetchError(result.status === "error" ? result.message : null);
+		setFetchError(null);
 	}, []);
 
-	useEffect(() => {
-		let cancelled = false;
-
-		const syncLive = async () => {
-			setFetchError(null);
-			const result = await fetchLiveGitHubActivity();
-			if (!cancelled) {
+	const runSync = useCallback(async (options?: { manual?: boolean }) => {
+		requestAbortRef.current?.abort();
+		const controller = new AbortController();
+		requestAbortRef.current = controller;
+		if (options?.manual) setIsRetrying(true);
+		try {
+			const result = await fetchLiveGitHubActivity(fetch, { signal: controller.signal });
+			if (!controller.signal.aborted) {
 				applySyncResult(result);
 			}
-		};
-
-		void syncLive();
-		return () => {
-			cancelled = true;
-		};
+		} finally {
+			if (requestAbortRef.current === controller) {
+				requestAbortRef.current = null;
+			}
+			if (options?.manual && !controller.signal.aborted) {
+				setIsRetrying(false);
+			}
+		}
 	}, [applySyncResult]);
 
-	const retry = async () => {
-		setIsRetrying(true);
-		setFetchError(null);
-		try {
-			const result = await fetchLiveGitHubActivity();
-			applySyncResult(result);
-		} finally {
-			setIsRetrying(false);
-		}
+	useEffect(() => {
+		void runSync();
+		return () => {
+			requestAbortRef.current?.abort();
+			requestAbortRef.current = null;
+		};
+	}, [runSync]);
+
+	const retry = () => {
+		void runSync({ manual: true });
 	};
 
 	const weeks = useMemo(() => activity.weeks.filter((week) => week.length > 0), [activity.weeks]);
@@ -424,53 +494,40 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 				</div>
 
 				<div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
-					<span className="inline-flex min-w-0 items-center gap-2 tabular-nums">
-						{fetchError ? (
-							<span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-400">
-								{t(language, "about.githubError")} {fetchError}
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+						<span>
+							{t(language, "about.githubSynced")} {activity.syncedAt}
+						</span>
+						{isLive && !fetchError && (
+							<span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-400">
+								{t(language, "about.githubLive")}
 							</span>
-						) : (
-							<>
-								<span>
-									{t(language, "about.githubSynced")} {activity.syncedAt}
-								</span>
-								{isLive && (
-									<span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-400">
-										{t(language, "about.githubLive")}
-									</span>
-								)}
-							</>
 						)}
-					</span>
+						{fetchError && (
+							<span role="status" className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-amber-800 dark:text-amber-400">
+								<span>{t(language, "about.githubError")}</span>
+								<button
+									type="button"
+									onClick={retry}
+									disabled={isRetrying}
+									className="min-h-8 font-mono text-xs text-foreground underline decoration-current underline-offset-4 transition-colors hover:text-accent disabled:opacity-50"
+								>
+									{t(language, "about.githubRetry")}
+								</button>
+							</span>
+						)}
+					</div>
 					<div className="flex items-center gap-1.5">
-						{fetchError ? (
-							<button
-								onClick={retry}
-								disabled={isRetrying}
-								className="flex items-center gap-1 font-mono text-[10px] text-muted hover:text-foreground transition-colors disabled:opacity-50"
-								aria-label={t(language, "about.githubRetry")}
-							>
-								{isRetrying ? (
-									<span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-transparent border-t-current" />
-								) : (
-									<span>↻</span>
-								)}
-								{t(language, "about.githubRetry")}
-							</button>
-						) : (
-							<>
-								<span>{t(language, "about.githubLess")}</span>
-								{([0, 1, 2, 3, 4] as const).map((lvl) => (
-									<span
-										key={lvl}
-										aria-hidden="true"
-										data-level={lvl}
-										className="github-level size-3 rounded-sm"
-									/>
-								))}
-								<span>{t(language, "about.githubMore")}</span>
-							</>
-						)}
+						<span>{t(language, "about.githubLess")}</span>
+						{([0, 1, 2, 3, 4] as const).map((lvl) => (
+							<span
+								key={lvl}
+								aria-hidden="true"
+								data-level={lvl}
+								className="github-level size-3 rounded-sm"
+							/>
+						))}
+						<span>{t(language, "about.githubMore")}</span>
 					</div>
 				</div>
 			</div>

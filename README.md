@@ -18,7 +18,8 @@ Live: https://davidmachado.dev/ (ES: https://davidmachado.dev/es)
 
 ```bash
 npm install
-npm run dev        # local development server
+npm run dev                # local development server (bundled GitHub snapshot)
+npm run dev -- --mode live # local development server with live /api/github proxy
 npm run build      # production bundle + route-specific static HTML
 npm run preview    # preview the production bundle
 npm run typecheck         # tsc --noEmit
@@ -72,7 +73,7 @@ Set `VITE_SITE_URL` when the public origin differs from `https://davidmachado.de
 
 ### Live API endpoints (`/api/github` & `/api/spotify`)
 
-- `GET /api/github` fetches live contribution data from GitHub and parses per-day counts and streak stats; `GitHubActivityCard` falls back immediately to the synced snapshot (`src/app/data/github-activity.json`), which is also refreshed daily via `.github/workflows/sync-github.yml`.
+- `GET /api/github` fetches live contribution data from GitHub and parses per-day counts and streak stats; `GitHubActivityCard` falls back immediately to the synced snapshot (`src/app/data/github-activity.json`), which is also refreshed daily via `.github/workflows/sync-github.yml`. On local dev, `/api/github` is opt-in via `npm run dev -- --mode live`.
 - `GET /api/spotify` returns currently playing or most recently played track data when these Worker secrets are configured:
 
 ```bash

@@ -168,6 +168,25 @@ describe("worker API routes", () => {
 		expect(optionsRes?.headers.get("access-control-allow-headers")).toContain("Content-Type");
 	});
 
+	it("accepts HEAD on /api/github via handleApiRequest", async () => {
+		const mockFetch: typeof fetch = async () =>
+			new Response(
+				`
+					<h2>10 contributions in the last year</h2>
+					<table><tr><td data-date="2026-12-01" id="contribution-day-component-0-0" data-level="1"></td></tr></table>
+					<tool-tip for="contribution-day-component-0-0">10 contributions on Dec 1.</tool-tip>
+				`,
+				{ status: 200 },
+			);
+		const headRes = await handleApiRequest(
+			new Request("https://davidmachado.dev/api/github", { method: "HEAD" }),
+			{},
+			mockFetch,
+		);
+		expect(headRes?.status).toBe(200);
+		expect(headRes?.headers.get("content-type")).toContain("application/json");
+	});
+
 	it("caches the Spotify access token across warm requests and refreshes after TTL", async () => {
 		vi.useFakeTimers();
 		try {

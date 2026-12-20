@@ -187,5 +187,70 @@ async (page) => {
     await touchContext.close();
   }
 
+  // Verify live error resilience (502, 429, malformed JSON) keeps the valid snapshot, date, and legend,
+  // and explicit Retry recovers cleanly when a valid 200 response arrives.
+  const resilienceFixture = {
+    username: "calendar-test",
+    syncedAt: "2026-12-20",
+    totalContributions: 12,
+    weeks: [[
+      { date: "2026-12-19", level: 1, count: 4 },
+      { date: "2026-12-20", level: 2, count: 8 },
+    ]],
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  const api = "**/api/github";
+  let mode = "502";
+  const handleMode = (route) => {
+    if (mode === "502") {
+      return route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ error: "bad gateway" }) });
+    }
+    if (mode === "429") {
+      return route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: "rate limit" }) });
+    }
+    if (mode === "malformed") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: "{broken-json" });
+    }
+    return route.fulfill({ json: resilienceFixture });
+  };
+  await page.route(api, handleMode);
+  try {
+    await page.goto(about);
+    const card = page.getByRole("region", { name: "Actividad en GitHub" });
+    const retryBtn = card.getByRole("button", { name: "Reintentar" });
+    await retryBtn.waitFor();
+    const initialSynced = await card.textContent();
+    if (!initialSynced.includes("No se pudo actualizar la actividad.") ||
+        !initialSynced.includes("Sincronizado") ||
+        !initialSynced.includes("Menos") ||
+        !initialSynced.includes("Más")) {
+      throw new Error("502 error did not preserve synced date and legend with localized retry status.");
+    }
+    for (const nextMode of ["429", "malformed"]) {
+      mode = nextMode;
+      await retryBtn.click();
+      await card.getByRole("status").filter({ hasText: "No se pudo actualizar la actividad." }).waitFor();
+      await page.waitForFunction(() => {
+        const btn = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Reintentar");
+        return btn && !btn.disabled;
+      });
+      const text = await card.textContent();
+      if (!text.includes("Sincronizado") || !text.includes("Menos") || !text.includes("Más")) {
+        throw new Error(`${nextMode} error lost synced date or legend.`);
+      }
+    }
+    mode = "ok";
+    await retryBtn.click();
+    await card.getByText("2026-12-20").waitFor();
+    await card.getByText("Actualizado").waitFor();
+    if (await retryBtn.count() !== 0) {
+      throw new Error("Retry button stayed visible after live recovery.");
+    }
+    results.push("PASS resilience: 502, 429, and malformed JSON kept valid snapshot/date/legend; Retry recovered to 2026-12-20.");
+  } finally {
+    await page.unroute(api, handleMode);
+  }
+
   return results;
 }

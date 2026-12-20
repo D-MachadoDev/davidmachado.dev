@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { fetchLiveGitHubActivity, GitHubActivityCard } from "./GitHubActivityCard";
+import { describe, expect, it, vi } from "vitest";
+import { fetchLiveGitHubActivity, GitHubActivityCard, isValidGitHubSnapshot } from "./GitHubActivityCard";
 import activityData from "../data/github-activity.json";
 import type { GitHubActivitySnapshot } from "../lib/github-contributions";
 
@@ -74,6 +74,57 @@ describe("fetchLiveGitHubActivity", () => {
 			snapshot: sampleSnapshot,
 		});
 	});
+
+	it("returns error on 429 rate-limit JSON response", async () => {
+		const mockFetch: typeof fetch = async () =>
+			new Response(JSON.stringify({ error: "Rate limited" }), {
+				status: 429,
+				headers: { "content-type": "application/json" },
+			});
+
+		const result = await fetchLiveGitHubActivity(mockFetch);
+		expect(result).toEqual({
+			status: "error",
+			message: "GitHub API responded 429",
+		});
+	});
+
+	it("returns error on malformed JSON or invalid snapshot schema with 200 status", async () => {
+		const brokenJson: typeof fetch = async () =>
+			new Response("{not-json", {
+				status: 200,
+				headers: { "content-type": "application/json" },
+			});
+		expect((await fetchLiveGitHubActivity(brokenJson)).status).toBe("error");
+
+		const badPayload: typeof fetch = async () =>
+			new Response(JSON.stringify({ username: "x", weeks: [{ bad: true }], totalContributions: -1, syncedAt: "" }), {
+				status: 200,
+				headers: { "content-type": "application/json" },
+			});
+		expect((await fetchLiveGitHubActivity(badPayload)).status).toBe("error");
+		expect(isValidGitHubSnapshot({ ...sampleSnapshot, weeks: [[{ date: "invalid", level: 9 }]] })).toBe(false);
+		expect(isValidGitHubSnapshot({ ...sampleSnapshot, weeks: [[{ date: "2026-12-06", level: 1, count: -3 }]] })).toBe(false);
+	});
+
+	it("aborts after the 17s client timeout and clears its timer", async () => {
+		vi.useFakeTimers();
+		try {
+			const hangingFetch: typeof fetch = async (_input, init) =>
+				new Promise((_resolve, reject) => {
+					init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+				});
+			const promise = fetchLiveGitHubActivity(hangingFetch);
+			await vi.advanceTimersByTimeAsync(17_000);
+			const result = await promise;
+			expect(result).toEqual({
+				status: "error",
+				message: "GitHub API request timed out",
+			});
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });
 
 describe("GitHubActivityCard", () => {
@@ -113,7 +164,7 @@ describe("GitHubActivityCard", () => {
 			expect(btn).toContain("github-day");
 			expect(btn).toMatch(/aria-label="\d+ contributions? · \w{3} \d{1,2}, \d{4}"/);
 		}
-		expect(html).toContain("inline-flex min-w-0 items-center gap-2 tabular-nums");
+		expect(html).toContain("flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums");
 
 		expect(html).toContain("--day-size:32px;--day-gap:4px");
 		expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
