@@ -1,4 +1,3 @@
-import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
@@ -77,23 +76,12 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
               >
                 {t(language, "about.downloadCv")}
               </a>
-              <a
-                href={CONTACT_MAILTO}
-                onClick={() => playStardewSelect()}
-                className="group tactile-lift nav-underline inline-flex min-h-[44px] items-center gap-2 py-1 text-muted transition-colors hover:text-foreground sm:min-h-0"
-              >
-                {t(language, "hero.ctaContact")}
-              </a>
-              <CopyEmailButton
-                language={language}
-                className="tactile inline-flex min-h-[44px] items-center gap-1 font-mono text-[12px] lowercase text-muted transition-colors hover:text-foreground sm:min-h-0"
-              />
             </div>
           </div>
         </div>
 
         <details className="absolute bottom-24 right-8 hidden text-right xl:block">
-          <summary className="ml-auto w-fit cursor-pointer py-2 font-mono text-xs text-muted hover:text-foreground">
+          <summary className="ml-auto w-fit cursor-pointer py-2 font-mono text-xs text-foreground/80 transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent">
             {t(language, "game.optional")}
           </summary>
           <PondBreakout language={language} theme={theme} />
@@ -128,7 +116,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
             </div>
             <SpotifyWidget language={language} />
           </div>
-          <MedellinClock language={language} className="text-[10px] text-muted" />
+          <MedellinClock className="text-[10px] text-muted" />
         </div>
       </div>
     </main>

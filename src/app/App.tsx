@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { ContactDialog } from "./components/ContactDialog";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { projects } from "./data/projects";
@@ -65,6 +66,7 @@ function Site({
 }) {
   const { route, path, pathLanguage, replacePath } = useRouter();
   const [commandOpen, setCommandOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const currentKey = routeKey(route);
   const project =
     route.name === "project" ? projects.find((entry) => entry.id === route.id) : undefined;
@@ -111,7 +113,7 @@ function Site({
       case "gallery":
         return <GalleryPage language={language} />;
       case "about":
-        return <AboutPage language={language} />;
+        return <AboutPage language={language} onOpenContact={() => setContactOpen(true)} />;
       default:
         return <NotFoundPage language={language} />;
     }
@@ -129,9 +131,11 @@ function Site({
       <Navbar
         language={language}
         onLanguageChange={handleLanguageChange}
+        theme={theme}
         themePreference={themePreference}
         onThemeChange={onThemeChange}
         onOpenCommandPalette={() => setCommandOpen(true)}
+        onOpenContact={() => setContactOpen(true)}
       />
 
       <div
@@ -142,6 +146,12 @@ function Site({
       </div>
 
       {route.name !== "home" && route.name !== "projects" && <Footer language={language} />}
+
+      <ContactDialog
+        open={contactOpen}
+        onClose={() => setContactOpen(false)}
+        language={language}
+      />
 
       {commandOpen && (
         <Suspense fallback={null}>
@@ -215,7 +225,7 @@ export default function App({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = (
       document as Document & {
-        startViewTransition?: (update: () => void) => unknown;
+        startViewTransition?: (update: () => void) => { finished?: Promise<unknown> };
       }
     ).startViewTransition;
 
@@ -225,12 +235,22 @@ export default function App({
     }
 
     const root = document.documentElement;
-    delete root.dataset.transition;
+    root.dataset.transition = "theme";
     root.style.setProperty("--theme-x", "calc(100% - 5.5rem)");
     root.style.setProperty("--theme-y", "2.25rem");
-    start.call(document, () => {
+    const transition = start.call(document, () => {
       flushSync(() => setThemePreference(preference));
     });
+    const clearTransition = () => {
+      if (root.dataset.transition === "theme") {
+        delete root.dataset.transition;
+      }
+    };
+    if (transition?.finished && typeof transition.finished.finally === "function") {
+      void transition.finished.finally(clearTransition);
+    } else {
+      window.setTimeout(clearTransition, 520);
+    }
   }, []);
 
   return (

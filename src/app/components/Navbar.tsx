@@ -5,8 +5,9 @@ import { CONTACT_MAILTO } from "../lib/mailto";
 import { prefetchProjectCovers } from "../lib/prefetch-images";
 import { playStardewNav, playStardewSelect, playUiClick, toggleSoundMuted, useSoundMuted } from "../lib/sound";
 import { Link, useRouter, type Route } from "../router";
-import type { ThemePreference } from "../theme";
-import { ThemeToggle } from "./ThemeToggle";
+import type { Theme, ThemePreference } from "../theme";
+import { ContactOptions } from "./ContactOptions";
+import { ThemeLamp, ThemeToggle } from "./ThemeToggle";
 
 function SoundToggle({
   language,
@@ -127,15 +128,19 @@ function LanguagePicker({
 export function Navbar({
   language,
   onLanguageChange,
+  theme,
   themePreference,
   onThemeChange,
   onOpenCommandPalette,
+  onOpenContact,
 }: {
   language: Language;
   onLanguageChange: (language: Language) => void;
+  theme: Theme;
   themePreference: ThemePreference;
   onThemeChange: (preference: ThemePreference) => void;
   onOpenCommandPalette?: () => void;
+  onOpenContact?: () => void;
 }) {
   const { route } = useRouter();
   const [open, setOpen] = useState(false);
@@ -236,11 +241,14 @@ export function Navbar({
             className="hidden items-center lg:flex"
           />
           <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 lg:block" />
-          <ThemeToggle
-            language={language}
-            preference={themePreference}
-            onChange={onThemeChange}
-            className="hidden items-center lg:flex"
+          <ThemeLamp
+            lit={theme === "dark"}
+            label={t(language, "nav.lamp")}
+            onToggle={() => {
+              playUiClick();
+              onThemeChange(theme === "dark" ? "light" : "dark");
+            }}
+            className="hidden lg:inline-flex"
           />
           <span aria-hidden="true" className="hidden h-3 w-px bg-foreground/15 lg:block" />
           <span className="hidden lg:inline-flex">
@@ -271,12 +279,25 @@ export function Navbar({
               {t(language, "nav.search")}
             </button>
           )}
-          <a
-            href={CONTACT_MAILTO}
-            className="nav-underline hidden font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground lg:inline-flex lg:items-center lg:gap-1"
-          >
-            {t(language, "nav.sayHi")}
-          </a>
+          {onOpenContact ? (
+            <button
+              type="button"
+              onClick={() => {
+                playUiClick();
+                onOpenContact();
+              }}
+              className="nav-underline hidden min-h-[44px] font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground lg:inline-flex lg:items-center lg:gap-1"
+            >
+              {t(language, "nav.sayHi")}
+            </button>
+          ) : (
+            <a
+              href={CONTACT_MAILTO}
+              className="nav-underline hidden min-h-[44px] font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground lg:inline-flex lg:items-center lg:gap-1"
+            >
+              {t(language, "nav.sayHi")}
+            </a>
+          )}
           <button
             ref={triggerRef}
             type="button"
@@ -346,6 +367,7 @@ export function Navbar({
             </nav>
 
             <div className="mt-auto flex flex-col gap-5 border-t border-foreground/10 pt-5">
+              <ContactOptions language={language} compact />
               <div className="flex items-center justify-between gap-4">
                 <ThemeToggle
                   language={language}
@@ -365,12 +387,6 @@ export function Navbar({
                   className="flex items-center"
                   inDrawer
                 />
-                <a
-                  href={CONTACT_MAILTO}
-                  className="tactile inline-flex min-h-[44px] items-center font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
-                >
-                  {t(language, "nav.sayHi")}
-                </a>
               </div>
             </div>
           </div>
