@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
 	Project,
 	ProjectShowcaseFeature,
+	ProjectShowcaseView,
 } from "../data/projects";
-import type { Language } from "../i18n";
+import { t, type Language } from "../i18n";
 import { MediaLightbox } from "./MediaLightbox";
 
 /**
@@ -92,24 +93,34 @@ export function MeshStageBackdrop() {
 	return <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#111317]" />;
 }
 
-function formatChromeLabel(url: string): string {
-	const cleaned = url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
-	if (cleaned.startsWith("temp-auth.react-directoriomvp.pages.dev")) {
-		const route = cleaned.slice("temp-auth.react-directoriomvp.pages.dev".length);
-		return route ? `negozio ${route}` : "negozio.app";
+export function resolveViewChromeLabel(
+	view: Pick<ProjectShowcaseView, "chromeLabel" | "url">,
+	language: Language,
+): string {
+	const raw = view.chromeLabel ?? view.url;
+	if (!raw || raw.trim().length === 0) {
+		return t(language, "projects.captureLabel");
 	}
-	return cleaned;
+	return raw.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+}
+
+function formatChromeLabel(url: string): string {
+	return url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
 }
 
 export function WindowChrome({
 	url,
+	label,
 	theme = "dark",
+	language = "en",
 }: {
-	url: string;
+	url?: string;
+	label?: string;
 	theme?: "dark" | "light";
+	language?: Language;
 }) {
 	const isLight = theme === "light";
-	const label = formatChromeLabel(url);
+	const displayLabel = label ?? (url ? formatChromeLabel(url) : t(language, "projects.captureLabel"));
 	return (
 		<div
 			className={
@@ -125,7 +136,7 @@ export function WindowChrome({
 						: "max-w-full truncate font-mono text-[8px] leading-none text-neutral-400 sm:text-[9px]"
 				}
 			>
-				{label}
+				{displayLabel}
 			</span>
 		</div>
 	);
@@ -159,8 +170,9 @@ export function ProjectThumbnailMosaic({
 					}
 				>
 					<WindowChrome
-						url={primary.url ?? `${project.id}.app`}
+						label={resolveViewChromeLabel(primary, language)}
 						theme={primary.theme ?? "dark"}
+						language={language}
 					/>
 					<StageImage
 						src={primary.src}
@@ -173,8 +185,9 @@ export function ProjectThumbnailMosaic({
 				{secondary && (
 					<div className="absolute bottom-3 right-3 w-[52%] overflow-hidden rounded-lg border border-white/25 bg-[#0e1118] shadow-[0_28px_75px_-12px_rgba(0,0,0,0.98)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-2 sm:bottom-5 sm:right-5 sm:w-[54%]">
 						<WindowChrome
-							url={secondary.url ?? `${project.id}.app`}
+							label={resolveViewChromeLabel(secondary, language)}
 							theme={secondary.theme ?? "light"}
+							language={language}
 						/>
 						<StageImage
 							src={secondary.src}
@@ -250,7 +263,6 @@ export function ProjectFeatureShowcases({
 				views={activeFeature?.views ?? []}
 				index={activeFeature ? (lightboxState?.index ?? null) : null}
 				language={language}
-				fallbackAppId={activeFeature?.id ?? "preview"}
 				onClose={handleCloseLightbox}
 				onSelectIndex={handleSelectLightboxIndex}
 			/>

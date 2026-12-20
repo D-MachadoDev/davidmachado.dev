@@ -4,14 +4,25 @@ import { projects } from "./projects";
 const languages = ["en", "es", "pt"] as const;
 
 describe("featured projects", () => {
-	it("lists the featured projects in order", () => {
-		expect(projects).toHaveLength(4);
-		expect(projects.map((project) => project.id)).toEqual([
-			"zentric",
-			"faroo",
-			"negozio",
-			"chefnutri",
-		]);
+	it("provides unique non-empty ids and valid optional index highlights", () => {
+		expect(projects.length).toBeGreaterThan(0);
+		expect(new Set(projects.map((project) => project.id)).size).toBe(
+			projects.length,
+		);
+		for (const project of projects) {
+			expect(project.id).toMatch(/^[a-z0-9-]+$/);
+			const highlightIndex = project.indexHighlight ?? 0;
+			expect(highlightIndex).toBeGreaterThanOrEqual(0);
+			for (const language of languages) {
+				expect(project.architectureHighlights[language][highlightIndex]).toBeTruthy();
+			}
+			if (project.aboutNote) {
+				for (const language of languages) {
+					expect(project.aboutNote.topic[language].trim().length).toBeGreaterThan(0);
+					expect(project.aboutNote.text[language].trim().length).toBeGreaterThan(0);
+				}
+			}
+		}
 	});
 
 	it("keeps ids and evidence labels unique and complete", () => {

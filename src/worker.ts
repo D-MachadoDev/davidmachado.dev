@@ -1,3 +1,4 @@
+import { projects } from "./app/data/projects";
 import { handleApiRequest, type SpotifyEnv } from "./worker-api";
 
 interface AssetsBinding {
@@ -11,13 +12,10 @@ interface WorkerEnv extends SpotifyEnv {
 const BASE_SPA_ROUTES = [
 	"/",
 	"/projects",
-	"/projects/zentric",
-	"/projects/faroo",
-	"/projects/negozio",
-	"/projects/chefnutri",
+	...projects.map((project) => `/projects/${project.id}`),
 	"/gallery",
 	"/about",
-] as const;
+];
 
 const KNOWN_SPA_ROUTES = new Set<string>([
 	...BASE_SPA_ROUTES,

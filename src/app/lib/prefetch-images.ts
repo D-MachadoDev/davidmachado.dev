@@ -1,11 +1,16 @@
 import type { Project } from "../data/projects";
 
 const prefetchedUrls = new Set<string>();
+const MAX_INITIAL_COVERS = 2;
 
 function shouldSkipPrefetch(): boolean {
 	if (typeof window === "undefined" || typeof document === "undefined") return true;
 	const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
 	return Boolean(conn?.saveData);
+}
+
+function getProjectPosterUrl(project: Project): string | undefined {
+	return project.previewPoster ?? project.showcase?.[0]?.src;
 }
 
 /**
@@ -26,12 +31,16 @@ export function prefetchImageUrls(urls: readonly string[]): void {
 export function prefetchProjectCovers(projects: readonly Project[]): void {
 	const urls: string[] = [];
 	for (const project of projects) {
-		const primary = project.showcase?.[0]?.src;
-		const secondary = project.showcase?.[1]?.src;
-		if (primary) urls.push(primary);
-		if (secondary) urls.push(secondary);
+		const cover = getProjectPosterUrl(project);
+		if (cover) urls.push(cover);
+		if (urls.length >= MAX_INITIAL_COVERS) break;
 	}
 	prefetchImageUrls(urls);
+}
+
+export function prefetchProjectFocusCover(project: Project): void {
+	const cover = getProjectPosterUrl(project);
+	if (cover) prefetchImageUrls([cover]);
 }
 
 export function prefetchProjectGallery(project: Project): void {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { projects } from "./data/projects";
 import {
 	applySeoToHtml,
 	buildSitemapXml,
@@ -54,10 +55,7 @@ describe("static SEO routes", () => {
 		expect(paths).toEqual([
 			"/",
 			"/projects",
-			"/projects/zentric",
-			"/projects/faroo",
-			"/projects/negozio",
-			"/projects/chefnutri",
+			...projects.map((project) => `/projects/${project.id}`),
 			"/gallery",
 			"/about",
 		]);

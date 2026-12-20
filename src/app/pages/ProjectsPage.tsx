@@ -6,22 +6,23 @@ import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects, projectTerm, type Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { CONTACT_MAILTO } from "../lib/mailto";
-import { prefetchProjectCovers, prefetchProjectGallery } from "../lib/prefetch-images";
+import { prefetchProjectCovers, prefetchProjectFocusCover } from "../lib/prefetch-images";
 import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { Link } from "../router";
 
 function ProjectCard({ project, language, index }: { project: Project; language: Language; index: number }) {
   const shortTitle = project.title.split(" — ")[0];
-  const decisionIndex = project.id === "negozio" ? 1 : 0;
-  const decision = project.architectureHighlights[language][decisionIndex];
+  const highlights = project.architectureHighlights[language];
+  const decisionIndex = project.indexHighlight ?? 0;
+  const decision = highlights[decisionIndex] ?? highlights[0];
   const poster = project.showcase?.[0];
   const previewPoster = project.previewPoster ?? poster?.src;
 
   return (
     <article
       id={`project-${project.id}`}
-      onMouseEnter={() => prefetchProjectGallery(project)}
-      onFocus={() => prefetchProjectGallery(project)}
+      onMouseEnter={() => prefetchProjectFocusCover(project)}
+      onFocus={() => prefetchProjectFocusCover(project)}
       className="project-index-entry scroll-mt-24 grid gap-5 border-t border-border py-7 sm:gap-8 sm:py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:items-center lg:gap-14"
     >
       <div className="flex min-w-0 flex-col items-start">

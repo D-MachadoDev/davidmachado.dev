@@ -26,7 +26,7 @@ describe("ProjectsPage", () => {
 			expect(hrefMatches.length).toBeGreaterThanOrEqual(2);
 		}
 
-		expect(html).toContain("How I reconciled rent payments, protected bookings from conflicts, and reserved stock during checkout.");
+		expect(html).toContain("Selected software projects covering product architecture, data integrity, and live workflows.");
 		expect(html).toContain(">GitHub</a>");
 		expect(html).toContain("Use a database uniqueness rule to reject conflicting bookings for the same slot.");
 		expect(html).not.toContain("overflow-x-auto");

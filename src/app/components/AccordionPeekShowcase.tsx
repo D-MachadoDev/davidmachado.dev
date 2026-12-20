@@ -3,7 +3,7 @@ import type { Project } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { playStardewSelect } from "../lib/sound";
 import { MediaLightbox } from "./MediaLightbox";
-import { WindowChrome } from "./ProjectShowcase";
+import { resolveViewChromeLabel, WindowChrome } from "./ProjectShowcase";
 
 export function AccordionPeekShowcase({ project, language }: { project: Project; language: Language }) {
 	const views = (project.showcase ?? []).slice(0, 6);
@@ -18,7 +18,7 @@ export function AccordionPeekShowcase({ project, language }: { project: Project;
 		<div className="mt-6 max-w-4xl">
 			<figure>
 				<div className="overflow-hidden border border-border">
-					<WindowChrome url={view.url ?? `${project.id}.app`} theme={view.theme ?? "dark"} />
+					<WindowChrome label={resolveViewChromeLabel(view, language)} theme={view.theme ?? "dark"} language={language} />
 					<button
 						type="button"
 						className="block aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-[#111317] focus-visible:-outline-offset-4"
@@ -44,7 +44,6 @@ export function AccordionPeekShowcase({ project, language }: { project: Project;
 				views={views}
 				index={lightboxIndex}
 				language={language}
-				fallbackAppId={project.id}
 				onClose={closeLightbox}
 				onSelectIndex={setLightboxIndex}
 			/>

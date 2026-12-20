@@ -10,6 +10,7 @@ export interface ProjectEvidence {
 export interface ProjectShowcaseView {
 	src: string;
 	url?: string;
+	chromeLabel?: string;
 	theme?: "dark" | "light";
 	/** Optional CSS object-position (e.g. "50% 68%") and scale for sparse whitespace captures. */
 	focalPoint?: string;
@@ -35,6 +36,12 @@ export interface ProjectShowcaseFeature {
 	card?: ProjectFeatureHighlightCard;
 }
 
+export interface ProjectAboutNote {
+	topic: Record<Language, string>;
+	text: Record<Language, string>;
+	order?: number;
+}
+
 export interface Project {
 	id: string;
 	title: string;
@@ -43,6 +50,8 @@ export interface Project {
 	summary: Record<Language, string>;
 	description: Record<Language, string>;
 	architectureHighlights: Record<Language, string[]>;
+	indexHighlight?: number;
+	aboutNote?: ProjectAboutNote;
 	evidence: ProjectEvidence[];
 	tags: string[];
 	link?: string;
@@ -100,6 +109,15 @@ export const projects: Project[] = [
 				"Separar o pedido por vendedor para cada loja gerenciar sua entrega.",
 				"Separar as regras dos pedidos do banco de dados e da interface para testá-las de forma independente.",
 			],
+		},
+		aboutNote: {
+			order: 3,
+			topic: { en: "Inventory", es: "Inventario", pt: "Estoque" },
+			text: {
+				en: "Stock is reserved for 15 minutes so the shopper has time to pay.",
+				es: "La tienda reserva las unidades durante 15 minutos para que el comprador tenga tiempo de pagar.",
+				pt: "A loja reserva os itens por 15 minutos para que o comprador tenha tempo de pagar.",
+			},
 		},
 		evidence: [
 			{ value: "GitHub", label: {
@@ -387,6 +405,15 @@ export const projects: Project[] = [
 				"Anexar comprovantes ao acompanhamento do aluguel para revisão do proprietário.",
 				"Separar as regras de aluguel do armazenamento e das tarefas agendadas para testá-las de forma independente.",
 			],
+		},
+		aboutNote: {
+			order: 1,
+			topic: { en: "Payments", es: "Pagos", pt: "Pagamentos" },
+			text: {
+				en: "I separated rent charges from partial payments so owners can explain the balance still due.",
+				es: "Separé los cobros de los abonos para que el propietario pueda explicar cuánto falta por pagar.",
+				pt: "Separei as cobranças dos pagamentos parciais para que o proprietário possa explicar quanto falta pagar.",
+			},
 		},
 		evidence: [
 			{ value: "GitHub", label: {
@@ -697,6 +724,16 @@ export const projects: Project[] = [
 				"Enviar confirmações por uma fila separada da reserva; a entrega depende do provedor externo.",
 			],
 		},
+		indexHighlight: 1,
+		aboutNote: {
+			order: 2,
+			topic: { en: "Bookings", es: "Reservas", pt: "Agendamentos" },
+			text: {
+				en: "If two people pick the same time, a database rule prevents both bookings from being confirmed.",
+				es: "Si dos personas eligen la misma hora, una regla en la base de datos evita que ambas confirmen el turno.",
+				pt: "Se duas pessoas escolherem o mesmo horário, uma regra no banco de dados impede que ambas confirmem o agendamento.",
+			},
+		},
 		evidence: [
 			{ value: "Demo", label: {
 				en: "linked application",
@@ -728,6 +765,7 @@ export const projects: Project[] = [
 			{
 				src: "/images/negozio/negozio-dashboard.webp",
 				url: "temp-auth.react-directoriomvp.pages.dev/b/dashboard",
+				chromeLabel: "negozio /b/dashboard",
 				theme: "light",
 				alt: {
 					en: "Negozio business owner dashboard showing daily bookings KPIs, completed revenue in COP, recent walk-in and booked records, and upcoming appointments",
@@ -743,6 +781,7 @@ export const projects: Project[] = [
 			{
 				src: "/images/negozio/negozio-slots.webp",
 				url: "temp-auth.react-directoriomvp.pages.dev/negocio/lumina-studio",
+				chromeLabel: "negozio /negocio/lumina-studio",
 				theme: "light",
 				alt: {
 					en: "Negozio interactive 7-day slot booking calendar and service selector for Lúmina Studio in Medellín",
@@ -758,6 +797,7 @@ export const projects: Project[] = [
 			{
 				src: "/images/negozio/negozio-bookings.webp",
 				url: "temp-auth.react-directoriomvp.pages.dev/b/bookings",
+				chromeLabel: "negozio /b/bookings",
 				theme: "light",
 				alt: {
 					en: "Negozio owner booking agenda with 7-day selector, client filter, next appointment highlight, and cancellation actions",
@@ -773,6 +813,7 @@ export const projects: Project[] = [
 			{
 				src: "/images/negozio/negozio-services.webp",
 				url: "temp-auth.react-directoriomvp.pages.dev/b/services",
+				chromeLabel: "negozio /b/services",
 				theme: "light",
 				alt: {
 					en: "Negozio owner service catalog manager with active toggles, pricing in COP, duration badges, and quick edits",
@@ -788,6 +829,7 @@ export const projects: Project[] = [
 			{
 				src: "/images/negozio/negozio-search.webp",
 				url: "temp-auth.react-directoriomvp.pages.dev/buscar",
+				chromeLabel: "negozio /buscar",
 				theme: "light",
 				alt: {
 					en: "Negozio directory search results with local businesses, city and category filters",
@@ -803,6 +845,7 @@ export const projects: Project[] = [
 			{
 				src: "/images/negozio/negozio-categories.webp",
 				url: "temp-auth.react-directoriomvp.pages.dev/#categorias",
+				chromeLabel: "negozio /#categorias",
 				theme: "light",
 				alt: {
 					en: "Negozio category explorer and featured businesses",
@@ -818,6 +861,7 @@ export const projects: Project[] = [
 			{
 				src: "/images/negozio/negozio-auth.webp",
 				url: "temp-auth.react-directoriomvp.pages.dev/account/auth",
+				chromeLabel: "negozio /account/auth",
 				theme: "light",
 				alt: {
 					en: "Negozio business owner portal login powered by Google OAuth and Web Crypto JWT",
@@ -854,6 +898,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-search.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev/buscar",
+				chromeLabel: "negozio /buscar",
 						theme: "light",
 						alt: {
 							en: "Negozio search and filter grid with businesses",
@@ -865,6 +910,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-categories.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev/#categorias",
+				chromeLabel: "negozio /#categorias",
 						theme: "light",
 						alt: {
 							en: "Negozio categories and featured businesses",
@@ -876,6 +922,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-home.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev",
+						chromeLabel: "negozio.app",
 						theme: "light",
 						alt: {
 							en: "Negozio directory home hero",
@@ -908,6 +955,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-slots.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev/negocio/lumina-studio",
+				chromeLabel: "negozio /negocio/lumina-studio",
 						theme: "light",
 						alt: {
 							en: "Negozio interactive 7-day slot booking view for Lúmina Studio",
@@ -940,6 +988,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-dashboard.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev/b/dashboard",
+				chromeLabel: "negozio /b/dashboard",
 						theme: "light",
 						alt: {
 							en: "Negozio business owner dashboard with daily KPIs and recent completed services",
@@ -951,6 +1000,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-bookings.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev/b/bookings",
+				chromeLabel: "negozio /b/bookings",
 						theme: "light",
 						alt: {
 							en: "Negozio owner booking schedule management",
@@ -962,6 +1012,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-services.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev/b/services",
+				chromeLabel: "negozio /b/services",
 						theme: "light",
 						alt: {
 							en: "Negozio service catalog management panel",
@@ -973,6 +1024,7 @@ export const projects: Project[] = [
 					{
 						src: "/images/negozio/negozio-auth.webp",
 						url: "temp-auth.react-directoriomvp.pages.dev/account/auth",
+				chromeLabel: "negozio /account/auth",
 						theme: "light",
 						alt: {
 							en: "Negozio Google OAuth login for business owners",

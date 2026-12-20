@@ -8,14 +8,12 @@ export function MediaLightbox({
 	views,
 	index,
 	language,
-	fallbackAppId,
 	onClose,
 	onSelectIndex,
 }: {
 	views: ProjectShowcaseView[];
 	index: number | null;
 	language: Language;
-	fallbackAppId: string;
 	onClose: () => void;
 	onSelectIndex: (nextIndex: number) => void;
 }) {
@@ -173,7 +171,7 @@ export function MediaLightbox({
 									: "max-w-full truncate font-mono text-[10px] leading-none text-neutral-400"
 							}
 						>
-							{(activeView.url ?? `${fallbackAppId}.app`).replace(/^https?:\/\//, "").replace(/\/+$/, "")}
+							{(activeView.chromeLabel ?? activeView.url ?? t(language, "projects.captureLabel")).replace(/^https?:\/\//, "").replace(/\/+$/, "")}
 						</span>
 					</div>
 					<div className="flex h-[min(74dvh,110vw)] items-center justify-center overflow-hidden bg-[#080b12] sm:h-[min(74dvh,56vw)]">

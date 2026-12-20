@@ -52,9 +52,9 @@ describe("recruiter-first hierarchy", () => {
     }
   });
 
-  it("defers the three project previews and keeps the next case static", () => {
+  it("defers every declared project preview and keeps the next case static", () => {
     const previews = projects.filter((project) => project.previewVideo);
-    expect(previews.map(({ id }) => id)).toEqual(["zentric", "faroo", "negozio"]);
+    expect(previews.length).toBeGreaterThan(0);
     const html = renderToStaticMarkup(createElement(App as FunctionComponent<{ initialPath: string }>, { initialPath: "/projects" }));
     expect(html.match(/<video\b/g)).toHaveLength(previews.length);
     expect(html.match(/<video[^>]*poster="[^"]+"/g)).toHaveLength(previews.length);
