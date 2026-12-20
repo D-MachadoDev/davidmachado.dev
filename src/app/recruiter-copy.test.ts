@@ -2,18 +2,21 @@ import { describe, expect, it } from "vitest";
 import { languageOrder, translations } from "./i18n";
 
 describe("recruiter-first public copy", () => {
-  it("names the full-stack role, tools and first-job goal in every language", () => {
+  it("positions the developer as a software developer without junior or first-job framing", () => {
+    const bannedTerms = /j[uú]nior|internship|prácticas|estágio|first (?:developer )?job|primer empleo|primeiro emprego/i;
     for (const language of languageOrder) {
       const copy = translations[language];
-      expect(copy["hero.subtitle1"]).toMatch(/full-stack.*\.NET.*React/i);
+      expect(copy["hero.subtitle1"]).toBe({ en: "Software Developer", es: "Desarrollador de software", pt: "Desenvolvedor de software" }[language]);
+      expect(copy["contact.tagline"]).toContain(copy["hero.subtitle1"]);
       expect(copy["meta.title"]).toContain(copy["hero.subtitle1"]);
       expect(copy["meta.title"]).not.toMatch(/backend|typescript/i);
-      expect(Object.values(copy).join(" ")).not.toMatch(/j[uú]nior/i);
-      expect(copy["hero.available"]).toMatch(/internship|prácticas|estágio/i);
-      expect(copy["hero.available"]).toMatch(/first|primer empleo|primeiro emprego/i);
+      expect(Object.values(copy).join(" ")).not.toMatch(bannedTerms);
+      expect(copy["hero.available"]).toMatch(/available|disponible|disponível/i);
+      expect(copy["about.p3"]).toMatch(/build software|desarrollo software|desenvolvo software/i);
+      expect(copy["about.p3"]).not.toMatch(/want to learn from code reviews|quiero aprender de las revisiones|quero aprender com revisões/i);
       const hero = Object.entries(copy).filter(([key]) => key.startsWith("hero.desc")).map(([, value]) => value).join(" ");
-      expect(hero).toContain("PostgreSQL");
-      expect(hero).not.toMatch(/typescript|cloud/i);
+      expect(hero).toMatch(/build software|desarrollo software|desenvolvo software/i);
+      expect(hero).not.toMatch(/full.stack|\.NET|React|PostgreSQL|TypeScript|cloud|web apps|aplica[cç][iõ]o?e?s? web/i);
       expect(copy["gallery.lede"]).toContain(copy["gallery.statusInProgress"]);
     }
   });

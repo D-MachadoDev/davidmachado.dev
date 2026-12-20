@@ -1,8 +1,8 @@
-# David Machado - Full-stack Developer · .NET and React
+# David Machado - Software Developer
 
-> Software Engineering student at Universidad Pascual Bravo in Medellín, Colombia.
-> Looking for an internship or a first developer job. My independent projects use
-> .NET, React and PostgreSQL to handle orders across stores and track rental payments.
+> I build software in Medellín, Colombia, while studying Software Engineering
+> at Universidad Pascual Bravo. The portfolio shows the problems behind the
+> projects, the decisions I made, and the work available to inspect.
 
 ## Portfolio
 
@@ -29,9 +29,8 @@
 - ChefNutri: a concept for planning weekly meals and grouping ingredients into a shopping list.
   Project: https://davidmachado.dev/projects/chefnutri
 
-## Tools used
+## Learning and credentials
 
-C#, TypeScript, React, .NET, PostgreSQL, SQLite, automated tests, Git and Docker.
 The gallery lists courses in progress. These courses have no issued credentials yet.
 
 ## Contact

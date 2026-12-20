@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { fetchLiveGitHubActivity, GitHubActivityCard } from "./GitHubActivityCard";
+import activityData from "../data/github-activity.json";
 import type { GitHubActivitySnapshot } from "../lib/github-contributions";
 
 const sampleSnapshot: GitHubActivitySnapshot = {
@@ -86,27 +87,37 @@ describe("GitHubActivityCard", () => {
 		expect(html).toContain("More");
 	});
 
-	it("uses role=group on the contribution grid and accessible button attributes with WCAG contrast classes", () => {
+	it("renders the latest weeks by default with one keyboard entry and labels the annual totals separately", () => {
+		const html = renderToString(createElement(GitHubActivityCard, { language: "en" }));
+		const days = activityData.weeks.flat();
+		const buttons = html.match(/<button\b[^>]*data-date="[^"]+"[^>]*>/g) ?? [];
+		expect(buttons.length).toBeLessThan(days.length);
+		expect(buttons.at(-1)).toContain(`data-date="${days.at(-1)?.date}"`);
+		expect(buttons.filter((button) => button.includes('tabindex="0"'))).toHaveLength(1);
+		expect(html).toContain("View full year");
+		expect(html).toContain("Recent weeks");
+		expect(html).toContain("Last 12 months");
+	});
+
+	it("uses role=group on the contribution grid and accessible buttons and a persistent day detail", () => {
 		const html = renderToString(createElement(GitHubActivityCard, { language: "en" }));
 		expect(html).toContain('role="group"');
 		expect(html).not.toContain('role="img"');
 
-		const dayButtons = html.match(/<button\b[^>]*title="[^"]*contribution[^"]*"[^>]*>/g) ?? [];
+		const dayButtons = html.match(/<button\b[^>]*aria-label="[^"]*contribution[^"]*"[^>]*>/g) ?? [];
 		expect(dayButtons.length).toBeGreaterThan(0);
 		for (const btn of dayButtons) {
 			expect(btn).toContain('type="button"');
 			expect(btn).toContain("appearance-none border-0 p-0 m-0");
 			expect(btn).not.toContain("bg-transparent");
-			expect(btn).toContain("size-[24px]");
-			expect(btn).toMatch(/aria-label="\d+ contributions? · \d{4}-\d{2}-\d{2}"/);
+			expect(btn).toContain("github-day");
+			expect(btn).toMatch(/aria-label="\d+ contributions? · \w{3} \d{1,2}, \d{4}"/);
 		}
 		expect(html).toContain("inline-flex min-w-0 items-center gap-2 tabular-nums");
 
-		expect(html).toContain("bg-emerald-700");
-		expect(html).toContain("dark:bg-emerald-700");
-		expect(html).toContain("text-emerald-950 dark:text-emerald-100");
-		expect(html).toContain("text-emerald-950 dark:text-emerald-50");
-		expect(html).toContain("text-white dark:text-emerald-950");
-		expect(html).toMatch(/aria-label="0 contributions · \d{4}-\d{2}-\d{2}"[^>]*><\/button>/);
+		expect(html).toContain("--day-size:32px;--day-gap:4px");
+		expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+		expect(html).toContain('role="status"');
+		expect(html).toMatch(/aria-label="0 contributions · \w{3} \d{1,2}, \d{4}"[^>]*><\/button>/);
 	});
 });

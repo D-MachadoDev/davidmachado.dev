@@ -2,88 +2,67 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 
 export type RevealVariant = "rise" | "scale" | "fade";
 
-/**
- * Scroll-triggered compositor reveal (`opacity` + `transform`).
- * Starts visible for SSR/prerender and immediately hides only below-the-fold
- * blocks after hydration so crawlers and tests always see complete content.
- */
+/** Decorates a block when it enters from below the fold. Content is always visible. */
 export function Reveal({
 	children,
 	className,
 	delayMs = 0,
 	variant = "rise",
+	animateInitial = false,
 }: {
 	children: ReactNode;
 	className?: string;
 	delayMs?: number;
 	variant?: RevealVariant;
+	animateInitial?: boolean;
 }) {
 	const ref = useRef<HTMLDivElement>(null);
-	const [state, setState] = useState<"visible" | "hidden">("visible");
+	const finished = useRef(false);
+	const [entering, setEntering] = useState(false);
 
 	useEffect(() => {
 		const node = ref.current;
-		if (!node) return;
-
-		const motionQuery =
-			typeof window !== "undefined" && typeof window.matchMedia === "function"
-				? window.matchMedia("(prefers-reduced-motion: reduce)")
-				: null;
-
-		if (
-			typeof window === "undefined" ||
-			typeof IntersectionObserver === "undefined" ||
-			motionQuery?.matches
-		) {
-			setState("visible");
+		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		if (!node || finished.current || motion.matches || typeof IntersectionObserver === "undefined") {
 			return;
 		}
 
-		let decidedInitial = false;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				const entry = entries[entries.length - 1];
-				if (!entry) return;
-
-				if (!decidedInitial) {
-					decidedInitial = true;
-					const viewportHeight = entry.rootBounds?.height ?? window.innerHeight;
-					if (entry.isIntersecting || entry.boundingClientRect.top < viewportHeight * 0.92) {
-						setState("visible");
-						observer.disconnect();
-						return;
-					}
-					setState("hidden");
-					return;
-				}
-
-				if (entry.isIntersecting) {
-					setState("visible");
-					observer.disconnect();
-				}
-			},
-			{ threshold: 0.02, rootMargin: "0px 0px -32px 0px" },
-		);
-
-		const onMotionChange = () => {
-			if (motionQuery?.matches) {
-				setState("visible");
+		let waitingBelowFold = false;
+		const stop = () => {
+			finished.current = true;
+			observer.disconnect();
+			setEntering(false);
+		};
+		const observer = new IntersectionObserver(([entry]) => {
+			if (finished.current) return;
+			if (entry.isIntersecting) {
+				finished.current = true;
 				observer.disconnect();
+				if (waitingBelowFold || animateInitial) setEntering(true);
+			} else if (entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? window.innerHeight)) {
+				waitingBelowFold = true;
+			} else {
+				stop();
 			}
+		});
+		const onMotionChange = () => {
+			if (motion.matches) stop();
 		};
 
 		observer.observe(node);
-		motionQuery?.addEventListener("change", onMotionChange);
+		node.addEventListener("focusin", stop);
+		motion.addEventListener("change", onMotionChange);
 		return () => {
 			observer.disconnect();
-			motionQuery?.removeEventListener("change", onMotionChange);
+			node.removeEventListener("focusin", stop);
+			motion.removeEventListener("change", onMotionChange);
 		};
-	}, []);
+	}, [animateInitial]);
 
 	return (
 		<div
 			ref={ref}
-			data-state={state}
+			data-state={entering ? "entering" : "visible"}
 			data-variant={variant}
 			style={{ "--reveal-delay": `${delayMs}ms` } as CSSProperties}
 			className={["reveal-block", className].filter(Boolean).join(" ")}

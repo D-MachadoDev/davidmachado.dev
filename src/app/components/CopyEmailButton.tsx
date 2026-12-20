@@ -11,23 +11,23 @@ export function CopyEmailButton({
 	language: Language;
 	className?: string;
 }) {
-	const [copied, setCopied] = useState(false);
+	const [feedback, setFeedback] = useState<"copied" | "copyFailed" | null>(null);
 
 	useEffect(() => {
-		if (!copied) return;
-		const timer = window.setTimeout(() => setCopied(false), 2200);
+		if (!feedback) return;
+		const timer = window.setTimeout(() => setFeedback(null), 2200);
 		return () => window.clearTimeout(timer);
-	}, [copied]);
+	}, [feedback]);
 
 	const handleCopy = async () => {
 		try {
 			await navigator.clipboard.writeText(CONTACT_EMAIL);
-			setCopied(true);
+			setFeedback("copied");
 			playStardewChime();
 			trackEvent("copy_email");
 		} catch {
 			playUiClick();
-			// Clipboard API may be blocked in restricted contexts; ignore silently.
+			setFeedback("copyFailed");
 		}
 	};
 
@@ -41,8 +41,8 @@ export function CopyEmailButton({
 			}
 			aria-live="polite"
 		>
-			{copied ? (
-				<span className="copy-check-in inline-flex items-center gap-1 text-emerald-500 dark:text-emerald-400">
+			{feedback === "copied" ? (
+				<span className="copy-check-in inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-400">
 					<svg viewBox="0 0 12 12" fill="none" className="h-3 w-3" aria-hidden="true">
 						<path
 							d="M2.5 6.2 4.9 8.6 9.6 3.5"
@@ -55,7 +55,7 @@ export function CopyEmailButton({
 					<span>{t(language, "action.copied")}</span>
 				</span>
 			) : (
-				t(language, "action.copyEmail")
+				t(language, feedback === "copyFailed" ? "action.copyFailed" : "action.copyEmail")
 			)}
 		</button>
 	);

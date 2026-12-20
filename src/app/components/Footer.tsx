@@ -1,7 +1,6 @@
 import { t, type Language } from "../i18n";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
-import { GMAIL_COMPOSE_URL } from "../lib/mailto";
-import { BuiltWithLine } from "./BuiltWithLine";
+import { CONTACT_MAILTO } from "../lib/mailto";
 import { CopyEmailButton } from "./CopyEmailButton";
 import { MedellinClock } from "./MedellinClock";
 import { SpotifyWidget } from "./SpotifyWidget";
@@ -22,12 +21,10 @@ export function Footer({ language }: { language: Language }) {
         <nav aria-label={t(language, "a11y.footerNav")} className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <a
-              href={GMAIL_COMPOSE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={CONTACT_MAILTO}
               className={linkClass}
             >
-              email <span aria-hidden="true">↗</span>
+              {t(language, "mobile.email")}
             </a>
             <CopyEmailButton language={language} className={linkClass} />
           </div>
@@ -37,7 +34,7 @@ export function Footer({ language }: { language: Language }) {
             rel="noopener noreferrer"
             className={linkClass}
           >
-            github <span aria-hidden="true">↗</span>
+            github
           </a>
           <a
             href={LINKEDIN_URL}
@@ -45,19 +42,16 @@ export function Footer({ language }: { language: Language }) {
             rel="noopener noreferrer"
             className={linkClass}
           >
-            linkedin <span aria-hidden="true">↗</span>
+            linkedin
           </a>
           <a href={CV_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            cv <span aria-hidden="true">↓</span>
+            cv
           </a>
         </nav>
 
         <div className="font-mono text-[11px] text-muted md:text-right">
           <MedellinClock prefix={t(language, "contact.location")} />
           <p className="mt-2">{t(language, "contact.copyright")}</p>
-          <p className="mt-2">
-            <BuiltWithLine language={language} />
-          </p>
         </div>
       </div>
     </footer>

@@ -26,8 +26,9 @@ describe("ProjectsPage", () => {
 			expect(hrefMatches.length).toBeGreaterThanOrEqual(2);
 		}
 
-		expect(html).toContain("A marketplace, a rental manager and a local business directory.");
-		expect(html).toContain("GitHub ↗");
+		expect(html).toContain("How I reconciled rent payments, protected bookings from conflicts, and reserved stock during checkout.");
+		expect(html).toContain(">GitHub</a>");
+		expect(html).toContain("Use a database uniqueness rule to reject conflicting bookings for the same slot.");
 		expect(html).not.toContain("overflow-x-auto");
 	});
 
@@ -50,8 +51,8 @@ describe("ProjectsPage", () => {
 	it("keeps the closing links independent from project cards", () => {
 		const html = renderProjectsPage("en");
 
-		expect(html).toContain("LinkedIn ↗");
-		expect(html).toContain("CV ↓");
+		expect(html).toContain(">LinkedIn</a>");
+		expect(html).toContain(">CV</a>");
 		expect(html).not.toContain("all repositories");
 	});
 });

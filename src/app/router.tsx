@@ -117,7 +117,9 @@ export function RouterProvider({
     void path;
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     return () => {
       window.history.scrollRestoration = previousRestoration;
     };
@@ -129,15 +131,18 @@ export function RouterProvider({
     if (to === window.location.pathname + window.location.search) return;
 
     window.history.pushState({}, "", to);
-    setPath(to);
-    window.scrollTo(0, 0);
-  }, []);
+    const nextPath = currentPath();
+    setPath(nextPath);
+    if (window.location.hash && nextPath === path) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [path]);
 
   const replacePath = useCallback((to: string) => {
     if (to === window.location.pathname + window.location.search) return;
 
     window.history.replaceState({}, "", to);
-    setPath(to);
+    setPath(currentPath());
   }, []);
 
   const value = useMemo<RouterValue>(

@@ -26,12 +26,16 @@ describe("recruiter-first hierarchy", () => {
     const { statSync } = await vi.importActual<{
       statSync(path: string): { isFile(): boolean; size: number };
     }>("node:fs");
-    for (const { previewVideo } of projects) {
+    for (const { previewVideo, previewPoster } of projects) {
       if (previewVideo === undefined) continue;
       expect(previewVideo).toMatch(/^\/(?!\/)(?!.*\.\.)[^?#]+$/);
       const file = statSync(`public${previewVideo}`);
       expect(file.isFile()).toBe(true);
       expect(file.size).toBeGreaterThan(0);
+      expect(previewPoster).toMatch(/^\/(?!\/)(?!.*\.\.)[^?#]+\.webp$/);
+      const posterFile = statSync(`public${previewPoster}`);
+      expect(posterFile.isFile()).toBe(true);
+      expect(posterFile.size).toBeGreaterThan(0);
     }
   });
 
@@ -57,9 +61,15 @@ describe("recruiter-first hierarchy", () => {
     expect(html).not.toMatch(/<video[^>]* (src|autoPlay|controls)=/i);
     for (const project of previews) {
       expect(project.previewVideo).toBe(`/videos/${project.id}-preview.mp4`);
+      expect(project.previewPoster).toBe(`/videos/${project.id}-poster.webp`);
+      expect(html).toContain(`poster="${project.previewPoster}"`);
+      expect(html).toContain(`<img src="${project.previewPoster}"`);
       const next = renderToStaticMarkup(createElement(ProjectThumbnailMosaic, { project, language: "en", compact: true }));
       expect(next).not.toContain("<video");
     }
+    const farooCaseHtml = renderToStaticMarkup(createElement(App as FunctionComponent<{ initialPath: string }>, { initialPath: "/projects/faroo" }));
+    expect(farooCaseHtml).toContain('poster="/videos/faroo-poster.webp"');
+    expect(farooCaseHtml).toContain('/images/faroo/faroo-dashboard.webp');
   });
 });
 

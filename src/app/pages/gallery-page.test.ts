@@ -7,12 +7,19 @@ import { HERO_QUOTES } from "../data/quotes";
 import { GalleryPage } from "./GalleryPage";
 
 describe("GalleryPage", () => {
-  it("renders only certifications and credentials without project screenshots or quotes", () => {
+  it("renders real education and the current course statuses without adding credentials", () => {
     const html = renderToString(createElement(GalleryPage, { language: "en" }));
 
+    expect(html).toContain("Universidad Pascual Bravo");
     for (const cert of certifications) {
       expect(html).toContain(cert.title);
+      if (cert.status === "issued" && cert.credentialUrl) {
+        expect(html).toContain(cert.credentialUrl);
+      }
     }
+    expect(html.match(/>in progress<\/span>/g)).toHaveLength(
+      certifications.filter(({ status }) => status === "in-progress").length,
+    );
 
     expect(html).not.toContain("/images/zentric/");
     expect(html).not.toContain("/images/faroo/");

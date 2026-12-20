@@ -291,17 +291,6 @@ html[data-theme="light"] {
   animation-delay: calc(var(--row) * -0.42s);
 }
 
-@keyframes cover-scan {
-  0% { transform: translateY(80px); opacity: 0; }
-  15%, 85% { opacity: 1; }
-  100% { transform: translateY(680px); opacity: 0; }
-}
-
-.cover-scan {
-  animation: cover-scan 9s linear infinite;
-  animation-delay: calc(var(--cover-delay, 0) * 1.4s);
-}
-
 /* ==========================================================================
    Reef breaker — the pixel cabinet in the corner
    ========================================================================== */

@@ -49,6 +49,7 @@ export interface Project {
 	github?: string;
 	license?: string;
 	previewVideo?: string;
+	previewPoster?: string;
 	showcase?: ProjectShowcaseView[];
 	featureShowcases?: ProjectShowcaseFeature[];
 	year: string;
@@ -69,6 +70,7 @@ export const projects: Project[] = [
 	{
 		id: "zentric",
 		previewVideo: "/videos/zentric-preview.mp4",
+		previewPoster: "/videos/zentric-poster.webp",
 		title: "Zentric — One cart, many stores",
 		category: "Marketplace",
 		role: "Developer",
@@ -355,6 +357,7 @@ export const projects: Project[] = [
 	{
 		id: "faroo",
 		previewVideo: "/videos/faroo-preview.mp4",
+		previewPoster: "/videos/faroo-poster.webp",
 		title: "Faroo — Rental Control & Reconciliation",
 		category: "Rental management",
 		role: "Developer",
@@ -663,6 +666,7 @@ export const projects: Project[] = [
 	{
 		id: "negozio",
 		previewVideo: "/videos/negozio-preview.mp4",
+		previewPoster: "/videos/negozio-poster.webp",
 		title: "NegozioApp — Local Booking & Business Directory",
 		category: "Appointment booking",
 		role: "Developer",

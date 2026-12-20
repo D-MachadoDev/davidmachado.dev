@@ -1,11 +1,10 @@
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, memo, type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import activityData from "../data/github-activity.json";
 import { GITHUB_URL } from "../data/links";
 import { t, type Language } from "../i18n";
 import {
 	computeGitHubStats,
 	type ContributionDay,
-	type ContributionLevel,
 	type GitHubActivitySnapshot,
 } from "../lib/github-contributions";
 import { playStardewSelect } from "../lib/sound";
@@ -18,51 +17,26 @@ const MONTH_LABELS: Record<Language, readonly string[]> = {
 	pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
 };
 
-const LEVEL_STYLES: Record<ContributionLevel, string> = {
-	0: "bg-foreground/[0.06]",
-	1: "bg-emerald-500/30 dark:bg-emerald-500/25",
-	2: "bg-emerald-500/50 dark:bg-emerald-500/45",
-	3: "bg-emerald-500/75 dark:bg-emerald-700",
-	4: "bg-emerald-700 dark:bg-emerald-400",
-};
+const DAY_SIZE = 32;
+const DAY_GAP = 4;
+const SSR_VISIBLE_WEEKS = 6;
+const calendarStyle = {
+	"--day-size": `${DAY_SIZE}px`,
+	"--day-gap": `${DAY_GAP}px`,
+} as CSSProperties;
 
-const LEVEL_TEXT_STYLES: Record<ContributionLevel, string> = {
-	0: "text-foreground",
-	1: "text-emerald-950 dark:text-emerald-100",
-	2: "text-emerald-950 dark:text-emerald-50",
-	3: "text-emerald-950 dark:text-emerald-50",
-	4: "text-white dark:text-emerald-950",
-};
-
-function buildMonthMarkers(weeks: GitHubActivitySnapshot["weeks"], language: Language) {
-	const labels = MONTH_LABELS[language];
-	const markers: { col: number; label: string }[] = [];
-	let lastMonth = -1;
-	let lastCol = -4;
-
-	weeks.forEach((week, col) => {
-		const anchor = week[0]?.date;
-		if (!anchor) return;
-		const monthIdx = Number(anchor.slice(5, 7)) - 1;
-		if (monthIdx !== lastMonth && monthIdx >= 0 && monthIdx < 12) {
-			if (col - lastCol >= 3) {
-				markers.push({ col, label: labels[monthIdx] });
-				lastCol = col;
-			}
-			lastMonth = monthIdx;
-		}
-	});
-
-	return markers;
+function weekday(day: ContributionDay) {
+	return new Date(day.date).getUTCDay();
 }
 
-function formatDayTooltip(day: ContributionDay, language: Language): string {
-	if (typeof day.count !== "number") return day.date;
+function formatDayTooltip(day: ContributionDay, language: Language, dateFormatter: Intl.DateTimeFormat): string {
+	const date = dateFormatter.format(new Date(day.date));
+	if (typeof day.count !== "number") return `${t(language, "about.githubCountUnavailable")} · ${date}`;
 	const unit = t(
 		language,
 		day.count === 1 ? "about.githubContributionSingular" : "about.githubContributionPlural",
 	);
-	return `${day.count} ${unit} · ${day.date}`;
+	return `${day.count} ${unit} · ${date}`;
 }
 
 export type LiveGitHubSyncResult =
@@ -100,71 +74,138 @@ export async function fetchLiveGitHubActivity(
 	}
 }
 
-const WEEK_STRIDE = 24 + 3; // Day target plus column gap.
-
 const ContributionGrid = memo(function ContributionGrid({
 	weeks,
 	busiestDate,
-	totalContributions,
 	language,
-	dayByDate,
+	rangeLabel,
+	selectedDate,
+	dateFormatter,
 	onSelectDay,
+	onPreviewDay,
 }: {
 	weeks: GitHubActivitySnapshot["weeks"];
 	busiestDate: string | undefined;
-	totalContributions: number;
 	language: Language;
-	dayByDate: Map<string, ContributionDay>;
-	onSelectDay: (day: ContributionDay | null) => void;
+	rangeLabel: string;
+	selectedDate: string | undefined;
+	dateFormatter: Intl.DateTimeFormat;
+	onSelectDay: (date: string) => void;
+	onPreviewDay: (date: string | undefined) => void;
 }) {
-	const selectFromTarget = (target: EventTarget | null) => {
-		if (!(target instanceof HTMLElement)) return;
-		const button = target.closest<HTMLButtonElement>("button[data-date]");
-		const date = button?.dataset.date;
-		if (!date) return;
-		onSelectDay(dayByDate.get(date) ?? null);
+	const [activeDate, setActiveDate] = useState<string>();
+	const instructionsId = useId();
+	const firstDay = weeks[0][0];
+	const lastDay = weeks.at(-1)?.at(-1);
+	const tabDate = weeks.some((week) => week.some((day) => day.date === activeDate))
+		? activeDate
+		: lastDay?.date;
+
+	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (!(event.target instanceof HTMLButtonElement)) return;
+		const date = event.target.dataset.date;
+		const weekIndex = weeks.findIndex((week) => week.some((day) => day.date === date));
+		const week = weeks[weekIndex];
+		const dayIndex = week?.findIndex((day) => day.date === date) ?? -1;
+		if (!week || dayIndex < 0) return;
+
+		let next: ContributionDay | undefined;
+		switch (event.key) {
+			case "ArrowUp":
+				next = week[dayIndex - 1];
+				break;
+			case "ArrowDown":
+				next = week[dayIndex + 1];
+				break;
+			case "ArrowLeft":
+			case "ArrowRight": {
+				const adjacent = weeks[weekIndex + (event.key === "ArrowLeft" ? -1 : 1)];
+				next = adjacent?.find((day) => weekday(day) === weekday(week[dayIndex]))
+					?? adjacent?.at(-1);
+				break;
+			}
+			case "Home":
+				next = firstDay;
+				break;
+			case "End":
+				next = lastDay;
+				break;
+			default:
+				return;
+		}
+
+		event.preventDefault();
+		if (next) {
+			event.currentTarget.querySelector<HTMLButtonElement>(
+				`button[data-date="${CSS.escape(next.date)}"]`,
+			)?.focus();
+		}
 	};
 
+	let previousMonth = "";
 	return (
-		/* biome-ignore lint/a11y/useSemanticElements: contribution grid is a non-form group of day buttons */
-		<div
-			className="flex gap-[3px]"
-			role="group"
-			aria-label={`${totalContributions} ${t(language, "about.githubSummary")}`}
-			onMouseOver={(event) => selectFromTarget(event.target)}
-			onFocus={(event) => selectFromTarget(event.target)}
-			onMouseLeave={() => onSelectDay(null)}
-			onBlur={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget)) {
-					onSelectDay(null);
-				}
-			}}
-		>
-			{weeks.map((week, wIdx) => (
-				<div key={week[0]?.date ?? wIdx} className="flex flex-col gap-[3px]">
-					{week.map((day) => {
-						const count = day.count ?? 0;
-						const isBusiest = count > 0 && busiestDate === day.date;
-						const tooltip = formatDayTooltip(day, language);
-						const textColor = count > 0 ? LEVEL_TEXT_STYLES[day.level] : "";
-						const extra = [isBusiest ? "ring-1 ring-accent" : "", textColor]
-							.filter(Boolean)
-							.join(" ");
-						return (
-							<button
-								key={day.date}
-								type="button"
-								data-date={day.date}
-								aria-label={tooltip}
-								title={tooltip}
-								className={`appearance-none border-0 p-0 m-0 cursor-default size-[24px] rounded-full flex items-center justify-center font-mono text-[8px] font-medium leading-none ${LEVEL_STYLES[day.level]}${extra ? ` ${extra}` : ""}`}
-							>
-								{count > 0 ? count : ""}
-							</button>
-						);
-					})}
-				</div>
-			))}
+		/* biome-ignore lint/a11y/useSemanticElements: contribution calendar is a non-form group of day buttons */
+		<div role="group" aria-label={rangeLabel} aria-describedby={instructionsId}>
+			<p id={instructionsId} className="sr-only">{t(language, "about.githubKeyboard")}</p>
+			{/* biome-ignore lint/a11y/noStaticElementInteractions: delegate keyboard movement from the native day buttons */}
+			<div className="flex gap-(--day-gap)" onKeyDown={onKeyDown}>
+				{weeks.map((week) => {
+					const monthStart = week.find((day) => day.date.endsWith("-01")) ?? week[0];
+					const month = monthStart.date.slice(0, 7);
+					const label = month !== previousMonth
+						? MONTH_LABELS[language][Number(month.slice(5)) - 1]
+						: "";
+					previousMonth = month;
+					return (
+						<div key={week[0].date} className="flex w-(--day-size) shrink-0 flex-col gap-1.5">
+							<span aria-hidden="true" className="h-4 font-mono text-xs text-muted">
+								{label}
+							</span>
+							<div className="grid grid-rows-[repeat(7,var(--day-size))] gap-(--day-gap)">
+								{week.map((day) => {
+									const isBusiest = busiestDate === day.date;
+									const tooltip = formatDayTooltip(day, language, dateFormatter);
+									return (
+										<button
+											key={day.date}
+											type="button"
+											data-date={day.date}
+											aria-label={tooltip}
+											aria-pressed={day.date === selectedDate}
+											data-level={day.level}
+											data-busiest={isBusiest || undefined}
+											tabIndex={day.date === tabDate ? 0 : -1}
+											style={{ gridRow: weekday(day) + 1 }}
+											onFocus={() => {
+												setActiveDate(day.date);
+												onSelectDay(day.date);
+												onPreviewDay(undefined);
+											}}
+											onClick={() => {
+												setActiveDate(day.date);
+												onSelectDay(day.date);
+												onPreviewDay(undefined);
+											}}
+											onPointerEnter={(event) => {
+												if (event.pointerType === "mouse") onPreviewDay(day.date);
+											}}
+											onPointerLeave={() => onPreviewDay(undefined)}
+											className="github-day github-level appearance-none border-0 p-0 m-0 cursor-pointer flex items-center justify-center font-mono text-sm font-semibold tabular-nums leading-none"
+										>
+											{day.count === undefined ? "–" : day.count > 0 && (
+												<span className={day.count >= 1000 ? "github-day-wide" : undefined}>
+													{day.count}
+												</span>
+											)}
+										</button>
+									);
+								})}
+							</div>
+						</div>
+					);
+				})}
+			</div>
 		</div>
 	);
 });
@@ -178,7 +219,26 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 	const [isLive, setIsLive] = useState(false);
 	const [fetchError, setFetchError] = useState<string | null>(null);
 	const [isRetrying, setIsRetrying] = useState(false);
-	const [selectedDay, setSelectedDay] = useState<ContributionDay | null>(null);
+	const [selectedDate, setSelectedDate] = useState<string>();
+	const [previewDate, setPreviewDate] = useState<string>();
+
+	const [showYear, setShowYear] = useState(false);
+	const [maxWeeks, setMaxWeeks] = useState(SSR_VISIBLE_WEEKS);
+	const calendarId = useId();
+	const viewportRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		const viewport = viewportRef.current;
+		if (!viewport) return;
+		const measure = () => {
+			setMaxWeeks(Math.max(1, Math.floor((viewport.clientWidth + DAY_GAP) / (DAY_SIZE + DAY_GAP))));
+		};
+		measure();
+		if (typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(viewport);
+		return () => observer.disconnect();
+	}, []);
 
 	const applySyncResult = useCallback((result: LiveGitHubSyncResult) => {
 		if (result.status === "live") {
@@ -219,23 +279,37 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 		}
 	};
 
-	const weeks = activity.weeks;
-	const markers = useMemo(() => buildMonthMarkers(weeks, language), [weeks, language]);
+	const weeks = useMemo(() => activity.weeks.filter((week) => week.length > 0), [activity.weeks]);
+	const visibleWeeks = useMemo(
+		() => showYear ? weeks : weeks.slice(-maxWeeks),
+		[showYear, weeks, maxWeeks],
+	);
 	const stats = useMemo(
 		() => activity.stats ?? computeGitHubStats(weeks),
 		[activity.stats, weeks],
 	);
-	const dayByDate = useMemo(() => {
-		const map = new Map<string, ContributionDay>();
-		for (const week of weeks) {
-			for (const day of week) {
-				map.set(day.date, day);
-			}
-		}
-		return map;
-	}, [weeks]);
+	const firstDay = visibleWeeks[0]?.[0];
+	const lastDay = visibleWeeks.at(-1)?.at(-1);
+	const dateFormatter = useMemo(() => new Intl.DateTimeFormat(language, {
+		dateStyle: "medium",
+		timeZone: "UTC",
+	}), [language]);
+	const selectedDay = visibleWeeks.find((week) => week.some((day) => day.date === selectedDate))
+		?.find((day) => day.date === selectedDate) ?? lastDay;
+	const previewDay = previewDate
+		? visibleWeeks.find((week) => week.some((day) => day.date === previewDate))
+			?.find((day) => day.date === previewDate)
+		: undefined;
 
-	if (weeks.length === 0) return null;
+	useEffect(() => {
+		const viewport = viewportRef.current;
+		if (viewport) viewport.scrollLeft = showYear ? viewport.scrollWidth - viewport.clientWidth : 0;
+	}, [showYear]);
+
+	if (!firstDay || !lastDay) return null;
+
+	const dateRange = dateFormatter.formatRange(new Date(firstDay.date), new Date(lastDay.date));
+	const rangeLabel = `${t(language, showYear ? "about.githubFullPeriod" : "about.githubRecentPeriod")} · ${dateRange}`;
 
 	return (
 		<section aria-labelledby="github-activity-heading" className="mt-12 border-b border-foreground/10 pb-10">
@@ -243,10 +317,10 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 				<div>
 					<h2
 						id="github-activity-heading"
-						className="font-sans text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+						tabIndex={-1}
+						className="scroll-mt-24 font-sans text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
 					>
-						<span className="font-editorial text-[1.12em] font-normal">GitHub</span>
-						{` ${language === "en" ? "Activity" : language === "es" ? "en vivo" : "ao vivo"}`}
+						{t(language, "about.githubTitle")}
 					</h2>
 					<p className="mt-1 font-mono text-[11px] text-muted">
 						{t(language, "about.githubSubtitle")}
@@ -261,16 +335,11 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 					className="group nav-underline inline-flex items-center gap-1.5 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
 				>
 					<span>{t(language, "about.githubViewProfile")}</span>
-					<span
-						aria-hidden="true"
-						className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-					>
-						↗
-					</span>
 				</a>
 			</div>
 
 			<div className="mt-6 rounded-xl border border-foreground/10 bg-foreground/[0.015] p-4 sm:p-5">
+				<h3 className="mb-2 font-mono text-xs text-muted">{t(language, "about.githubAnnualStats")}</h3>
 				<dl className="mb-5 grid grid-cols-2 divide-y divide-foreground/10 border-b border-foreground/10 pb-4 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
 					<div className="py-2 pr-4 sm:py-0">
 						<dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
@@ -297,11 +366,11 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 						<dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
 							{t(language, "about.githubBusiestDay")}
 						</dt>
-						<dd className="mt-1 flex items-baseline gap-2 font-mono text-xl font-medium tabular-nums text-foreground sm:text-2xl">
+						<dd className="mt-1 flex flex-wrap items-baseline gap-x-2 font-mono text-xl font-medium tabular-nums text-foreground sm:text-2xl">
 							<span>{stats.busiestDay ? stats.busiestDay.count : "—"}</span>
 							{stats.busiestDay && (
 								<span className="text-[10px] font-normal text-muted">
-									{stats.busiestDay.date.slice(5)}
+									{dateFormatter.format(new Date(stats.busiestDay.date))}
 								</span>
 							)}
 						</dd>
@@ -312,56 +381,61 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 							{t(language, "about.githubTotal")}
 						</dt>
 						<dd className="mt-1 font-mono text-xl font-medium tabular-nums text-foreground sm:text-2xl">
-							{activity.totalContributions.toLocaleString()}
+							{activity.totalContributions.toLocaleString(language)}
 						</dd>
 					</div>
 				</dl>
 
-				<div className="no-scrollbar overflow-x-auto pb-1">
-					<div className="inline-flex min-w-max flex-col gap-1.5">
-						<div
-							className="relative h-4 font-mono text-[10px] text-muted/80"
-							style={{ width: `${weeks.length * WEEK_STRIDE - 3}px` }}
+				<div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 font-mono text-xs text-muted">
+					<p>{rangeLabel}</p>
+					{(showYear || weeks.length > maxWeeks) && (
+						<button
+							type="button"
+							aria-expanded={showYear}
+							aria-controls={calendarId}
+							onClick={() => {
+								setPreviewDate(undefined);
+								setShowYear((current) => !current);
+							}}
+							className="min-h-8 text-foreground underline decoration-accent underline-offset-4 hover:text-accent"
 						>
-							{markers.map((marker) => (
-								<span
-									key={`${marker.col}-${marker.label}`}
-									className="absolute top-0"
-									style={{ left: `${marker.col * WEEK_STRIDE}px` }}
-								>
-									{marker.label}
-								</span>
-							))}
-						</div>
-
-						<ContributionGrid
-							weeks={weeks}
-							busiestDate={stats.busiestDay?.date}
-							totalContributions={activity.totalContributions}
-							language={language}
-							dayByDate={dayByDate}
-							onSelectDay={setSelectedDay}
-						/>
-					</div>
+							{t(language, showYear ? "about.githubShowRecent" : "about.githubShowYear")}
+						</button>
+					)}
 				</div>
 
-				<div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] text-muted">
+				<div id={calendarId} ref={viewportRef} style={calendarStyle} className="overflow-x-auto pb-1">
+					<ContributionGrid
+						weeks={visibleWeeks}
+						busiestDate={stats.busiestDay?.date}
+						rangeLabel={rangeLabel}
+						language={language}
+						selectedDate={selectedDay?.date}
+						dateFormatter={dateFormatter}
+						onSelectDay={setSelectedDate}
+						onPreviewDay={setPreviewDate}
+					/>
+				</div>
+				<div className="mt-3 grid min-h-14 items-center rounded-md border border-foreground/10 px-2 py-1.5 font-mono text-sm text-foreground">
+					<p role="status" className={previewDay ? "sr-only" : undefined}>
+						{selectedDay && formatDayTooltip(selectedDay, language, dateFormatter)}
+					</p>
+					{previewDay && <p aria-hidden="true">{formatDayTooltip(previewDay, language, dateFormatter)}</p>}
+				</div>
+
+				<div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
 					<span className="inline-flex min-w-0 items-center gap-2 tabular-nums">
 						{fetchError ? (
-							<span className="inline-flex items-center gap-1 text-amber-500 dark:text-amber-400">
-								<span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+							<span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-400">
 								{t(language, "about.githubError")} {fetchError}
 							</span>
-						) : selectedDay ? (
-							<span className="text-foreground">{formatDayTooltip(selectedDay, language)}</span>
 						) : (
 							<>
 								<span>
 									{t(language, "about.githubSynced")} {activity.syncedAt}
 								</span>
 								{isLive && (
-									<span className="inline-flex items-center gap-1 text-emerald-500 dark:text-emerald-400">
-										<span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+									<span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-400">
 										{t(language, "about.githubLive")}
 									</span>
 								)}
@@ -390,7 +464,8 @@ export function GitHubActivityCard({ language }: { language: Language }) {
 									<span
 										key={lvl}
 										aria-hidden="true"
-										className={`h-2.5 w-2.5 rounded-full ${LEVEL_STYLES[lvl]}`}
+										data-level={lvl}
+										className="github-level size-3 rounded-sm"
 									/>
 								))}
 								<span>{t(language, "about.githubMore")}</span>

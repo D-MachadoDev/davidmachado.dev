@@ -17,17 +17,6 @@
 	}
 }
 
-@keyframes blur-rise-in {
-	from {
-		opacity: 0;
-		transform: translate3d(0, 12px, 0) scale(0.99);
-	}
-	to {
-		opacity: 1;
-		transform: translate3d(0, 0, 0) scale(1);
-	}
-}
-
 @keyframes pop-check {
 	from {
 		opacity: 0;
@@ -66,20 +55,6 @@
 	to {
 		transform: translate3d(-50%, 0, 0);
 	}
-}
-
-.page-enter {
-	animation: view-enter 440ms var(--ease-out-expo) both;
-}
-
-.hero-stagger {
-	animation: view-enter 540ms var(--ease-out-expo) both;
-	animation-delay: calc(var(--stagger-index, 0) * 55ms);
-}
-
-.hero-blur-in {
-	animation: blur-rise-in 640ms var(--ease-out-expo) both;
-	animation-delay: calc(var(--stagger-index, 0) * 55ms);
 }
 
 .nav-underline {
@@ -140,31 +115,17 @@
 	animation: modal-backdrop-in 150ms ease-out both;
 }
 
-.reveal-block {
-	transition:
-		opacity 560ms var(--ease-out-expo),
-		transform 560ms var(--ease-out-expo);
-	transition-delay: var(--reveal-delay, 0ms);
+.reveal-block[data-state="entering"] {
+	animation: reveal-rise var(--duration-stage) var(--ease-out-expo) backwards;
+	animation-delay: var(--reveal-delay, 0ms);
 }
 
-.reveal-block[data-state="hidden"] {
-	opacity: 0;
-	transform: translate3d(0, 16px, 0);
-	will-change: opacity, transform;
+.reveal-block[data-state="entering"][data-variant="scale"] {
+	animation-name: project-media-arrive;
 }
 
-.reveal-block[data-state="hidden"][data-variant="scale"] {
-	transform: translate3d(0, 10px, 0) scale(0.97);
-}
-
-.reveal-block[data-state="hidden"][data-variant="fade"] {
-	transform: none;
-}
-
-.reveal-block[data-state="visible"] {
-	opacity: 1;
-	transform: translate3d(0, 0, 0) scale(1);
-	will-change: auto;
+.reveal-block[data-state="entering"][data-variant="fade"] {
+	animation-name: page-opacity;
 }
 
 .tactile {
@@ -211,17 +172,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.page-enter,
-	.hero-stagger,
-	.hero-blur-in,
 	.copy-check-in,
 	.card-stagger,
 	.drawer-stagger,
 	.cmd-backdrop-enter,
 	.cmd-panel-enter,
 	.peek-stage-fade,
-	.cover-row,
-	.cover-scan {
+	.cover-row {
 		animation: none !important;
 		filter: none !important;
 	}
@@ -232,10 +189,7 @@
 	}
 
 	.reveal-block {
-		transition: none !important;
-		opacity: 1 !important;
-		transform: none !important;
-		will-change: auto !important;
+		animation: none !important;
 	}
 
 	.tactile:active,
@@ -249,4 +203,107 @@
 		transform: none !important;
 		will-change: auto !important;
 	}
+}
+
+/* Calendar colors are paired so every number keeps its contrast on each level. */
+.github-level {
+	background: var(--activity-fill);
+	color: var(--activity-ink);
+}
+
+.github-level[data-level="0"] { --activity-fill: #e8ece9; --activity-ink: #26332c; }
+.github-level[data-level="1"] { --activity-fill: #cee9da; --activity-ink: #123529; }
+.github-level[data-level="2"] { --activity-fill: #91d5b4; --activity-ink: #103227; }
+.github-level[data-level="3"] { --activity-fill: #42ad80; --activity-ink: #08291f; }
+.github-level[data-level="4"] { --activity-fill: #136847; --activity-ink: #fff; }
+
+:root[data-theme="dark"] .github-level[data-level="0"] { --activity-fill: #282f2c; --activity-ink: #e6f1e9; }
+:root[data-theme="dark"] .github-level[data-level="1"] { --activity-fill: #174535; --activity-ink: #e6faee; }
+:root[data-theme="dark"] .github-level[data-level="2"] { --activity-fill: #22644b; --activity-ink: #effff5; }
+:root[data-theme="dark"] .github-level[data-level="3"] { --activity-fill: #50ba8c; --activity-ink: #08291f; }
+:root[data-theme="dark"] .github-level[data-level="4"] { --activity-fill: #89dfb6; --activity-ink: #08291f; }
+
+.github-day {
+	inline-size: var(--day-size);
+	block-size: var(--day-size);
+	border-radius: 6px;
+	position: relative;
+}
+
+.github-day[data-busiest] {
+	box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.github-day[aria-pressed="true"]::after {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	border: 2px solid currentColor;
+	border-radius: 4px;
+	pointer-events: none;
+}
+
+.github-day:focus-visible {
+	z-index: 1;
+	outline: 2px solid var(--foreground);
+	outline-offset: 1px;
+}
+
+@keyframes calendar-select {
+	from { opacity: 0.3; transform: scale(0.82); }
+	to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.github-day[aria-pressed="true"]:not(:focus-visible)::after {
+		animation: calendar-select var(--duration-fast) var(--ease-out-expo);
+	}
+}
+
+@keyframes page-opacity {
+	from { opacity: 0.82; }
+}
+
+@keyframes reveal-rise {
+	from { opacity: 0.75; transform: translateY(10px); }
+}
+
+@keyframes project-media-arrive {
+	from { opacity: 0.72; transform: translateY(6px) scale(0.985); }
+}
+
+/* The media moves within its fixed frame; reading and keyboard focus stay put. */
+.project-index-entry:target .project-index-title {
+	text-decoration: underline;
+	text-decoration-color: var(--foreground);
+}
+
+@keyframes media-step {
+	from { transform: translateX(var(--media-offset, 14px)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.lightbox-frame, .case-still {
+		animation: media-step 240ms var(--ease-out-expo);
+	}
+	.lightbox-frame[data-slide="back"], .case-still[data-slide="back"] { --media-offset: -14px; }
+}
+
+@keyframes gallery-row-in {
+	from {
+		opacity: 0.68;
+		transform: translate3d(0, 6px, 0);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.gallery-courses > li {
+		animation: gallery-row-in 260ms var(--ease-out-expo) backwards;
+	}
+	.gallery-courses > li:nth-child(2) { animation-delay: 45ms; }
+	.gallery-courses > li:nth-child(3) { animation-delay: 90ms; }
 }

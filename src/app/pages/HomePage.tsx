@@ -1,5 +1,3 @@
-import { type CSSProperties } from "react";
-import { BuiltWithLine } from "../components/BuiltWithLine";
 import { CopyEmailButton } from "../components/CopyEmailButton";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
@@ -9,7 +7,7 @@ import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { t, type Language } from "../i18n";
 import { trackEvent } from "../lib/analytics";
-import { CONTACT_MAILTO, GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { CONTACT_MAILTO } from "../lib/mailto";
 import { prefetchProjectCovers } from "../lib/prefetch-images";
 import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { Link } from "../router";
@@ -26,53 +24,37 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
 
       <div className="relative z-20 mx-auto flex min-h-[100dvh] max-w-[1600px] flex-col px-5 pb-4 pt-20 sm:px-8 sm:pb-5 sm:pt-20">
         <div className="flex flex-1 flex-col justify-center">
-          <div className="max-w-3xl">
+          <div className="max-w-xl">
             <p
-              style={{ "--stagger-index": 0 } as CSSProperties}
-              className="hero-stagger flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted"
             >
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-block size-1.5 rounded-full bg-emerald-400" />
-                {t(language, "hero.available")}
-              </span>
-              <span className="whitespace-nowrap">· {t(language, "contact.location")}</span>
+              <span>{t(language, "hero.available")}</span>
+              <span aria-hidden="true" className="text-muted/40">/</span>
+              <span className="whitespace-nowrap">{t(language, "contact.location")}</span>
             </p>
 
             <h1
-              style={{ "--stagger-index": 1 } as CSSProperties}
-              className="hero-blur-in mt-3.5 font-sans text-[clamp(48px,6.8vw,96px)] font-medium leading-[0.88] tracking-[-0.04em] text-foreground sm:mt-4"
+              className="mt-3.5 font-sans text-[clamp(3rem,7vw,6rem)] font-medium leading-[0.92] tracking-[-0.055em] text-foreground sm:mt-4"
             >
               David
               <br />
-              <span className="font-editorial text-[1.06em] font-normal tracking-[-0.02em]">
-                Machado
-              </span>
+              Machado
             </h1>
 
             <p
-              style={{ "--stagger-index": 2 } as CSSProperties}
-              className="hero-stagger mt-3.5 font-mono text-[11px] leading-5 uppercase tracking-[0.16em] text-accent sm:mt-4 sm:text-[12px]"
+              className="mt-3.5 font-mono text-[11px] leading-5 uppercase tracking-[0.16em] text-accent sm:mt-4 sm:text-[12px]"
             >
               {t(language, "hero.subtitle1")}
             </p>
 
             <p
-              style={{ "--stagger-index": 3 } as CSSProperties}
-              className="hero-stagger mt-3.5 max-w-xl text-pretty text-[14.5px] leading-relaxed text-muted sm:mt-4 sm:text-base"
+              className="mt-3.5 max-w-xl text-pretty text-base leading-relaxed text-muted sm:mt-5 sm:text-lg"
             >
-              {t(language, "hero.descPre")}
-              <span className="text-foreground">{t(language, "hero.descCloud")}</span>
-              {t(language, "hero.descMiddle")}
-              <span className="text-foreground">{t(language, "hero.descDistributed")}</span>
-              {t(language, "hero.descAnd")}
-              <span className="text-foreground">{t(language, "hero.descDX")}</span>
-              {t(language, "hero.descPost")}
+              {t(language, "hero.description")}
             </p>
 
-
             <div
-              style={{ "--stagger-index": 5 } as CSSProperties}
-              className="hero-stagger mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 font-mono text-[12px] sm:mt-6"
+              className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 font-mono text-[12px] sm:mt-6"
             >
               <Link
                 href="/projects"
@@ -82,12 +64,6 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 className="group tactile inline-flex min-h-[44px] items-center gap-2 rounded-md bg-foreground px-4 py-2 text-background transition-opacity hover:opacity-90 sm:min-h-0"
               >
                 {t(language, "hero.ctaWork")}
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                >
-                  ↗
-                </span>
               </Link>
               <a
                 href={CV_URL}
@@ -100,40 +76,28 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 className="group tactile inline-flex min-h-[44px] items-center gap-2 rounded-md border border-foreground/15 px-4 py-2 text-foreground transition-colors hover:border-foreground/40 sm:min-h-0"
               >
                 {t(language, "about.downloadCv")}
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-y-0.5"
-                >
-                  ↓
-                </span>
               </a>
               <a
-                href={GMAIL_COMPOSE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={CONTACT_MAILTO}
                 onClick={() => playStardewSelect()}
                 className="group tactile-lift nav-underline inline-flex min-h-[44px] items-center gap-2 py-1 text-muted transition-colors hover:text-foreground sm:min-h-0"
               >
                 {t(language, "hero.ctaContact")}
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-1"
-                >
-                  →
-                </span>
               </a>
               <CopyEmailButton
                 language={language}
                 className="tactile inline-flex min-h-[44px] items-center gap-1 font-mono text-[12px] lowercase text-muted transition-colors hover:text-foreground sm:min-h-0"
               />
             </div>
-
           </div>
         </div>
 
-        <div className="fade-in pointer-events-auto absolute bottom-24 right-8 hidden xl:block">
+        <details className="absolute bottom-24 right-8 hidden text-right xl:block">
+          <summary className="ml-auto w-fit cursor-pointer py-2 font-mono text-xs text-muted hover:text-foreground">
+            {t(language, "game.optional")}
+          </summary>
           <PondBreakout language={language} theme={theme} />
-        </div>
+        </details>
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t border-foreground/10 pt-3.5 font-mono text-[11px] text-muted sm:mt-6 sm:pt-4">
           <div className="flex flex-col gap-1.5">
@@ -144,7 +108,7 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-foreground"
               >
-                github <span aria-hidden="true">↗</span>
+                github
               </a>
               <a
                 href={LINKEDIN_URL}
@@ -152,22 +116,19 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-foreground"
               >
-                linkedin <span aria-hidden="true">↗</span>
+                linkedin
               </a>
               <a
                 href={CONTACT_MAILTO}
                 onClick={() => trackEvent("email_open", { source: "pond_footer_mailto" })}
                 className="transition-colors hover:text-foreground"
               >
-                mailto <span aria-hidden="true">↗</span>
+                {t(language, "mobile.email")}
               </a>
             </div>
             <SpotifyWidget language={language} />
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <BuiltWithLine language={language} />
-            <MedellinClock language={language} className="text-[10px] text-muted/80" />
-          </div>
+          <MedellinClock language={language} className="text-[10px] text-muted" />
         </div>
       </div>
     </main>

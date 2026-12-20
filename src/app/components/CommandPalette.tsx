@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { languageMeta, languageOrder, t, type Language } from "../i18n";
-import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "../lib/mailto";
 import { playUiClick } from "../lib/sound";
 import { useRouter } from "../router";
 import { THEME_LABELS, THEME_ORDER, type ThemePreference } from "../theme";
@@ -14,7 +14,6 @@ export interface CommandItem {
 	label: string;
 	hint?: string;
 	keywords: string;
-	badge?: string;
 	run: () => void;
 }
 
@@ -49,7 +48,7 @@ export function CommandPalette({
 	const { navigate } = useRouter();
 	const [query, setQuery] = useState("");
 	const [activeIndex, setActiveIndex] = useState(0);
-	const [copiedEmail, setCopiedEmail] = useState(false);
+	const [copyFeedback, setCopyFeedback] = useState<"copied" | "copyFailed" | null>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const panelRef = useRef<HTMLDivElement>(null);
 	const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -69,7 +68,6 @@ export function CommandPalette({
 				group: "demos",
 				label: `${project.title.split(" — ")[0]} — ${t(language, "projects.demo")}`,
 				hint: project.link ? formatDemoHost(project.link) : undefined,
-				badge: t(language, "projects.liveBadge"),
 				keywords: `${project.title} ${project.tags.join(" ")} live demo`,
 				run: () => {
 					if (project.link) openExternal(project.link);
@@ -127,22 +125,26 @@ export function CommandPalette({
 
 		const actionItems: CommandItem[] = [
 			{
-				id: "action-open-gmail",
+				id: "action-open-email",
 				group: "actions",
-				label: t(language, "contact.openGmail"),
+				label: t(language, "contact.openEmail"),
 				hint: CONTACT_EMAIL,
-				keywords: "gmail email message contact send",
-				run: () => openExternal(GMAIL_COMPOSE_URL),
+				keywords: "email message contact send",
+				run: () => window.location.assign(CONTACT_MAILTO),
 			},
 			{
 				id: "action-copy-email",
 				group: "actions",
-				label: copiedEmail ? t(language, "action.copied") : t(language, "action.copyEmail"),
+				label: t(language, copyFeedback ? `action.${copyFeedback}` : "action.copyEmail"),
 				hint: CONTACT_EMAIL,
 				keywords: "email contact copy mail",
-				run: () => {
-					navigator.clipboard?.writeText(CONTACT_EMAIL).catch(() => undefined);
-					setCopiedEmail(true);
+				run: async () => {
+					try {
+						await navigator.clipboard.writeText(CONTACT_EMAIL);
+						setCopyFeedback("copied");
+					} catch {
+						setCopyFeedback("copyFailed");
+					}
 				},
 			},
 			{
@@ -189,7 +191,7 @@ export function CommandPalette({
 
 		return [...demoItems, ...caseItems, ...pageItems, ...actionItems];
 	}, [
-		copiedEmail,
+		copyFeedback,
 		language,
 		navigate,
 		onLanguageChange,
@@ -219,7 +221,7 @@ export function CommandPalette({
 		if (!open) {
 			setQuery("");
 			setActiveIndex(0);
-			setCopiedEmail(false);
+			setCopyFeedback(null);
 			return;
 		}
 		previousFocusRef.current =
@@ -311,22 +313,23 @@ export function CommandPalette({
 				tabIndex={-1}
 				aria-label={t(language, "cmd.close")}
 				onClick={onClose}
-				className="fixed inset-0 bg-black/55 backdrop-blur-sm"
+				className="fixed inset-0 bg-black/55"
 			/>
 
 			<div
 				ref={panelRef}
 				className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-[0_24px_70px_-16px_rgba(0,0,0,0.45)] dark:shadow-[0_32px_90px_-12px_rgba(0,0,0,0.9)]"
 			>
-				<div className="relative border-b border-border px-4 py-3.5">
+				<p className="sr-only" role="status">
+					{copyFeedback && t(language, `action.${copyFeedback}`)}
+				</p>
+				<div className="relative border-b border-border px-4 py-3.5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-accent">
 					<div className="relative flex items-center gap-3">
-						<span aria-hidden="true" className="font-mono text-xs text-muted">
-							⌘K
-						</span>
 						<input
 							ref={inputRef}
 							type="text"
 							role="combobox"
+							aria-label={t(language, "nav.search")}
 							aria-expanded={open}
 							aria-controls={listboxId}
 							aria-autocomplete="list"
@@ -401,19 +404,13 @@ export function CommandPalette({
 												aria-selected={selected}
 												onMouseEnter={() => setActiveIndex(flatIndex)}
 												onClick={() => execute(item)}
-												className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
+												className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors ${
 													selected
 														? "bg-foreground/10 text-foreground"
 														: "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground"
 												}`}
 											>
 												<span className="flex min-w-0 items-center gap-2.5">
-													{item.badge && (
-														<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] uppercase text-emerald-700 dark:text-emerald-300">
-															<span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-															{item.badge}
-														</span>
-													)}
 													<span className="truncate font-sans text-sm">{item.label}</span>
 												</span>
 												{item.hint && (
@@ -431,7 +428,7 @@ export function CommandPalette({
 				</div>
 
 				<div className="flex items-center justify-between border-t border-border px-4 py-2 font-mono text-[10px] text-muted">
-					<span>↑↓ {t(language, "cmd.hint")} · ↵ open</span>
+					<span><kbd>↑</kbd> <kbd>↓</kbd> {t(language, "cmd.hint")}</span>
 					<span>esc {t(language, "cmd.close")}</span>
 				</div>
 			</div>

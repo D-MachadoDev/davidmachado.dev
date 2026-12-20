@@ -1,260 +1,111 @@
+import { AboutFlowField } from "../components/AboutFlowField";
 import { GitHubActivityCard } from "../components/GitHubActivityCard";
-import { Reveal } from "../components/Reveal";
 import { CV_URL } from "../data/links";
-import { t, type Language, type TranslationKey } from "../i18n";
-import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from "../lib/mailto";
-import { playStardewNav } from "../lib/sound";
+import { t, type Language } from "../i18n";
+import { CONTACT_MAILTO } from "../lib/mailto";
 import { Link } from "../router";
 
-const COMPETENCIES: { labelKey: TranslationKey; items: string[] }[] = [
-  {
-    labelKey: "about.skillLang",
-    items: ["C#", ".NET 10", "TypeScript", "React", "SQL"],
-  },
-  {
-    labelKey: "about.skillData",
-    items: ["PostgreSQL", "SQL Server", "SQLite", "EF Core", "Migrations"],
-  },
-  {
-    labelKey: "about.skillArch",
-    items: ["REST APIs", "OpenAPI", "Authentication"],
-  },
-  {
-    labelKey: "about.skillCloud",
-    items: ["Docker", "Docker Compose", "Linux", "GitHub Actions"],
-  },
-  {
-    labelKey: "about.skillDevops",
-    items: ["Git", "GitHub", "Postman", "Swagger / OpenAPI"],
-  },
-  {
-    labelKey: "about.skillMethods",
-    items: ["xUnit", "Vitest", "Code Review", "Technical Docs"],
-  },
-];
+const decisions = [
+  { name: "Faroo", href: "/projects/faroo", topic: "about.note2Title", text: "about.note2Desc" },
+  { name: "NegozioApp", href: "/projects/negozio", topic: "about.note3Title", text: "about.note3Desc" },
+  { name: "Zentric", href: "/projects/zentric", topic: "about.note1Title", text: "about.note1Desc" },
+] as const;
 
-const WORK_ITEMS: { titleKey: TranslationKey; descKey: TranslationKey }[] = [
-  { titleKey: "about.work1Title", descKey: "about.work1Desc" },
-  { titleKey: "about.work2Title", descKey: "about.work2Desc" },
-  { titleKey: "about.work3Title", descKey: "about.work3Desc" },
-  { titleKey: "about.work4Title", descKey: "about.work4Desc" },
-];
-
-const ARCHITECTURE_NOTES: {
-  href: string;
-  titleKey: TranslationKey;
-  descKey: TranslationKey;
-}[] = [
-  { href: "/projects/zentric", titleKey: "about.note1Title", descKey: "about.note1Desc" },
-  { href: "/projects/faroo", titleKey: "about.note2Title", descKey: "about.note2Desc" },
-  { href: "/projects/negozio", titleKey: "about.note3Title", descKey: "about.note3Desc" },
-];
-
-const linkClass =
-  "font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground";
+const sectionLayout =
+  "grid gap-4 border-t border-border py-7 sm:gap-8 sm:py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]";
+const sectionHeading = "text-2xl font-medium tracking-tight sm:text-[2rem]";
+const rowLayout = "grid grid-cols-1 gap-x-5 gap-y-1 py-4 md:grid-cols-[minmax(9rem,1fr)_minmax(0,2.4fr)] md:items-baseline";
 
 export function AboutPage({ language }: { language: Language }) {
   return (
-    <main id="main-content" className="pb-20 pt-24 sm:pt-28">
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <h1 className="mt-4 max-w-4xl text-balance font-sans text-[clamp(38px,6vw,72px)] font-medium leading-[1.08] tracking-[-0.04em] sm:leading-[0.98]">
-          {`${t(language, "about.heading")} `}
-          <span className="font-editorial text-[1.06em] text-accent">
-            {t(language, "about.headingAccent")}
-          </span>
-        </h1>
+    <main id="main-content" className="mx-auto max-w-[72.75rem] px-5 pb-16 pt-24 sm:px-8 sm:pt-32">
+      <header className="grid gap-4 pb-8 sm:pb-12 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:items-center md:gap-7">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
+            {t(language, "hero.subtitle1")}
+          </p>
+          <h1 className="mt-3 font-sans text-[clamp(2.7rem,6vw,5.125rem)] font-medium leading-none tracking-[-0.055em]">
+            David Machado
+          </h1>
+          <p className="mt-5 max-w-xl text-pretty leading-relaxed text-muted sm:text-lg">
+            {t(language, "about.p1")}
+          </p>
+        </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
-          <div>
-            <div className="overflow-hidden rounded-lg border border-foreground/10 max-w-[280px]">
-              <img
-                src="/assets/david-machado.jpg"
-                alt="David Machado"
-                width={320}
-                height={320}
-                loading="eager"
-                decoding="async"
-                {...({ fetchpriority: "high" } as Record<string, string>)}
-                className="aspect-square w-full object-cover grayscale transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]"
-              />
-            </div>
-            <p className="mt-4 font-mono text-[11px] text-muted">
-              David Machado · {t(language, "contact.location")}
-            </p>
-            <a
-              href={CV_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${linkClass} mt-1 inline-flex min-h-[44px] items-center gap-1`}
-            >
-              {t(language, "about.downloadCv")} <span aria-hidden="true">↓</span>
+        <div>
+          <AboutFlowField />
+          <div className="flex flex-wrap items-center justify-between gap-x-4 font-mono text-xs text-muted md:border-t md:border-border">
+            <span>{t(language, "contact.location")}</span>
+            <a href={CV_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-foreground hover:text-accent">
+              {t(language, "about.downloadCv")}
             </a>
           </div>
-
-          <div className="max-w-2xl space-y-5 text-pretty text-base leading-relaxed text-muted sm:text-lg">
-            <p>{t(language, "about.p1")}</p>
-            <p>
-              {t(language, "about.p2pre")}{" "}
-              <span className="text-foreground">{t(language, "about.p2cloud")}</span>
-              {", "}
-              <span className="text-foreground">{t(language, "about.p2distributed")}</span>
-              {t(language, "about.p2and")}{" "}
-              <span className="text-foreground">{t(language, "about.p2dx")}</span>
-              {t(language, "about.p2post")}
-            </p>
-            <p>{t(language, "about.p3")}</p>
-          </div>
         </div>
+      </header>
 
-
-        <div className="mt-10 grid gap-2 border-b border-foreground/10 pb-8 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-            {t(language, "about.education")}
+      <section className={sectionLayout} aria-labelledby="ai-method-heading">
+        <h2 id="ai-method-heading" className={sectionHeading}>{t(language, "about.methodTitle")}</h2>
+        <div>
+          <p className="max-w-2xl text-pretty leading-relaxed text-muted sm:text-lg">
+            {t(language, "about.methodPre")}
+            <strong className="font-medium text-foreground">{t(language, "about.methodDecision")}</strong>
+            {t(language, "about.methodExample")}
           </p>
-          <div>
-            <p className="text-base text-foreground">{t(language, "about.educationValue")}</p>
-            <p className="mt-1 font-mono text-[11px] text-muted">
-              {t(language, "about.educationMeta")}
-            </p>
-          </div>
         </div>
+      </section>
 
-        <section
-          aria-labelledby="experience-heading"
-          className="mt-10 border-b border-foreground/10 pb-8"
-        >
-          <div className="grid gap-2 sm:grid-cols-[200px_1fr] sm:items-baseline sm:gap-8">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {t(language, "exp.badge")}
-            </p>
-            <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2
-                  id="experience-heading"
-                  className="text-base font-normal text-foreground"
-                >
-                  {t(language, "exp.workTitle")}
-                </h2>
-                <p className="font-mono text-[11px] text-muted">
-                  {t(language, "exp.workPeriod")}
-                </p>
-              </div>
-              <p className="mt-1 font-mono text-[11px] text-muted">
-                {t(language, "exp.workOrg")}
-              </p>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-                {t(language, "exp.workDesc")}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
-              {t(language, "about.workTitle")}
-            </h2>
-            <p className="max-w-sm text-sm text-muted">{t(language, "about.workLede")}</p>
-          </div>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {WORK_ITEMS.map((item) => (
-              <div key={item.titleKey} className="border-t border-foreground/10 py-5">
-                <h3 className="font-sans text-lg font-medium tracking-tight">
-                  {t(language, item.titleKey)}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {t(language, item.descKey)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <Reveal delayMs={40}>
-          <GitHubActivityCard language={language} />
-        </Reveal>
-
-        <section className="mt-16">
-          <h2 className="font-editorial text-4xl tracking-tight sm:text-5xl">
-            {t(language, "about.competencies")}
-          </h2>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {COMPETENCIES.map((group) => {
-              return (
-                <div key={group.labelKey} className="border-t border-foreground/10 py-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                      {t(language, group.labelKey)}
-                    </p>
-                  </div>
-                  <p className="mt-1.5 text-sm text-foreground/80">{group.items.join(" · ")}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section aria-labelledby="architecture-notes-heading" className="mt-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                {t(language, "about.notesBadge")}
-              </p>
-              <h2
-                id="architecture-notes-heading"
-                className="mt-2 font-editorial text-4xl tracking-tight sm:text-5xl"
-              >
-                {t(language, "about.notesTitle")}
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm text-muted">{t(language, "about.notesLede")}</p>
-          </div>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-3">
-            {ARCHITECTURE_NOTES.map((note) => (
-              <Link
-                key={note.href}
-                href={note.href}
-                onClick={() => playStardewNav()}
-                className="group tactile border-t border-foreground/10 py-5 transition-colors hover:border-foreground/35"
-              >
-                <div className="flex items-center justify-end font-mono text-[10px] text-muted/65">
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  >
-                    ↗
+      <section className={sectionLayout} aria-labelledby="decisions-heading">
+        <h2 id="decisions-heading" className={sectionHeading}>{t(language, "about.notesTitle")}</h2>
+          <ul className="divide-y divide-border md:-mt-4">
+            {decisions.map(({ name, href, topic, text }) => (
+              <li key={href}>
+                <Link href={href} className={`group ${rowLayout}`}>
+                  <span className="flex flex-wrap items-baseline gap-x-3 md:block">
+                    <span className="font-medium underline-offset-4 group-hover:underline group-focus-visible:underline">{name}</span>
+                    <span className="font-mono text-xs text-muted md:mt-1 md:block">{t(language, topic)}</span>
                   </span>
-                </div>
-                <h3 className="mt-1 font-sans text-base font-medium leading-snug tracking-tight text-foreground transition-colors group-hover:text-accent">
-                  {t(language, note.titleKey)}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {t(language, note.descKey)}
-                </p>
-              </Link>
+                  <span className="col-span-full text-sm leading-relaxed text-muted sm:text-base md:col-span-1">{t(language, text)}</span>
+                </Link>
+              </li>
             ))}
-          </div>
-        </section>
+            <li>
+              <a href="#github-activity-heading" className={`group ${rowLayout}`}>
+                <span className="flex flex-wrap items-baseline gap-x-3 md:block">
+                  <span className="font-medium underline-offset-4 group-hover:underline group-focus-visible:underline">{t(language, "about.note4Name")}</span>
+                  <span className="font-mono text-xs text-muted md:mt-1 md:block">{t(language, "about.note4Title")}</span>
+                </span>
+                <span className="col-span-full text-sm leading-relaxed text-muted sm:text-base md:col-span-1">{t(language, "about.note4Desc")}</span>
+              </a>
+            </li>
+          </ul>
+      </section>
 
-        <section className="mt-20 border-t border-foreground/10 pt-10">
-          <h2 className="max-w-3xl text-balance font-sans text-[clamp(30px,4.4vw,52px)] font-medium leading-[1.02] tracking-[-0.04em]">
-            {t(language, "about.contactTitle")}
-          </h2>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-            {t(language, "contact.subtitle")}
-          </p>
-          <div className="mt-7 flex flex-wrap items-baseline gap-4">
-            <a
-              href={GMAIL_COMPOSE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block border-b border-foreground/20 pb-1 font-mono text-sm text-foreground transition-colors hover:border-foreground sm:text-base"
-            >
-              {CONTACT_EMAIL} <span aria-hidden="true">↗</span>
-            </a>
+      <section className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-6">
+        <h2 className="max-w-2xl text-xl font-medium tracking-tight sm:text-2xl">
+          {t(language, "about.contactTitle")}
+        </h2>
+        <a href={CONTACT_MAILTO} className="inline-flex min-h-10 items-center gap-2 rounded-md bg-foreground px-4 font-mono text-xs text-background hover:opacity-90">
+          {t(language, "nav.contact")}
+        </a>
+      </section>
+
+      <details className="mt-6 border-b border-border pb-3">
+        <summary className="cursor-pointer py-3 font-mono text-sm text-foreground hover:text-accent">
+          {t(language, "about.profileDetails")}
+        </summary>
+        <div className="flex flex-wrap items-start gap-5 py-4">
+          <img src="/assets/david-machado.jpg" alt="David Machado" width={120} height={120} loading="lazy" decoding="async" className="aspect-square rounded-md object-cover" />
+          <div>
+            <p className="font-medium">{t(language, "about.educationValue")}</p>
+            <p className="mt-1 text-sm text-muted">{t(language, "about.educationMeta")}</p>
+            <Link href="/gallery" className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-accent">
+              {t(language, "gallery.heading")}
+            </Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </details>
+
+      <GitHubActivityCard language={language} />
     </main>
   );
 }

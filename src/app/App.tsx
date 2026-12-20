@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
@@ -32,10 +32,6 @@ import {
 const CommandPalette = lazy(() =>
   import("./components/CommandPalette").then((module) => ({ default: module.CommandPalette })),
 );
-const NeonPacmanCursor = lazy(() =>
-  import("./components/NeonPacmanCursor").then((module) => ({ default: module.NeonPacmanCursor })),
-);
-
 function suppressTransitions(update: () => void) {
   if (typeof document === "undefined") {
     update();
@@ -69,13 +65,7 @@ function Site({
 }) {
   const { route, path, pathLanguage, replacePath } = useRouter();
   const [commandOpen, setCommandOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const currentKey = routeKey(route);
-  const initialKeyRef = useRef<string | null>(null);
-  if (initialKeyRef.current === null) {
-    initialKeyRef.current = currentKey;
-  }
-  const shouldAnimatePage = currentKey !== initialKeyRef.current;
   const project =
     route.name === "project" ? projects.find((entry) => entry.id === route.id) : undefined;
 
@@ -89,10 +79,6 @@ function Site({
     },
     [onLanguageChange, path, pathLanguage, replacePath],
   );
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -150,20 +136,10 @@ function Site({
 
       <div
         key={currentKey}
-        className={shouldAnimatePage ? "page-enter flex-1" : "flex-1"}
+        className="flex-1"
       >
         {page}
       </div>
-
-      {mounted && route.name !== "home" && (
-        <Suspense fallback={null}>
-          <NeonPacmanCursor
-            enabled
-            theme={theme}
-            routeAccent={project?.accent}
-          />
-        </Suspense>
-      )}
 
       {route.name !== "home" && route.name !== "projects" && <Footer language={language} />}
 

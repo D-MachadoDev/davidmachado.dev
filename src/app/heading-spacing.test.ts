@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import App from "./App";
 import { GitHubActivityCard } from "./components/GitHubActivityCard";
-import { t, languageOrder, type Language } from "./i18n";
+import { languageOrder, type Language } from "./i18n";
 
 const AppComponent = App as FunctionComponent<{
 	initialPath?: string;
@@ -23,9 +23,7 @@ function stripTagsAndComments(html: string): string {
 }
 
 describe("accessible heading spacing", () => {
-	it("renders AboutPage h1 with an inline space and without SSR comment-split whitespace", () => {
-
-
+	it("renders AboutPage h1 as the full name without SSR comment-split whitespace", () => {
 		for (const language of languageOrder) {
 			const html = renderToString(
 				createElement(AppComponent, { initialPath: "/about", initialLanguage: language }),
@@ -33,7 +31,7 @@ describe("accessible heading spacing", () => {
 			const h1Inner = extractHeadingHtml(html, /<h1[^>]*>([\s\S]*?)<\/h1>/);
 
 			expect(h1Inner).not.toContain("<!-- -->");
-			expect(stripTagsAndComments(h1Inner)).toBe(`${t(language, "about.heading")} ${t(language, "about.headingAccent")}`);
+			expect(stripTagsAndComments(h1Inner)).toBe("David Machado");
 			expect(stripTagsAndComments(h1Inner)).not.toContain("codeso");
 		}
 	});
@@ -41,8 +39,8 @@ describe("accessible heading spacing", () => {
 	it("renders GitHubActivityCard h2 with an inline space and without SSR comment-split whitespace", () => {
 		const expected: Record<(typeof languageOrder)[number], string> = {
 			en: "GitHub Activity",
-			es: "GitHub en vivo",
-			pt: "GitHub ao vivo",
+			es: "Actividad en GitHub",
+			pt: "Atividade no GitHub",
 		};
 
 		for (const language of languageOrder) {
@@ -60,9 +58,9 @@ describe("accessible heading spacing", () => {
 
 	it("renders ProjectPage supporting heading without duplicated section numbering", () => {
 		const expected: Record<(typeof languageOrder)[number], string> = {
-			en: "How it works",
-			es: "Cómo funciona",
-			pt: "Como funciona",
+			en: "Screens and flows",
+			es: "Pantallas y flujos",
+			pt: "Telas e fluxos",
 		};
 
 		for (const language of languageOrder) {
@@ -72,7 +70,7 @@ describe("accessible heading spacing", () => {
 					initialLanguage: language,
 				}),
 			);
-			const h2Inner = extractHeadingHtml(html, /<h2[^>]*>(How it works|Cómo funciona|Como funciona)<\/h2>/);
+			const h2Inner = extractHeadingHtml(html, /<h2[^>]*>(Screens and flows|Pantallas y flujos|Telas e fluxos)<\/h2>/);
 
 			expect(h2Inner).not.toContain("<!-- -->");
 			expect(stripTagsAndComments(h2Inner)).toBe(expected[language]);

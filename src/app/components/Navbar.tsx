@@ -1,7 +1,7 @@
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { projects } from "../data/projects";
 import { languageOrder, t, type Language, type TranslationKey } from "../i18n";
-import { GMAIL_COMPOSE_URL } from "../lib/mailto";
+import { CONTACT_MAILTO } from "../lib/mailto";
 import { prefetchProjectCovers } from "../lib/prefetch-images";
 import { playStardewNav, playStardewSelect, playUiClick, toggleSoundMuted, useSoundMuted } from "../lib/sound";
 import { Link, useRouter, type Route } from "../router";
@@ -68,15 +68,14 @@ function SoundToggle({
 interface NavItem {
   href: string;
   key: TranslationKey;
-  glyph: string;
   match: Route["name"][];
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", key: "nav.pond", glyph: "~", match: ["home"] },
-  { href: "/projects", key: "nav.projects", glyph: "#", match: ["projects", "project"] },
-  { href: "/gallery", key: "nav.gallery", glyph: "*", match: ["gallery"] },
-  { href: "/about", key: "nav.about", glyph: "?", match: ["about"] },
+  { href: "/", key: "nav.pond", match: ["home"] },
+  { href: "/projects", key: "nav.projects", match: ["projects", "project"] },
+  { href: "/gallery", key: "nav.gallery", match: ["gallery"] },
+  { href: "/about", key: "nav.about", match: ["about"] },
 ];
 
 function isActive(route: Route, item: NavItem): boolean {
@@ -195,7 +194,7 @@ export function Navbar({
 
   return (
     <>
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-foreground/[0.06] bg-background/85 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-foreground/[0.06] bg-background">
       <div className="relative mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
@@ -220,18 +219,10 @@ export function Navbar({
                 onMouseEnter={prefetchProjects}
                 onFocus={prefetchProjects}
                 aria-current={active ? "page" : undefined}
-                className={`group nav-underline inline-flex items-baseline gap-1.5 font-mono text-[12px] lowercase transition-colors ${
-                  active ? "text-foreground" : "text-muted hover:text-foreground"
+                className={`group inline-flex items-baseline gap-1.5 font-mono text-[12px] lowercase transition-colors ${
+                  active ? "text-foreground underline underline-offset-8 decoration-foreground/50" : "text-muted hover:text-foreground"
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`text-[9px] transition-opacity ${
-                    active ? "text-accent opacity-100" : "opacity-0 group-hover:opacity-40"
-                  }`}
-                >
-                  {item.glyph}
-                </span>
                 {t(language, item.key)}
               </Link>
             );
@@ -264,7 +255,7 @@ export function Navbar({
               onLanguageChange(nextLang);
             }}
             aria-label={t(language, "nav.language")}
-            className="tactile relative inline-flex items-center rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] lowercase text-muted hover:border-foreground/35 hover:text-foreground after:absolute after:-inset-2 after:content-[''] sm:hidden"
+            className="tactile relative inline-flex items-center min-h-11 px-1 font-mono text-[10px] lowercase text-muted hover:border-foreground/35 hover:text-foreground after:absolute after:-inset-2 after:content-[''] sm:hidden"
           >
             {language}
           </button>
@@ -275,19 +266,16 @@ export function Navbar({
                 playUiClick();
                 onOpenCommandPalette();
               }}
-              title="Command palette (Ctrl+K)"
-            className="tactile relative hidden items-center gap-1 rounded-full border border-foreground/12 px-2 py-0.5 font-mono text-[10px] text-muted transition-colors hover:border-foreground/35 hover:text-foreground after:absolute after:-inset-2 after:content-[''] lg:inline-flex"
+              className="tactile inline-flex min-h-11 items-center px-1 font-mono text-[10px] text-muted transition-colors hover:border-foreground/35 hover:text-foreground"
             >
-              <span>⌘K</span>
+              {t(language, "nav.search")}
             </button>
           )}
           <a
-            href={GMAIL_COMPOSE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={CONTACT_MAILTO}
             className="nav-underline hidden font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground lg:inline-flex lg:items-center lg:gap-1"
           >
-            {t(language, "nav.sayHi")} <span aria-hidden="true">↗</span>
+            {t(language, "nav.sayHi")}
           </a>
           <button
             ref={triggerRef}
@@ -312,9 +300,9 @@ export function Navbar({
           role="dialog"
           aria-modal="true"
           aria-label={t(language, "a11y.mobileMenu")}
-          className="cmd-backdrop-enter fixed inset-0 z-[70] bg-background lg:hidden"
+          className="fixed inset-0 z-[70] bg-background lg:hidden"
         >
-          <div ref={panelRef} className="flex h-dvh flex-col px-5 pb-8 pt-4">
+          <div ref={panelRef} className="flex h-dvh flex-col overflow-y-auto px-5 pb-8 pt-4">
             <div className="flex h-10 items-center justify-between border-b border-foreground/[0.06] pb-2">
               <span className="font-sans text-[15px] tracking-tight text-foreground">
                 David Machado
@@ -327,12 +315,12 @@ export function Navbar({
                 }}
                 className="tactile -mr-2 inline-flex min-h-[44px] items-center px-2 py-2 font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
               >
-                {t(language, "nav.closeMenu")} <span aria-hidden="true">×</span>
+                {t(language, "nav.closeMenu")}
               </button>
             </div>
 
             <nav aria-label={t(language, "a11y.mobileNav")} className="mt-10 flex flex-col gap-5">
-              {NAV_ITEMS.map((item, index) => {
+              {NAV_ITEMS.map((item) => {
                 const active = isActive(route, item);
                 const prefetchProjects =
                   item.href === "/projects" ? () => prefetchProjectCovers(projects) : undefined;
@@ -346,15 +334,11 @@ export function Navbar({
                     }}
                     onMouseEnter={prefetchProjects}
                     onFocus={prefetchProjects}
-                    style={{ "--stagger-index": index } as CSSProperties}
                     aria-current={active ? "page" : undefined}
-                    className={`tactile drawer-stagger flex min-h-[48px] items-baseline gap-4 font-sans text-3xl lowercase tracking-tight transition-colors ${
-                  active ? "text-foreground" : "text-muted/85 hover:text-foreground"
+                    className={`tactile flex min-h-[48px] items-baseline gap-4 font-sans text-3xl lowercase tracking-tight transition-colors ${
+                  active ? "text-foreground underline underline-offset-8 decoration-foreground/50" : "text-muted/85 hover:text-foreground"
                     }`}
                   >
-                    <span className="font-mono text-[10px] text-muted">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     {t(language, item.key)}
                   </Link>
                 );
@@ -372,19 +356,6 @@ export function Navbar({
                 />
                 <div className="flex items-center gap-2">
                   <SoundToggle language={language} className="min-h-[44px] min-w-[44px]" />
-                  {onOpenCommandPalette && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playUiClick();
-                        close();
-                        onOpenCommandPalette();
-                      }}
-                      className="tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-foreground/15 px-3.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-foreground/40 hover:text-foreground"
-                    >
-                      <span>⌘K</span>
-                    </button>
-                  )}
                 </div>
               </div>
               <div className="flex items-center justify-between gap-6">
@@ -395,12 +366,10 @@ export function Navbar({
                   inDrawer
                 />
                 <a
-                  href={GMAIL_COMPOSE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={CONTACT_MAILTO}
                   className="tactile inline-flex min-h-[44px] items-center font-mono text-[11px] lowercase text-muted transition-colors hover:text-foreground"
                 >
-                  {t(language, "nav.sayHi")} <span aria-hidden="true">↗</span>
+                  {t(language, "nav.sayHi")}
                 </a>
               </div>
             </div>

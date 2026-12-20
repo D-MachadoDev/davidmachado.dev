@@ -22,9 +22,6 @@ export function NotFoundPage({ language }: { language: Language }) {
           className="group mt-8 inline-flex items-center gap-2 border-b border-foreground/20 pb-1 font-mono text-[12px] text-foreground transition-colors hover:border-foreground"
         >
           {t(language, "notFound.cta")}
-          <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
-            →
-          </span>
         </Link>
       </div>
     </main>

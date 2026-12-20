@@ -52,7 +52,6 @@ export function ProjectCover({
   const rows = useMemo(() => buildCoverRows(seed + phase * SCRAMBLE_STEP), [seed, phase]);
   const index = projects.findIndex((entry) => entry.id === project.id) + 1;
   const gradientId = `cover-${project.id}`;
-  const scanId = `cover-scan-${project.id}`;
 
   useEffect(
     () => () => {
@@ -102,11 +101,6 @@ export function ProjectCover({
           <stop offset="55%" stopColor={project.accent} stopOpacity="0.05" />
           <stop offset="100%" stopColor="#050505" stopOpacity="1" />
         </linearGradient>
-        <linearGradient id={scanId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={project.accent} stopOpacity="0" />
-          <stop offset="50%" stopColor={project.accent} stopOpacity="0.16" />
-          <stop offset="100%" stopColor={project.accent} stopOpacity="0" />
-        </linearGradient>
       </defs>
 
       <rect width="1200" height="800" fill="#08080A" />
@@ -147,15 +141,6 @@ export function ProjectCover({
         {project.category.toUpperCase()}
       </text>
 
-      <rect
-        className="cover-scan"
-        x="40"
-        y="0"
-        width="1120"
-        height="120"
-        fill={`url(#${scanId})`}
-      />
-
       <g
         fill={project.accent}
         fillOpacity="0.7"
@@ -176,20 +161,6 @@ export function ProjectCover({
           </text>
         ))}
       </g>
-
-      <text
-        x="1128"
-        y="112"
-        textAnchor="end"
-        fill={project.accent}
-        fillOpacity="0.14"
-        fontFamily="Inter, ui-sans-serif, sans-serif"
-        fontSize="168"
-        fontWeight="600"
-        letterSpacing="-8"
-      >
-        {String(index).padStart(2, "0")}
-      </text>
 
       <line
         x1="72"

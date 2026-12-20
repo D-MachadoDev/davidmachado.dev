@@ -874,38 +874,6 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     }
   }, [launch, ready, reset]);
 
-  // Anywhere on the page, an arrow or the space bar starts the game and hands
-  // the keys to the board, so the first thing a visitor presses already plays.
-  useEffect(() => {
-    if (!visible) return;
-
-    const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
-      const g = game.current;
-      if (g.mode === "playing") return;
-
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName))
-      ) {
-        return;
-      }
-
-      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-        g.pressed[event.key === "ArrowLeft" ? "left" : "right"] = true;
-      } else if (event.key !== " " && event.key !== "Enter") {
-        return;
-      }
-
-      canvasRef.current?.focus({ preventScroll: true });
-      event.preventDefault();
-      act();
-    };
-
-    window.addEventListener("keydown", onWindowKeyDown);
-    return () => window.removeEventListener("keydown", onWindowKeyDown);
-  }, [visible, act]);
-
   const movePaddle = (event: PointerEvent<HTMLCanvasElement>) => {
     const g = game.current;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -977,7 +945,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
   };
 
   return (
-    <div className="pond-breakout w-[204px] rounded-md border border-foreground/10 bg-background/84 p-2.5 font-mono text-[10px] shadow-xs backdrop-blur-md">
+    <div className="pond-breakout w-[204px] rounded-md border border-foreground/10 bg-background/95 p-2.5 font-mono text-[10px] shadow-xs">
       <div className="flex items-center justify-between gap-2 border-b border-border/45 pb-1 text-muted">
         <button
           type="button"
@@ -1021,6 +989,10 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         onPointerMove={movePaddle}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
+        onBlur={() => {
+          game.current.pressed.left = false;
+          game.current.pressed.right = false;
+        }}
         className="mt-1.5 w-full cursor-crosshair outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
       <div className="mt-1.5 flex items-center justify-between gap-2 text-muted">

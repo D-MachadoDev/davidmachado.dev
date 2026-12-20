@@ -39,8 +39,8 @@ export function MedellinClock({
 
 	const location = prefix ?? "Medellín, Colombia";
 	const suffix = clock
-		? `${clock.time} (utc-5) · ${clock.planetSymbol} ${clock.planetName}`
-		: "utc-5";
+		? `${clock.time} (UTC−5), ${clock.planetSymbol} ${clock.planetName}`
+		: "UTC−5";
 
-	return <span className={className}>{`${location} · ${suffix}`}</span>;
+	return <span className={className}>{`${location} / ${suffix}`}</span>;
 }
