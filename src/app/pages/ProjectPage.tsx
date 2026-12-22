@@ -10,6 +10,7 @@ import { t, type Language } from "../i18n";
 import { trackEvent } from "../lib/analytics";
 import { CONTACT_MAILTO } from "../lib/mailto";
 import { prefetchProjectGallery } from "../lib/prefetch-images";
+import { warmZentric } from "../lib/warm-zentric";
 import { playStardewNav, playStardewSelect } from "../lib/sound";
 import { Link } from "../router";
 
@@ -30,6 +31,7 @@ export function ProjectPage({
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (project.id === "zentric") warmZentric();
     prefetchProjectGallery(project);
     let rafId = 0;
     const applyProgress = () => {
