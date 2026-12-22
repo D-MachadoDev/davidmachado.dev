@@ -56,6 +56,23 @@ public/         static assets, sitemap, robots, OG image
 scripts/        prerender.mjs, plus the CV source used to generate the PDF
 ```
 
+## Case-study assets
+
+The Faroo case study uses seven local WebP captures in `public/images/faroo/`, referenced from
+`src/app/data/projects.ts`. They are committed to this repository and served from the site, not
+fetched from `faroo.tech` at request time.
+
+- **Public screens (3):** `faroo-explorar.webp` and `faroo-explorar-grid.webp` are both captures
+  of `/explorar`; the second shows the grid scrolled into view. The portfolio URL label for the
+  second capture keeps `faroo.tech/explorar#catalogo`, although the Faroo site does not define
+  that anchor yet. `faroo-portal.webp` comes from `/portal/consulta`. These routes are available
+  without signing in.
+- **Owner-authenticated screens (4):** `faroo-dashboard.webp` (`/dashboard`),
+  `faroo-contracts.webp` (`/contracts`), `faroo-charges.webp` (`/charges`), and
+  `faroo-properties.webp` (`/properties`). These require a signed-in owner to reproduce
+  locally, either against a real backend or by starting the Faroo web app with
+  `VITE_USE_MOCKS=true`, which serves the project's COP Medellín/Bogotá fixture data.
+
 ## Content policy
 
 - Every project states where its evidence lives: a public repository or a private case
@@ -83,3 +100,12 @@ npx wrangler secret put SPOTIFY_REFRESH_TOKEN
 ```
 
 If Spotify secrets are not configured, `/api/spotify` returns `{ "status": "unavailable", "isPlaying": false }` and the footer widget stays hidden.
+
+### Zentric case-study wake-up
+
+Opening `/projects/zentric` calls `warmZentric()` once from `ProjectPage`. The helper sends a
+single anonymous `GET https://zentric.me/health` with `mode: "no-cors"`,
+`credentials: "omit"`, `referrerPolicy: "no-referrer"`, and `cache: "no-store"`, then discards
+the result. The request is fire-and-forget, is skipped during server rendering, and ignores
+repeated calls, so the external demo can begin waking up without blocking or gating the case
+study if it is asleep or offline.
