@@ -56,11 +56,14 @@ export function ProjectPage({
     };
   }, [project]);
 
-  const statusLabel = project.inConstruction
-    ? t(language, "projects.statusBuilding")
-    : project.status === "open_source"
-      ? t(language, "projects.statusOpenSource")
-      : t(language, "projects.statusPrivate");
+  const statusLabels = {
+    open_source: "projects.statusOpenSource",
+    private: "projects.statusPrivate",
+    case_study: "projects.statusCaseStudy",
+  } as const;
+  const statusLabel = t(language, project.inConstruction
+    ? "projects.statusBuilding"
+    : statusLabels[project.status]);
   const status = project.license ? `${statusLabel}, ${project.license}` : statusLabel;
   const shortTitle = project.title.split(" — ")[0];
   const poster = project.showcase?.[0];

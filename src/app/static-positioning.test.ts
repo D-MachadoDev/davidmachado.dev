@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import indexHtml from "../../index.html?raw";
+import spanishCvHtml from "../../scripts/cv-backend-es.html?raw";
 import cvHtml from "../../scripts/cv-template.html?raw";
 import profile from "../../public/llms.txt?raw";
 
@@ -18,10 +19,23 @@ describe("public candidate positioning", () => {
       expect(source).not.toMatch(/Backend Software Engineer|592|Retail Analytics|Traza AI/);
     }
   });
+  it("keeps the confirmed education details in both CV sources", () => {
+    expect(cvHtml).toMatch(/third semester/i);
+    expect(cvHtml).toMatch(/expected graduation in mid-2028/i);
+    expect(spanishCvHtml).toMatch(/tercer semestre/i);
+    expect(spanishCvHtml).toMatch(/graduación prevista a mediados de 2028/i);
+    for (const source of [cvHtml, spanishCvHtml]) {
+      expect(source).not.toMatch(/final semester|final internship|último semestre|etapa productiva|2022 – 2026/i);
+    }
+  });
   it("distinguishes independent projects from employment and links inspectable work", () => {
     expect(cvHtml).toContain("Independent Projects");
-    expect(cvHtml).toContain("https://github.com/D-MachadoDev/Zentric");
-    expect(cvHtml).toContain("https://github.com/D-MachadoDev/faroo");
-    expect(cvHtml).toContain("https://davidmachado.dev/projects/negozio");
+    for (const source of [cvHtml, spanishCvHtml, profile]) {
+      expect(source).toContain("https://github.com/D-MachadoDev/Zentric");
+      expect(source).toContain("https://faroo.tech/explorar");
+      expect(source).toMatch(/https:\/\/davidmachado\.dev\/(?:es\/)?projects\/faroo/);
+      expect(source).not.toMatch(/github\.com\/D-MachadoDev\/(?:faroo|leaseflow)/i);
+      expect(source).toContain("https://davidmachado.dev/projects/negozio");
+    }
   });
 });

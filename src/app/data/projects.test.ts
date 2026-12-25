@@ -57,6 +57,15 @@ describe("featured projects", () => {
 		}
 	});
 
+	it("guides Faroo readers to the public catalog and keeps LeaseFlow unlisted", () => {
+		const faroo = projects.find((project) => project.id === "faroo");
+		expect(faroo?.status).toBe("case_study");
+		expect(faroo?.link).toBe("https://faroo.tech/explorar");
+		expect(faroo?.github).toBeUndefined();
+		expect(faroo?.evidence.some((item) => item.value === "GitHub")).toBe(false);
+		expect(projects.some((project) => project.id === "leaseflow")).toBe(false);
+	});
+
 	it("provides copy for every supported language", () => {
 		for (const project of projects) {
 			for (const language of languages) {
@@ -99,12 +108,18 @@ describe("featured projects", () => {
 		}
 	});
 
-	it("labels ChefNutri as a concept in every language", () => {
-		const concept = projects.find((project) => project.id === "chefnutri");
-		expect(concept?.inConstruction).toBe(true);
+	it("keeps ChefNutri marked as a private in-progress MVP without photos or live demo", () => {
+		const chefnutri = projects.find((project) => project.id === "chefnutri");
+		expect(chefnutri?.status).toBe("private");
+		expect(chefnutri?.inConstruction).toBe(true);
+		expect(chefnutri?.github).toBeUndefined();
+		expect(chefnutri?.link).toBeUndefined();
+		expect(chefnutri?.previewVideo).toBeUndefined();
+		expect(chefnutri?.showcase).toBeUndefined();
+		expect(chefnutri?.featureShowcases).toBeUndefined();
 		for (const language of languages) {
-			expect(concept?.timeline?.[language]).toBeTruthy();
-			expect(concept?.summary[language]).toMatch(/concept|conceito/i);
+			expect(chefnutri?.timeline?.[language]).toBeTruthy();
+			expect(chefnutri?.description[language]).toMatch(/Neon Postgres/);
 		}
 	});
 

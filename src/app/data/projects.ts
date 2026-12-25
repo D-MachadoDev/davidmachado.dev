@@ -1,6 +1,6 @@
 import type { Language } from "../i18n";
 
-export type ProjectStatus = "open_source" | "private";
+export type ProjectStatus = "open_source" | "private" | "case_study";
 
 export interface ProjectEvidence {
 	value: string;
@@ -355,9 +355,9 @@ export const projects: Project[] = [
 			pt: "Proprietários podem anunciar imóveis para alugar, programar cobranças e conferir o saldo de cada contrato após um pagamento parcial.",
 		},
 		description: {
-			en: "A rent charge can have several payments. I built a dashboard that shows charges, payments and receipts together so the owner can check the outstanding balance. People looking for a home can browse listings in the public directory. The code is on GitHub.",
-			es: "Un cobro de arriendo puede pagarse en varios abonos. Construí un panel que reúne cobros, abonos y comprobantes por contrato para que el propietario pueda revisar el saldo. Quien busca vivienda puede consultar los inmuebles en el directorio público. El código está en GitHub.",
-			pt: "Uma cobrança de aluguel pode ser paga em várias parcelas. Criei um painel que reúne cobranças, pagamentos e comprovantes por contrato para que o proprietário confira o saldo. Quem procura um imóvel pode consultar os anúncios no diretório público. O código está no GitHub.",
+			en: "A rent charge can have several payments. I built a dashboard that shows charges, payments and receipts together so the owner can check the outstanding balance. People looking for a home can browse listings in the public directory.",
+			es: "Un cobro de arriendo puede pagarse en varios abonos. Construí un panel que reúne cobros, abonos y comprobantes por contrato para que el propietario pueda revisar el saldo. Quien busca vivienda puede consultar los inmuebles en el directorio público.",
+			pt: "Uma cobrança de aluguel pode ser paga em várias parcelas. Criei um painel que reúne cobranças, pagamentos e comprovantes por contrato para que o proprietário confira o saldo. Quem procura um imóvel pode consultar os anúncios no diretório público.",
 		},
 		architectureHighlights: {
 			en: [
@@ -386,10 +386,10 @@ export const projects: Project[] = [
 			},
 		},
 		evidence: [
-			{ value: "GitHub", label: {
-				en: "public source code",
-				es: "código público",
-				pt: "código público",
+			{ value: "Case study", label: {
+				en: "technical decisions",
+				es: "decisiones técnicas",
+				pt: "decisões técnicas",
 			} },
 			{ value: "Demo", label: {
 				en: "linked application",
@@ -403,9 +403,7 @@ export const projects: Project[] = [
 			} },
 		],
 		tags: [".NET 10", "React 19", "TypeScript", "PostgreSQL", "Hangfire", "AWS S3", "Docker"],
-		link: "https://faroo.tech",
-		github: "https://github.com/D-MachadoDev/faroo",
-		license: "MIT",
+		link: "https://faroo.tech/explorar",
 		showcase: [
 			{
 				src: "/images/faroo/faroo-dashboard.webp",
@@ -657,7 +655,7 @@ export const projects: Project[] = [
 		],
 		year: "2026",
 		accent: "#C59B27",
-		status: "open_source",
+		status: "case_study",
 		architectureBadge: "Clean Arch · Hangfire + AWS S3",
 	},
 	{
@@ -1013,60 +1011,81 @@ export const projects: Project[] = [
 	},
 	{
 		id: "chefnutri",
-		title: "ChefNutri — Meal-planning concept",
+		title: "ChefNutri — Meal planning & culinary science",
 		inConstruction: true,
-		timeline: { en: "Product concept", es: "Concepto de producto", pt: "Conceito de produto" },
-		category: "Product concept",
-		role: "Product concept author",
+		timeline: {
+			en: "MVP in progress",
+			es: "MVP en desarrollo",
+			pt: "MVP em desenvolvimento",
+		},
+		category: "Meal planning",
+		role: "Developer",
 		summary: {
-			en: "A meal-planning concept that turns a week of recipes into one shared shopping list.",
-			es: "Concepto para planear las comidas de la semana y reunir los ingredientes de varias recetas en una lista de compras compartida.",
-			pt: "Conceito para planejar as refeições da semana e reunir os ingredientes de várias receitas em uma lista de compras compartilhada.",
+			en: "A local-first meal-planning and culinary science app for Valle de Aburrá (starting in Copacabana): scales recipes, tracks a 23-line integer-COP basket with freshness flags, and guides cooking in a dark cook mode.",
+			es: "Aplicación educativa de planificación de comidas y ciencia culinaria para el Valle de Aburrá (base en Copacabana): escala recetas, calcula una canasta de 23 líneas en COP enteros con estado de frescura y guía cada paso en modo cocina oscuro.",
+			pt: "Aplicativo educativo de planejamento de refeições e ciência culinária para o Valle de Aburrá (base em Copacabana): escala receitas, calcula uma cesta de 23 linhas em COP inteiros com status de atualização e guia o preparo em modo cozinha escuro.",
 		},
 		description: {
-			en: "When several recipes call for the same ingredient, how much should you buy? I sketched a flow that combines quantities across a weekly menu. The idea still needs reliable price and nutrition data. There is no published app.",
-			es: "Si varias recetas llevan el mismo ingrediente, ¿cuánto hay que comprar? Propuse sumar las cantidades de todo el menú semanal. Aún falta validar las fuentes de precios y datos nutricionales. Es una propuesta de diseño sin aplicación publicada.",
-			pt: "Se várias receitas usam o mesmo ingrediente, quanto comprar? Propus somar as quantidades do cardápio semanal. Ainda preciso validar as fontes de preços e dados nutricionais. É uma proposta de design sem aplicativo publicado.",
+			en: "Built in local development with Next.js App Router, TypeScript, Drizzle ORM, Neon Postgres, Better Auth, and a lightweight offline service worker that never caches private APIs. Users can start in guest mode and later import local state idempotently into an account. Educational scope only (does not replace clinical nutrition care), with no supermarket scraping, no screenshots published yet, and no public deployment yet.",
+			es: "Desarrollado en entorno local con Next.js App Router, TypeScript, Drizzle ORM, Neon Postgres, Better Auth y un service worker ligero offline que nunca guarda APIs privadas. Funciona primero en modo invitado y permite importar el estado local de forma idempotente al crear cuenta. Enfoque estrictamente educativo (no reemplaza valoración nutricional profesional), sin scraping de supermercados, sin capturas publicadas aún y sin despliegue público todavía.",
+			pt: "Desenvolvido localmente com Next.js App Router, TypeScript, Drizzle ORM, Neon Postgres, Better Auth e um service worker offline leve que nunca armazena APIs privadas em cache. Funciona primeiro em modo convidado e permite importar o estado local de forma idempotente ao criar conta. Escopo estritamente educativo (não substitui acompanhamento nutricional profissional), sem scraping de supermercados, sem capturas publicadas ainda e sem deploy público por enquanto.",
 		},
 		architectureHighlights: {
 			en: [
-				"Proposed flow: choose recipes, plan meals, then group the ingredients into a shopping list.",
-				"Design constraint: keep nutrition and budget calculations separate from generated recipe suggestions.",
-				"Open question: which price and nutrition sources can be used and kept current?",
+				"Guest-first state with v1 migration and corrupt backup, plus optional Better Auth sync via idempotent guest import.",
+				"Valle de Aburrá taxonomy (10 municipalities, Copacabana seed) with 23 integer-COP basket lines, freshness/verification flags, and 8 primary sources (ICBF TCAC 2018, Res. 2492/2022, DANE SIPSA, ISSN 2017, flexible adherence, RS3, USDA Retention R6, and ±25% hand-portion estimates).",
+				"Explicit consent gating before storing allergy data, versioned consent records, cascading account deletion, dark cook mode with kinetic SVG+Motion guides, and per-store/WhatsApp export.",
 			],
 			es: [
-				"Recorrido propuesto: elegir recetas, planificar comidas y agrupar ingredientes en una lista de compras.",
-				"Decisión de diseño: separar los cálculos nutricionales y de presupuesto de las sugerencias generadas.",
-				"Pregunta pendiente: ¿qué fuentes de precios y nutrición se pueden usar y mantener actualizadas?",
+				"Estado local guest-first con migración v1 y respaldo ante corrupción, más sincronización opcional con Better Auth mediante importación idempotente.",
+				"Taxonomía extensible del Valle de Aburrá (10 municipios, semilla en Copacabana) con 23 líneas en COP enteros, estados de frescura y verificación, y 8 fuentes primarias (ICBF TCAC 2018, Res. 2492/2022, DANE SIPSA, ISSN 2017, adherencia flexible, RS3, USDA Retention R6 y estimación sin gramera ±25%).",
+				"Consentimiento explícito antes de guardar alergias, registro versionado de consentimientos, borrado de cuenta en cascada, modo cocina oscuro con guías cinéticas SVG+Motion y exportación por tienda/WhatsApp.",
 			],
 			pt: [
-				"Fluxo proposto: escolher receitas, planejar refeições e agrupar ingredientes na lista de compras.",
-				"Decisão de design: separar os cálculos nutricionais e de orçamento das sugestões geradas.",
-				"Questão em aberto: quais fontes de preços e nutrição podem ser usadas e mantidas atualizadas?",
+				"Estado local guest-first com migração v1 e backup em caso de corrupção, mais sincronização opcional com Better Auth via importação idempotente.",
+				"Taxonomia extensível do Valle de Aburrá (10 municípios, base em Copacabana) com 23 linhas em COP inteiros, status de atualização e verificação, e 8 fontes primárias (ICBF TCAC 2018, Res. 2492/2022, DANE SIPSA, ISSN 2017, adesão flexível, RS3, USDA Retention R6 e estimativa visual ±25%).",
+				"Consentimento explícito antes de salvar alergias, registros versionados de consentimento, exclusão de conta em cascata, modo cozinha escuro com guias cinéticos SVG+Motion e exportação por loja/WhatsApp.",
 			],
 		},
 		evidence: [
-			{ value: "Concept", label: {
-				en: "product proposal",
-				es: "propuesta de producto",
-				pt: "proposta de produto",
-			} },
-			{ value: "Flow", label: {
-				en: "planned meal workflow",
-				es: "planificación semanal",
-				pt: "fluxo de refeições proposto",
-			} },
-			{ value: "Design", label: {
-				en: "implementation pending",
-				es: "implementación pendiente",
-				pt: "implementação pendente",
-			} },
+			{
+				value: "Private",
+				label: {
+					en: "local MVP, not deployed",
+					es: "MVP local, sin despliegue",
+					pt: "MVP local, sem deploy",
+				},
+			},
+			{
+				value: "8",
+				label: {
+					en: "primary reference sources",
+					es: "fuentes primarias trazables",
+					pt: "fontes primárias rastreáveis",
+				},
+			},
+			{
+				value: "10",
+				label: {
+					en: "Valle de Aburrá municipalities",
+					es: "municipios del Valle de Aburrá",
+					pt: "municípios do Valle de Aburrá",
+				},
+			},
 		],
-		tags: ["Product Design", "Nutrition", "AI", "Data Modeling", "UX"],
+		tags: [
+			"Next.js",
+			"TypeScript",
+			"Drizzle ORM",
+			"Neon Postgres",
+			"Better Auth",
+			"PWA",
+			"Motion",
+		],
 		year: "2026",
 		accent: "#F97316",
 		status: "private",
-		architectureBadge: "Product design + hybrid AI",
+		architectureBadge: "Next.js · Neon + Better Auth + PWA",
 	},
 ];
 
@@ -1075,8 +1094,10 @@ const projectTerms: Record<string, Record<"es" | "pt", string>> = {
 	"Product concept author": { es: "Diseño de producto", pt: "Design de produto" },
 	"Rental management": { es: "Arriendos y cobros", pt: "Aluguéis e cobranças" },
 	"Appointment booking": { es: "Reserva de citas", pt: "Agendamento de serviços" },
+	"Meal planning": { es: "Planificación de comidas", pt: "Planejamento de refeições" },
 	"Product concept": { es: "Planificación de comidas", pt: "Planejamento de refeições" },
 	Screens: { es: "Capturas", pt: "Telas" },
+	"Case study": { es: "Caso de estudio", pt: "Estudo de caso" },
 	Private: { es: "Privado", pt: "Privado" },
 	Concept: { es: "Concepto", pt: "Conceito" },
 	Flow: { es: "Recorrido", pt: "Fluxo" },

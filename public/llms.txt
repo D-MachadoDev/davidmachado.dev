@@ -20,8 +20,7 @@
   Code: https://github.com/D-MachadoDev/Zentric
   Project: https://davidmachado.dev/projects/zentric
 - Faroo: rental contract, charge and payment management, with receipts and unpaid balances.
-  Demo: https://faroo.tech
-  Code: https://github.com/D-MachadoDev/faroo
+  Demo: https://faroo.tech/explorar
   Project: https://davidmachado.dev/projects/faroo
 - NegozioApp: local directory with appointment booking, service schedules and a calendar for business owners.
   The source code is private. The case study includes a demo and screenshots.

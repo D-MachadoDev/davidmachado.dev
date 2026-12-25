@@ -2,7 +2,7 @@
 
 Personal portfolio of David Machado, a full-stack developer and software engineering student in
 Medellín, Colombia. The site presents three working projects and a meal-planning concept.
-Zentric and Faroo include source links. NegozioApp has a private repository.
+Zentric includes a public source link. Faroo and NegozioApp include demos and case studies.
 
 Live: https://davidmachado.dev/ (ES: https://davidmachado.dev/es)
 
@@ -41,7 +41,7 @@ playwright-cli close
 ```
 
 - `scripts/github-activity.e2e.js`: checks `/es/about` at `320px`, `375px`, and `1440px` in light and dark themes, recent-vs-full-year expansion without clipping, keyboard traversal (`Tab`, arrows, `Home`, `End`), touch selection, exact unclipped 2/3-digit counts (using a mocked `/api/github` response for boundary values `0`, `77`, `999`, and missing count), and contrast ratios.
-- `scripts/pond-breakout-keyboard.e2e.js`: checks on `/es` at `1440px` that with Pond Breakout open and visible, pressing `Enter` on the projects link navigates to `/es/projects` without hijacking focus, while pressing `Enter` on the focused game canvas starts the game.
+- `scripts/pond-breakout-keyboard.e2e.js`: checks on `/es` at `1440px` that Pond Breakout renders visibly on load with its `← → · Espacio` control hint, pressing `Enter` on the projects link navigates to `/es/projects` without hijacking focus, pressing `Enter` on the focused board starts the game and keeps focus, pressing `Space` without a prior click starts without scrolling, pressing `Escape` releases global keyboard capture until the board is refocused, and pressing `ArrowRight` without a prior click starts on a single press.
 
 ## Structure
 
