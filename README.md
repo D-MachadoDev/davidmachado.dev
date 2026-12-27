@@ -31,17 +31,17 @@ npm run test:e2e:keyboard # Pond Breakout keyboard navigation checks (needs play
 
 ### Browser E2E checks
 
-Both E2E scripts use `playwright-cli` (installed separately; not a project dependency) against an already running local server (for example `npm run dev` on `http://127.0.0.1:5173`). Open a session on `/es` first, then run the scripts:
+Both E2E scripts use `playwright-cli` (installed separately; not a project dependency) against an already running local server (for example `npm run dev` on `http://127.0.0.1:5173`). For the keyboard check, start a blank session so the script can block external requests before opening the local page. Run the activity check afterward in the same session:
 
 ```bash
-playwright-cli open http://127.0.0.1:5173/es
-npm run test:e2e:github
+playwright-cli open about:blank
 npm run test:e2e:keyboard
+npm run test:e2e:github
 playwright-cli close
 ```
 
 - `scripts/github-activity.e2e.js`: checks `/es/about` at `320px`, `375px`, and `1440px` in light and dark themes, recent-vs-full-year expansion without clipping, keyboard traversal (`Tab`, arrows, `Home`, `End`), touch selection, exact unclipped 2/3-digit counts (using a mocked `/api/github` response for boundary values `0`, `77`, `999`, and missing count), and contrast ratios.
-- `scripts/pond-breakout-keyboard.e2e.js`: checks on `/es` at `1440px` that Pond Breakout renders visibly on load with its `← → · Espacio` control hint, pressing `Enter` on the projects link navigates to `/es/projects` without hijacking focus, pressing `Enter` on the focused board starts the game and keeps focus, pressing `Space` without a prior click starts without scrolling, pressing `Escape` releases global keyboard capture until the board is refocused, and pressing `ArrowRight` without a prior click starts on a single press.
+- `scripts/pond-breakout-keyboard.e2e.js`: the home page mounts Brick Breaker at 80rem and wider when the primary pointer is precise and supports hover. The check crosses the breakpoint, tries a wide touch screen, and checks that Space scrolls with the focused board off screen. On desktop it exercises first-press launch, Escape, search, and the projects link.
 
 ## Structure
 

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { MedellinClock } from "../components/MedellinClock";
 import { OceanBackground } from "../components/OceanBackground";
 import { PondBreakout } from "../components/PondBreakout";
@@ -13,6 +14,16 @@ import { Link } from "../router";
 import type { Theme } from "../theme";
 
 export function HomePage({ language, theme }: { language: Language; theme: Theme }) {
+  const [showBreakout, setShowBreakout] = useState(false);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 80rem) and (hover: hover) and (pointer: fine)");
+    const sync = () => setShowBreakout(desktop.matches);
+    desktop.addEventListener("change", sync);
+    sync();
+    return () => desktop.removeEventListener("change", sync);
+  }, []);
+
   return (
     <main id="main-content" className="relative min-h-[100dvh] overflow-hidden">
       <OceanBackground theme={theme} />
@@ -80,12 +91,11 @@ export function HomePage({ language, theme }: { language: Language; theme: Theme
           </div>
         </div>
 
-        <details className="absolute bottom-24 right-8 hidden text-right xl:block">
-          <summary className="ml-auto w-fit cursor-pointer py-2 font-mono text-xs text-foreground/80 transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            {t(language, "game.optional")}
-          </summary>
-          <PondBreakout language={language} theme={theme} />
-        </details>
+        {showBreakout && (
+          <div className="absolute bottom-24 right-8">
+            <PondBreakout language={language} theme={theme} />
+          </div>
+        )}
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t border-foreground/10 pt-3.5 font-mono text-[11px] text-muted sm:mt-6 sm:pt-4">
           <div className="flex flex-col gap-1.5">

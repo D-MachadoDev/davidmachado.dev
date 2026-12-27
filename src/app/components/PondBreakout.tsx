@@ -21,8 +21,10 @@ import type { Theme } from "../theme";
  * Reef breaker — a small cabinet in the corner. The board is drawn at 192x120
  * and scaled by CSS, so every edge lands on the same pixel grid the ocean uses.
  */
-const W = 192;
-const H = 120;
+export const BREAKOUT_WIDTH = 192;
+export const BREAKOUT_HEIGHT = 120;
+const W = BREAKOUT_WIDTH;
+const H = BREAKOUT_HEIGHT;
 export const BREAKOUT_COLS = 24;
 const COLS = BREAKOUT_COLS;
 // The field never goes deeper than 7 rows: with TOP 14 and CELL 8 the lowest
@@ -30,12 +32,18 @@ const COLS = BREAKOUT_COLS;
 const ROWS = 7;
 const CELL = 8;
 const TOP = 14;
-const PADDLE_W_BASE = 28;
-const PADDLE_W_WIDE = 44;
+export const PADDLE_W_BASE = 36;
+export const PADDLE_W_WIDE = 52;
 const PADDLE_H = 3;
 const PADDLE_Y = H - 10;
 const BALL_R = 1.8;
 const PADDLE_SPEED = 168;
+export const PADDLE_TAP_STEP = 12;
+export const BASE_BALL_SPEED = 58;
+export const STAGE_SPEED_STEP = 5;
+export const MAX_BALL_SPEED = 120;
+const BALL_SPEED_ACCEL = 1.008;
+export const LAUNCH_ANGLE_RAD = 0.45;
 const MAX_BALLS = 4;
 const MAX_CAPSULES = 2;
 const CAPSULE_CHANCE = 0.18;
@@ -44,8 +52,8 @@ const DRONE_DURATION = 9;
 const DRONE_Y = PADDLE_Y - 10;
 const DRONE_FIRE_INTERVAL = 0.42;
 
-type Mode = "ready" | "playing" | "won" | "lost";
-type PowerKind = "multi" | "wide" | "drone";
+type Mode = "ready" | "playing" | "paused" | "won" | "lost";
+export type PowerKind = "multi" | "wide" | "drone";
 
 interface Brick {
   x: number;
@@ -154,11 +162,113 @@ const FIGURE_KEYS = [
 
 const POWER_KINDS: readonly PowerKind[] = ["multi", "wide", "drone"];
 
-const CAPSULE_LABEL: Record<PowerKind, string> = {
-  multi: "M",
-  wide: "W",
-  drone: "D",
-};
+export interface CapsuleCanvasContext {
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  strokeStyle: string | CanvasGradient | CanvasPattern;
+  globalAlpha: number;
+  lineWidth: number;
+  fillRect: (x: number, y: number, w: number, h: number) => void;
+  strokeRect: (x: number, y: number, w: number, h: number) => void;
+  beginPath: () => void;
+  arc: (x: number, y: number, radius: number, startAngle: number, endAngle: number) => void;
+  fill: () => void;
+}
+
+export function getCapsuleColors(theme: Theme): Record<PowerKind, string> {
+  return {
+    multi: theme === "dark" ? "#38BDF8" : "#0369A1",
+    wide: theme === "dark" ? "#34D399" : "#047857",
+    drone: theme === "dark" ? "#FBBF24" : "#B45309",
+  };
+}
+
+export function getPowerIconColorClass(kind: PowerKind, theme: Theme): string {
+  if (kind === "multi") return theme === "dark" ? "text-sky-400" : "text-sky-700";
+  if (kind === "wide") return theme === "dark" ? "text-emerald-400" : "text-emerald-700";
+  return theme === "dark" ? "text-amber-400" : "text-amber-700";
+}
+
+export function drawPowerCapsule(
+  ctx: CapsuleCanvasContext,
+  kind: PowerKind,
+  cx: number,
+  cy: number,
+  color: string,
+  ink: string,
+): void {
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.22;
+  ctx.fillRect(cx - 7, cy - 5, 14, 10);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(cx - 6.5, cy - 4.5, 13, 9);
+  ctx.fillStyle = ink;
+
+  if (kind === "multi") {
+    ctx.beginPath();
+    ctx.arc(cx - 3, cy, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + 3, cy, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+
+  if (kind === "wide") {
+    ctx.fillRect(cx - 4.5, cy - 1, 9, 2);
+    ctx.fillRect(cx - 5, cy - 2.5, 1.5, 5);
+    ctx.fillRect(cx + 3.5, cy - 2.5, 1.5, 5);
+    return;
+  }
+
+  // Matches the real hovering drone: wings, fuselage, and a single upward pulse.
+  ctx.fillRect(cx - 4.5, cy + 1, 9, 1.5);
+  ctx.fillRect(cx - 1.5, cy, 3, 3);
+  ctx.fillRect(cx - 0.75, cy - 3.5, 1.5, 2.5);
+}
+
+export function PowerIcon({
+  kind,
+  label,
+  className = "h-3 w-4 shrink-0",
+}: {
+  kind: PowerKind;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 16 12"
+      role="img"
+      aria-label={label}
+      className={className}
+      fill="currentColor"
+    >
+      <title>{label}</title>
+      {kind === "multi" && (
+        <>
+          <circle cx="4" cy="6" r="2.4" />
+          <circle cx="12" cy="6" r="2.4" />
+        </>
+      )}
+      {kind === "wide" && (
+        <>
+          <rect x="1.5" y="4.75" width="13" height="2.5" rx="0.75" />
+          <rect x="1" y="2.5" width="1.5" height="7" rx="0.5" />
+          <rect x="13.5" y="2.5" width="1.5" height="7" rx="0.5" />
+        </>
+      )}
+      {kind === "drone" && (
+        <>
+          <rect x="1.5" y="7" width="13" height="2" rx="0.75" />
+          <rect x="6" y="5.5" width="4" height="4.5" rx="0.75" />
+          <rect x="7.2" y="1" width="1.6" height="3.2" rx="0.5" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 function buildBricks(stage: number): Brick[] {
   const pattern = LEVELS[stage % LEVELS.length];
@@ -182,6 +292,61 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+export function getBallSpeedForRound(round: number): number {
+  return Math.min(BASE_BALL_SPEED + Math.max(0, round) * STAGE_SPEED_STEP, MAX_BALL_SPEED);
+}
+
+export function stepPaddleX(
+  paddleX: number,
+  paddleW: number,
+  direction: -1 | 1,
+  step = PADDLE_TAP_STEP,
+): number {
+  return clamp(paddleX + direction * step, 0, W - paddleW);
+}
+
+export function computeLaunchVelocity(
+  speed: number,
+  direction: -1 | 1,
+): { vx: number; vy: number } {
+  const angle = direction * LAUNCH_ANGLE_RAD;
+  return {
+    vx: Math.sin(angle) * speed,
+    vy: -Math.cos(angle) * speed,
+  };
+}
+
+export interface GlobalKeyContext {
+  key: string;
+  repeat: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+  visible: boolean;
+  released: boolean;
+  hasOpenDialog: boolean;
+  activeTagName: string | null;
+  activeIsEditable: boolean;
+  activeInsideInteractive: boolean;
+  defaultPrevented: boolean;
+}
+
+export type GlobalKeyAction = "left" | "right" | "launch" | "escape" | null;
+
+export function resolveGlobalBreakoutKey(ctx: GlobalKeyContext): GlobalKeyAction {
+  if (!ctx.visible || ctx.hasOpenDialog || ctx.defaultPrevented) return null;
+  if (ctx.key === "Escape") return "escape";
+  if (ctx.released) return null;
+  if (ctx.ctrlKey || ctx.metaKey || ctx.altKey) return null;
+  if (ctx.activeIsEditable || ctx.activeInsideInteractive) return null;
+  const tag = ctx.activeTagName?.toUpperCase() ?? "BODY";
+  if (tag !== "BODY" && tag !== "HTML" && tag !== "MAIN") return null;
+  if (ctx.key === "ArrowLeft") return "left";
+  if (ctx.key === "ArrowRight") return "right";
+  if (ctx.key === " " && !ctx.repeat) return "launch";
+  return null;
+}
+
 function createPaddleBall(paddleX: number, paddleW: number): Ball {
   return {
     x: paddleX + paddleW / 2,
@@ -195,6 +360,9 @@ function createPaddleBall(paddleX: number, paddleW: number): Ball {
 export function PondBreakout({ language, theme }: { language: Language; theme: Theme }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startStageRef = useRef(0);
+  const roundRef = useRef(0);
+  const releasedRef = useRef(false);
+  const [keyboardReleased, setKeyboardReleased] = useState(false);
   const wakeLoopRef = useRef<(() => void) | null>(null);
   const [hud, setHud] = useState({
     score: 0,
@@ -216,7 +384,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     paddleW: PADDLE_W_BASE,
     balls: [createPaddleBall(W / 2 - PADDLE_W_BASE / 2, PADDLE_W_BASE)],
     bricks: buildBricks(0),
-    speed: 66,
+    speed: BASE_BALL_SPEED,
     capsules: [] as Capsule[],
     lasers: [] as LaserPulse[],
     wideLeft: 0,
@@ -256,7 +424,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       g.droneCooldown = 0;
       g.sparks = [];
       g.popups = [];
-      g.speed = 66 + (stage % LEVELS.length) * 6;
+      g.speed = getBallSpeedForRound(roundRef.current);
       g.mode = "ready";
       publish();
       wakeLoopRef.current?.();
@@ -264,13 +432,14 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     [publish],
   );
 
-  const launch = useCallback(() => {
+  const launch = useCallback((direction?: -1 | 1) => {
     const g = game.current;
     if (g.mode !== "ready") return;
-    const angle = (-Math.PI / 3) * (Math.random() > 0.5 ? 1 : -1) - Math.PI / 2;
+    const dir: -1 | 1 = direction ?? (Math.random() > 0.5 ? 1 : -1);
+    const { vx, vy } = computeLaunchVelocity(g.speed, dir);
     const primary = g.balls[0] ?? createPaddleBall(g.paddleX, g.paddleW);
-    primary.vx = Math.cos(angle) * g.speed;
-    primary.vy = Math.sin(angle) * g.speed;
+    primary.vx = vx;
+    primary.vy = vy;
     g.balls = [primary];
     g.mode = "playing";
     playUiClick();
@@ -281,6 +450,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
   const reset = useCallback(() => {
     const g = game.current;
     const initialStage = startStageRef.current;
+    roundRef.current = 0;
     g.stage = initialStage;
     g.score = 0;
     g.lives = 3;
@@ -348,11 +518,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         : null;
     let reducedMotion = motionQuery?.matches ?? false;
 
-    const capsuleColors: Record<PowerKind, string> = {
-      multi: theme === "dark" ? "#38BDF8" : "#0284C7",
-      wide: theme === "dark" ? "#34D399" : "#059669",
-      drone: theme === "dark" ? "#FBBF24" : "#D97706",
-    };
+    const capsuleColors = getCapsuleColors(theme);
 
     const draw = () => {
       if (!ink) {
@@ -385,24 +551,16 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
 
       // Falling power-up capsules
       if (g.capsules.length > 0) {
-        ctx.font = "700 6px monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
         for (const capsule of g.capsules) {
-          const cx = Math.round(capsule.x);
-          const cy = Math.round(capsule.y);
-          const color = capsuleColors[capsule.kind];
-          ctx.fillStyle = color;
-          ctx.globalAlpha = 0.24;
-          ctx.fillRect(cx - 5, cy - 4, 10, 8);
-          ctx.globalAlpha = 1;
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(cx - 4.5, cy - 3.5, 9, 7);
-          ctx.fillStyle = ink;
-          ctx.fillText(CAPSULE_LABEL[capsule.kind], cx, cy + 0.5);
+          drawPowerCapsule(
+            ctx,
+            capsule.kind,
+            Math.round(capsule.x),
+            Math.round(capsule.y),
+            capsuleColors[capsule.kind],
+            ink,
+          );
         }
-        ctx.textBaseline = "alphabetic";
       }
 
       // Drone laser pulses
@@ -720,7 +878,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
             if (overlapX < overlapY) ball.vx = -ball.vx;
             else ball.vy = -ball.vy;
 
-            g.speed = Math.min(g.speed * 1.012, 132);
+            g.speed = Math.min(g.speed * BALL_SPEED_ACCEL, MAX_BALL_SPEED);
             const magnitude = Math.hypot(ball.vx, ball.vy) || 1;
             ball.vx = (ball.vx / magnitude) * g.speed;
             ball.vy = (ball.vy / magnitude) * g.speed;
@@ -747,6 +905,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       if (g.bricks.length === 0) {
         g.mode = "won";
         g.stage += 1;
+        roundRef.current += 1;
         g.paddleW = PADDLE_W_BASE;
         g.paddleX = W / 2 - PADDLE_W_BASE / 2;
         playBreakoutWin();
@@ -862,8 +1021,31 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     };
   }, [visible, ready, publish, theme]);
 
-  const act = useCallback(() => {
+  const releaseKeyboard = useCallback(() => {
     const g = game.current;
+    releasedRef.current = true;
+    setKeyboardReleased(true);
+    if (g.mode === "playing") {
+      g.mode = "paused";
+      publish();
+    }
+    g.pressed.left = false;
+    g.pressed.right = false;
+    if (document.activeElement === canvasRef.current) {
+      canvasRef.current?.blur();
+    }
+  }, [publish]);
+
+  const act = useCallback(() => {
+    releasedRef.current = false;
+    setKeyboardReleased(false);
+    const g = game.current;
+    if (g.mode === "paused") {
+      g.mode = "playing";
+      publish();
+      wakeLoopRef.current?.();
+      return;
+    }
     if (g.mode === "ready") launch();
     else if (g.mode === "won") {
       ready(g.stage);
@@ -872,7 +1054,103 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
       reset();
       launch();
     }
-  }, [launch, ready, reset]);
+  }, [launch, publish, ready, reset]);
+
+  const applyDirectionPress = useCallback(
+    (dir: -1 | 1, isRepeat: boolean) => {
+      const g = game.current;
+      if (g.mode === "paused") {
+        g.mode = "playing";
+        publish();
+      }
+      releasedRef.current = false;
+      setKeyboardReleased(false);
+      const isFreshPress = !isRepeat && (dir === -1 ? !g.pressed.left : !g.pressed.right);
+      if (dir === -1) g.pressed.left = true;
+      else g.pressed.right = true;
+      if (isFreshPress) {
+        g.paddleX = stepPaddleX(g.paddleX, g.paddleW, dir);
+        if (g.mode === "ready") {
+          const primary = g.balls[0];
+          if (primary) {
+            primary.x = g.paddleX + g.paddleW / 2;
+          }
+          launch(dir);
+          return;
+        }
+      }
+      wakeLoopRef.current?.();
+    },
+    [launch, publish],
+  );
+
+  useEffect(() => {
+    const isEditableElement = (el: Element | null) => {
+      if (!el || !(el instanceof HTMLElement)) return false;
+      return el.isContentEditable || el.getAttribute("contenteditable") === "true";
+    };
+
+    const isInsideInteractive = (el: Element | null) => {
+      if (!el) return false;
+      return Boolean(
+        el.closest(
+          'a,button,input,textarea,select,summary,[contenteditable="true"],[role="dialog"],[role="menu"],[role="listbox"],[role="combobox"]',
+        ),
+      );
+    };
+
+    const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
+      const active = document.activeElement;
+      if (active === canvasRef.current) return;
+      const hasOpenDialog = Boolean(document.querySelector('[role="dialog"], dialog[open]'));
+      const action = resolveGlobalBreakoutKey({
+        key: event.key,
+        repeat: event.repeat,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        altKey: event.altKey,
+        visible,
+        released: releasedRef.current,
+        hasOpenDialog,
+        activeTagName: active?.tagName ?? null,
+        activeIsEditable: isEditableElement(active),
+        activeInsideInteractive: isInsideInteractive(active),
+        defaultPrevented: event.defaultPrevented,
+      });
+      if (!action) return;
+      if (action === "escape") {
+        releaseKeyboard();
+        return;
+      }
+      event.preventDefault();
+      if (action === "launch") {
+        act();
+        return;
+      }
+      applyDirectionPress(action === "left" ? -1 : 1, event.repeat);
+    };
+
+    const onWindowKeyUp = (event: globalThis.KeyboardEvent) => {
+      const g = game.current;
+      if (event.key === "ArrowLeft") g.pressed.left = false;
+      if (event.key === "ArrowRight") g.pressed.right = false;
+    };
+
+    const onWindowBlur = () => {
+      const g = game.current;
+      g.pressed.left = false;
+      g.pressed.right = false;
+    };
+
+    window.addEventListener("keydown", onWindowKeyDown);
+    window.addEventListener("keyup", onWindowKeyUp);
+    window.addEventListener("blur", onWindowBlur);
+    return () => {
+      window.removeEventListener("keydown", onWindowKeyDown);
+      window.removeEventListener("keyup", onWindowKeyUp);
+      window.removeEventListener("blur", onWindowBlur);
+    };
+  }, [visible, act, applyDirectionPress, releaseKeyboard]);
 
   const movePaddle = (event: PointerEvent<HTMLCanvasElement>) => {
     const g = game.current;
@@ -888,21 +1166,27 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     }
   };
 
-  // Keys only while the board has focus, so the page still scrolls everywhere
-  // else.
+  // Keys while the board has focus, including Enter (L-008: links keep Enter).
   const onKeyDown = (event: KeyboardEvent<HTMLCanvasElement>) => {
-    const g = game.current;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      releaseKeyboard();
+      return;
+    }
+    // A focused canvas still receives keys before an intersection update after scrolling.
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= window.innerHeight ||
+        bounds.right <= 0 || bounds.left >= window.innerWidth) return;
     if (event.key === "ArrowLeft" || event.key === "a") {
-      g.pressed.left = true;
       event.preventDefault();
-      wakeLoopRef.current?.();
+      applyDirectionPress(-1, event.repeat);
     } else if (event.key === "ArrowRight" || event.key === "d") {
-      g.pressed.right = true;
       event.preventDefault();
-      wakeLoopRef.current?.();
+      applyDirectionPress(1, event.repeat);
     } else if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
-      act();
+      if (!event.repeat) act();
     }
   };
 
@@ -915,26 +1199,45 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
   const status = (() => {
     if (hud.mode === "won") return t(language, "game.win");
     if (hud.mode === "lost") return t(language, "game.lose");
+    if (hud.mode === "paused") return t(language, "game.paused");
     if (hud.mode === "ready") return t(language, "game.start");
     return `${t(language, "game.level")} ${hud.stage + 1}`;
   })();
 
   const figureTitle = t(language, FIGURE_KEYS[hud.stage % FIGURE_KEYS.length]);
 
-  const powerPips: { key: string; label: string; colorClass: string }[] = [];
+  const powerPips: { key: PowerKind; label: string; colorClass: string }[] = [];
   if (hud.ballCount > 1) {
-    powerPips.push({ key: "multi", label: t(language, "game.power.multi"), colorClass: "bg-sky-400" });
+    powerPips.push({
+      key: "multi",
+      label: t(language, "game.power.multi"),
+      colorClass: getPowerIconColorClass("multi", theme),
+    });
   }
   if (hud.wide) {
-    powerPips.push({ key: "wide", label: t(language, "game.power.wide"), colorClass: "bg-emerald-400" });
+    powerPips.push({
+      key: "wide",
+      label: t(language, "game.power.wide"),
+      colorClass: getPowerIconColorClass("wide", theme),
+    });
   }
   if (hud.drone) {
-    powerPips.push({ key: "drone", label: t(language, "game.power.drone"), colorClass: "bg-amber-400" });
+    powerPips.push({
+      key: "drone",
+      label: t(language, "game.power.drone"),
+      colorClass: getPowerIconColorClass("drone", theme),
+    });
   }
 
   const nudgePaddle = (dir: -1 | 1) => {
+    releasedRef.current = false;
+    setKeyboardReleased(false);
     const g = game.current;
-    g.paddleX = clamp(g.paddleX + dir * 22, 0, W - g.paddleW);
+    if (g.mode === "paused") {
+      g.mode = "playing";
+      publish();
+    }
+    g.paddleX = stepPaddleX(g.paddleX, g.paddleW, dir, 22);
     if (g.mode === "ready") {
       const primary = g.balls[0];
       if (primary) {
@@ -944,36 +1247,41 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
     wakeLoopRef.current?.();
   };
 
+  const hintText = keyboardReleased
+    ? t(language, "game.hintResume")
+    : hud.mode === "playing" ? t(language, "game.hintEscape") : t(language, "game.hint");
+
   return (
     <div className="pond-breakout w-[204px] rounded-md border border-foreground/10 bg-background/95 p-2.5 font-mono text-[10px] shadow-xs">
-      <div className="flex items-center justify-between gap-2 border-b border-border/45 pb-1 text-muted">
+      <div className="flex items-center justify-between gap-2 pb-0.5 text-muted">
+        <span className="truncate text-[10px] font-medium tracking-[0.02em] text-foreground/90">
+          {t(language, "game.title")}
+        </span>
         <button
           type="button"
           onClick={cycleFigure}
           title={figureTitle}
           aria-label={figureTitle}
-          className="tactile -mx-1.5 -my-1 inline-flex cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-1 text-foreground/80 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="tactile -mx-1.5 -my-1 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-1 text-foreground/80 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-[1px] bg-accent" />
           <span className="tabular-nums text-[9px] tracking-[0.14em]">
             {String(hud.stage + 1).padStart(2, "0")}
           </span>
         </button>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {powerPips.length > 0 && (
-            <>
-              <span className="sr-only">{powerPips.map((p) => p.label).join(", ")}</span>
-              <span className="inline-flex items-center gap-1" aria-hidden="true">
-                {powerPips.map((pip) => (
-                  <span
-                    key={pip.key}
-                    title={pip.label}
-                    className={`h-1.5 w-1.5 rounded-full ${pip.colorClass}`}
-                  />
-                ))}
-              </span>
-            </>
-          )}
+      </div>
+      <div className="flex min-h-[14px] items-center justify-between gap-2 border-b border-border/45 pb-1 text-muted">
+        <div className="flex items-center gap-1.5">
+          {powerPips.map((pip) => (
+            <PowerIcon
+              key={pip.key}
+              kind={pip.key}
+              label={pip.label}
+              className={`h-3 w-4 shrink-0 ${pip.colorClass}`}
+            />
+          ))}
+        </div>
+        <div className="flex shrink-0 items-center">
           <span className="sr-only">{`${t(language, "game.score")}: ${hud.score}`}</span>
           <span aria-hidden="true" className="tabular-nums text-[9px] tracking-[0.18em]">
             {String(hud.score).padStart(3, "0")}
@@ -985,6 +1293,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         tabIndex={0}
         role="img"
         aria-label={t(language, "game.a11y")}
+        aria-describedby="pond-breakout-hint"
         onPointerDown={act}
         onPointerMove={movePaddle}
         onKeyDown={onKeyDown}
@@ -996,7 +1305,7 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
         className="mt-1.5 w-full cursor-crosshair outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
       <div className="mt-1.5 flex items-center justify-between gap-2 text-muted">
-        <span className="sr-only">{status}</span>
+        <span className="sr-only" aria-live="polite">{status}</span>
         <div className="flex items-center gap-1" aria-hidden="true">
           <button
             type="button"
@@ -1039,6 +1348,12 @@ export function PondBreakout({ language, theme }: { language: Language; theme: T
           {Array.from({ length: hud.lives }, () => "·").join("")}
         </span>
       </div>
+      <p
+        id="pond-breakout-hint"
+        className="mt-1 text-center text-[10px] tracking-[0.04em] text-muted"
+      >
+        {hintText}
+      </p>
     </div>
   );
 }
