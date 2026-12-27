@@ -59,6 +59,14 @@ export interface Project {
 	license?: string;
 	previewVideo?: string;
 	previewPoster?: string;
+	walkthrough?: {
+		src: string;
+		poster: string;
+		captions: Record<Language, string>;
+		caption: Record<Language, string>;
+		evidenceLabel: Record<Language, string>;
+		evidenceHref: string;
+	};
 	showcase?: ProjectShowcaseView[];
 	featureShowcases?: ProjectShowcaseFeature[];
 	year: string;
@@ -78,6 +86,26 @@ export interface Project {
 export const projects: Project[] = [
 	{
 		id: "zentric",
+		walkthrough: {
+			src: "/videos/zentric-walkthrough.mp4",
+			poster: "/videos/zentric-walkthrough-poster.webp",
+			captions: {
+				en: "/videos/zentric-walkthrough-en.vtt",
+				es: "/videos/zentric-walkthrough-es.vtt",
+				pt: "/videos/zentric-walkthrough-pt.vtt",
+			},
+			caption: {
+				en: "From category to product: filter Audio, inspect variants and availability, then read a review. Recorded in the live demo with demonstration data. Click sounds only, no speech.",
+				es: "De la categoría al producto: filtrar Audio, consultar variantes y disponibilidad y leer una reseña. Grabado en la demo con datos de demostración. Sonidos de clic, sin voz.",
+				pt: "Da categoria ao produto: filtrar Áudio, consultar variantes e disponibilidade e ler uma avaliação. Gravado na demo com dados de demonstração. Sons de clique, sem voz.",
+			},
+			evidenceLabel: {
+				en: "Inspect the last-unit concurrency test",
+				es: "Ver la prueba de compras simultáneas por la última unidad",
+				pt: "Ver o teste de compras simultâneas da última unidade",
+			},
+			evidenceHref: "https://github.com/D-MachadoDev/Zentric/blob/main/backend/Zentric.Tests/E2E/PostgresConcurrencyE2ETests.cs",
+		},
 		previewVideo: "/videos/zentric-preview.mp4",
 		previewPoster: "/videos/zentric-poster.webp",
 		title: "Zentric — One cart, many stores",
@@ -89,9 +117,9 @@ export const projects: Project[] = [
 			pt: "Um único pedido reúne produtos de várias lojas. Cada lojista recebe a sua parte e gerencia o estoque e as entregas.",
 		},
 		description: {
-			en: "How do you keep checkout simple when several stores need to fulfill the order? I built a shared cart that reserves stock while the buyer pays. Zentric then splits the order by seller so each store can prepare its own delivery. The order rules and tests are public on GitHub.",
-			es: "¿Cómo hacer una sola compra si cada tienda prepara su envío? Construí un carrito que reserva las unidades mientras el comprador paga. Zentric divide el pedido por vendedor para que cada tienda pueda preparar su entrega. Las reglas del pedido y sus pruebas están en GitHub.",
-			pt: "Como fazer uma única compra se cada loja prepara a própria entrega? Criei um carrinho que reserva os itens durante o pagamento. O Zentric separa o pedido por lojista para que cada loja organize a entrega. As regras do pedido e os testes estão no GitHub.",
+			en: "One purchase, several stores, and stock that must stay correct. Zentric brings products into a shared cart, reserves units for 15 minutes, and splits the order by seller. The challenge sits behind the interface: preventing two buyers from claiming the last unit. The repository includes a PostgreSQL test for that case; the walkthrough shows product discovery and comparison with demonstration data.",
+			es: "Una compra, varias tiendas y un inventario que debe mantenerse correcto. Zentric reúne los productos en un carrito, reserva unidades durante 15 minutos y separa el pedido por vendedor. El reto está detrás de la interfaz: evitar que dos compradores se queden con la última unidad. El repositorio incluye una prueba con PostgreSQL para ese caso; el recorrido muestra la experiencia de búsqueda y comparación con datos de demostración.",
+			pt: "Uma compra, várias lojas e um estoque que precisa permanecer correto. O Zentric reúne produtos em um carrinho, reserva unidades por 15 minutos e separa o pedido por lojista. O desafio está por trás da interface: impedir que dois compradores fiquem com a última unidade. O repositório inclui um teste com PostgreSQL para esse caso; o vídeo mostra a descoberta e a comparação de produtos com dados de demonstração.",
 		},
 		architectureHighlights: {
 			en: [
@@ -141,6 +169,51 @@ export const projects: Project[] = [
 		github: "https://github.com/D-MachadoDev/Zentric",
 		license: "MIT",
 		showcase: [
+			{
+				src: "/images/zentric/catalog-dark-current.webp",
+				url: "zentric.me/buyer",
+				theme: "dark",
+				alt: {
+					en: "Dark storefront with featured products and category filters",
+					es: "Vitrina oscura con productos destacados y filtros de categoría",
+					pt: "Vitrine escura com destaques e filtros de categoria",
+				},
+				caption: {
+					en: "Dark storefront with featured products and category filters",
+					es: "Vitrina oscura con productos destacados y filtros de categoría",
+					pt: "Vitrine escura com destaques e filtros de categoria",
+				},
+			},
+			{
+				src: "/images/zentric/audio-filter-current.webp",
+				url: "zentric.me/buyer?cat=audio",
+				theme: "dark",
+				alt: {
+					en: "Audio filter narrows the catalog to two products with prices and ratings",
+					es: "El filtro Audio reduce el catálogo a dos productos con precios y calificaciones",
+					pt: "O filtro Áudio reduz o catálogo a dois produtos com preços e avaliações",
+				},
+				caption: {
+					en: "Audio filter narrows the catalog to two products with prices and ratings",
+					es: "El filtro Audio reduce el catálogo a dos productos con precios y calificaciones",
+					pt: "O filtro Áudio reduz o catálogo a dois produtos com preços e avaliações",
+				},
+			},
+			{
+				src: "/images/zentric/product-dark-current.webp",
+				url: "zentric.me/buyer/catalog/33333333-3333-4333-8333-333333333302",
+				theme: "dark",
+				alt: {
+					en: "Sony product detail with variant selection and stock availability",
+					es: "Ficha Sony con selección de variante y disponibilidad",
+					pt: "Página Sony com seleção de variante e disponibilidade",
+				},
+				caption: {
+					en: "Sony product detail with variant selection and stock availability",
+					es: "Ficha Sony con selección de variante y disponibilidad",
+					pt: "Página Sony com seleção de variante e disponibilidade",
+				},
+			},
 			{
 				src: "/images/zentric/zentric-dark.webp",
 				url: "zentric.me/buyer",

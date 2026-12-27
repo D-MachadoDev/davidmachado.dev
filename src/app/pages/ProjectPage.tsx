@@ -165,7 +165,7 @@ export function ProjectPage({
         </header>
 
         <div className="project-detail-frame mt-8">
-          {project.previewVideo && previewPoster ? (
+          {!project.walkthrough && project.previewVideo && previewPoster ? (
             <ProjectPreview src={project.previewVideo} poster={previewPoster} title={shortTitle} language={language} eager />
           ) : (
             <div data-project-frame className="relative aspect-[16/10] max-h-[68dvh] overflow-hidden border border-border bg-[#111317]">
@@ -179,16 +179,38 @@ export function ProjectPage({
         </div>
 
         <Reveal className="mt-14 border-t border-foreground/10 pt-12">
-        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+          <h2 className="font-sans text-xl font-medium text-foreground">
+            {t(language, "projects.overview")}
+          </h2>
+          <p className="mt-4 max-w-3xl text-pretty text-base leading-relaxed text-muted">
+            {project.description[language]}
+          </p>
+          {project.walkthrough && (
+            <figure className="mt-8 mb-12">
+              <video
+                src={project.walkthrough.src}
+                poster={project.walkthrough.poster}
+                controls
+                playsInline
+                preload="none"
+                aria-label={`${shortTitle}: ${project.walkthrough.caption[language]}`}
+                aria-describedby={`${project.id}-walkthrough-caption`}
+                className="aspect-video w-full rounded-xl bg-[#080a10]"
+              >
+                <track kind="captions" src={project.walkthrough.captions[language]} srcLang={language} label={language.toUpperCase()} />
+                <a href={project.walkthrough.src}>{shortTitle} MP4</a>
+              </video>
+              <figcaption id={`${project.id}-walkthrough-caption`} className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
+                {project.walkthrough.caption[language]}
+              </figcaption>
+              <a href={project.walkthrough.evidenceHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+                {project.walkthrough.evidenceLabel[language]}
+              </a>
+            </figure>
+          )}
+        <div className="mt-10 grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <div>
             <h2 className="font-sans text-xl font-medium text-foreground">
-              {t(language, "projects.overview")}
-            </h2>
-            <p className="mt-4 text-pretty text-base leading-relaxed text-muted">
-              {project.description[language]}
-            </p>
-
-            <h2 className="mt-10 font-sans text-xl font-medium text-foreground">
               {t(language, "projects.decisions")}
             </h2>
             <ul className="mt-4">
