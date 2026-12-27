@@ -43,15 +43,11 @@ export function prefetchProjectFocusCover(project: Project): void {
 	if (cover) prefetchImageUrls([cover]);
 }
 
+/**
+ * Only warms the lead frame of a project so below-the-fold lazy captures
+ * respect loading="lazy" and data-saver preferences.
+ */
 export function prefetchProjectGallery(project: Project): void {
-	const urls: string[] = [];
-	for (const view of project.showcase ?? []) {
-		urls.push(view.src);
-	}
-	for (const feature of project.featureShowcases ?? []) {
-		for (const view of feature.views) {
-			urls.push(view.src);
-		}
-	}
-	prefetchImageUrls(urls);
+	const hero = project.showcase?.[0]?.src ?? getProjectPosterUrl(project);
+	if (hero) prefetchImageUrls([hero]);
 }

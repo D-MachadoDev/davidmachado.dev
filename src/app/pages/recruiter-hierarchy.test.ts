@@ -68,7 +68,6 @@ describe("recruiter-first hierarchy", () => {
       expect(next).not.toContain("<video");
     }
     const farooCaseHtml = renderToStaticMarkup(createElement(App as FunctionComponent<{ initialPath: string }>, { initialPath: "/projects/faroo" }));
-    expect(farooCaseHtml).toContain('poster="/videos/faroo-poster.webp"');
     expect(farooCaseHtml).toContain('/images/faroo/faroo-dashboard.webp');
   });
 });

@@ -21,6 +21,7 @@ export function StageImage({
 	focalScale,
 	wrapperClassName,
 	className,
+	fallbackLabel = "Screenshot unavailable",
 }: {
 	src: string;
 	alt: string;
@@ -30,15 +31,23 @@ export function StageImage({
 	focalScale?: number;
 	wrapperClassName?: string;
 	className: string;
+	fallbackLabel?: string;
 }) {
 	const imgRef = useRef<HTMLImageElement | null>(null);
 	const eager = loading === "eager";
 	const [loadedSrc, setLoadedSrc] = useState<string | null>(eager ? src : null);
-	const loaded = eager || loadedSrc === src;
+	const [failedSrc, setFailedSrc] = useState<string | null>(null);
+	const failed = failedSrc === src;
+	const loaded = !failed && (eager || loadedSrc === src);
 
 	useEffect(() => {
-		if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+		const el = imgRef.current;
+		if (!el?.complete) return;
+		if (el.naturalWidth > 0) {
 			setLoadedSrc(src);
+			setFailedSrc(null);
+		} else {
+			setFailedSrc(src);
 		}
 	}, [src]);
 
@@ -57,24 +66,37 @@ export function StageImage({
 
 	return (
 		<div className={`relative overflow-hidden bg-[#0c1018] ${wrapperClassName ?? ""}`}>
-			{!loaded && (
+			{!loaded && !failed && (
 				<div
 					aria-hidden="true"
 					className="pointer-events-none absolute inset-0 bg-white/[0.05]"
 				/>
 			)}
-			<img
-				ref={imgRef}
-				src={src}
-				alt={alt}
-				loading={loading}
-				decoding="async"
-				{...priorityAttr}
-				style={inlineStyle}
-				onLoad={() => setLoadedSrc(src)}
-				onError={() => setLoadedSrc(src)}
-				className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
-			/>
+			{failed ? (
+				<div
+					role="img"
+					aria-label={alt || fallbackLabel}
+					className={`${className} flex min-h-[180px] items-center justify-center border border-dashed border-white/15 bg-[#0c1018] px-4 py-8 text-center font-mono text-xs text-neutral-300`}
+				>
+					<span>{fallbackLabel}</span>
+				</div>
+			) : (
+				<img
+					ref={imgRef}
+					src={src}
+					alt={alt}
+					loading={loading}
+					decoding="async"
+					{...priorityAttr}
+					style={inlineStyle}
+					onLoad={() => {
+						setFailedSrc(null);
+						setLoadedSrc(src);
+					}}
+					onError={() => setFailedSrc(src)}
+					className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+				/>
+			)}
 		</div>
 	);
 }
@@ -239,7 +261,7 @@ export function ProjectFeatureShowcases({
 					<div className="mt-5 grid gap-4 md:grid-cols-2">
 						{feature.views.map((view, index) => (
 							<button
-								key={view.src}
+								key={`${feature.id}-${view.src}-${index}`}
 								type="button"
 								aria-label={view.caption[language]}
 								onClick={() => setLightboxState({ featureId: feature.id, index })}
