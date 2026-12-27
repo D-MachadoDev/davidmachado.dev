@@ -108,18 +108,58 @@ describe("featured projects", () => {
 		}
 	});
 
-	it("keeps ChefNutri marked as a private in-progress MVP without photos or live demo", () => {
-		const chefnutri = projects.find((project) => project.id === "chefnutri");
-		expect(chefnutri?.status).toBe("private");
-		expect(chefnutri?.inConstruction).toBe(true);
+	it("keeps all five approved projects in order with honest storage and preview labels", () => {
+		expect(projects.map((p) => p.id)).toEqual([
+			"zentric",
+			"faroo",
+			"ordertaller",
+			"chefnutri",
+			"negozio",
+		]);
+
+		const faroo = projects.find((p) => p.id === "faroo");
+		expect(JSON.stringify(faroo)).not.toContain("AWS S3");
+		expect(JSON.stringify(faroo)).toContain("Cloudflare R2");
+
+		const ordertaller = projects.find((p) => p.id === "ordertaller");
+		expect(ordertaller?.status).toBe("private");
+		expect(ordertaller?.link).toBe("https://ordertaller.davidmachado.dev");
+		expect(JSON.stringify(ordertaller)).toContain("ordentaller-db");
+		expect(JSON.stringify(ordertaller)).toContain("ordentaller-photos");
+		expect(JSON.stringify(ordertaller).toLowerCase()).not.toContain("sqlite");
+
+		const chefnutri = projects.find((p) => p.id === "chefnutri");
+		expect(chefnutri?.status).toBe("case_study");
+		expect(chefnutri?.inConstruction).toBe(false);
+		expect(chefnutri?.link).toBe("https://chefnutriales.com");
 		expect(chefnutri?.github).toBeUndefined();
-		expect(chefnutri?.link).toBeUndefined();
-		expect(chefnutri?.previewVideo).toBeUndefined();
-		expect(chefnutri?.showcase).toBeUndefined();
-		expect(chefnutri?.featureShowcases).toBeUndefined();
+		expect((chefnutri?.showcase ?? []).length).toBeGreaterThanOrEqual(4);
 		for (const language of languages) {
-			expect(chefnutri?.timeline?.[language]).toBeTruthy();
 			expect(chefnutri?.description[language]).toMatch(/Neon Postgres/);
+		}
+
+		const negozio = projects.find((p) => p.id === "negozio");
+		expect(negozio?.status).toBe("private");
+		expect(negozio?.link).toBe("https://temp-auth.react-directoriomvp.pages.dev/");
+		for (const language of languages) {
+			expect(negozio?.linkLabel?.[language]).toContain("temp-auth");
+		}
+	});
+
+	it("differentiates alt text from caption across all showcase and section views", () => {
+		for (const project of projects) {
+			const views = [...(project.showcase ?? [])];
+			for (const section of project.sections ?? []) {
+				if (section.kind === "narrative" && section.stage) views.push(section.stage.view);
+				if (section.kind === "switcher") views.push(...section.views);
+			}
+			for (const view of views) {
+				for (const language of languages) {
+					expect(view.alt[language].trim().length).toBeGreaterThan(0);
+					expect(view.caption[language].trim().length).toBeGreaterThan(0);
+					expect(view.alt[language].trim()).not.toBe(view.caption[language].trim());
+				}
+			}
 		}
 	});
 

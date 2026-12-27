@@ -115,7 +115,7 @@ export function getSeoMetadata(
 			title: `${project.title.split(" — ")[0]} — David Machado`,
 			description: project.summary[language],
 			canonical: `${SITE_URL}${path}`,
-			image: OG_IMAGE_URL,
+			image: project.ogImage ? `${SITE_URL}${project.ogImage}` : OG_IMAGE_URL,
 			locale: localeFor(language),
 			htmlLang: language,
 			robots: DEFAULT_ROBOTS,

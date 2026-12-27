@@ -6,7 +6,6 @@ import {
 	buildStructuredData,
 	DEFAULT_ROBOTS,
 	getSeoMetadata,
-	OG_IMAGE_URL,
 	prerenderRoutes,
 	routePath,
 	SITE_URL,
@@ -93,7 +92,7 @@ describe("getSeoMetadata", () => {
 		expect(projects.canonical).toBe(`${SITE_URL}/projects`);
 		expect(project.title).toBe("Zentric — David Machado");
 		expect(project.canonical).toBe(`${SITE_URL}/projects/zentric`);
-		expect(project.image).toBe(OG_IMAGE_URL);
+		expect(project.image).toBe(`${SITE_URL}/images/zentric/catalog-dark-current.webp`);
 	});
 
 	it("falls back to 404 metadata with noindex for an unknown project or notFound route", () => {
