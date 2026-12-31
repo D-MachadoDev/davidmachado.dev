@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import wranglerRaw from "../wrangler.jsonc?raw";
 import { projects } from "./app/data/projects";
 import worker from "./worker";
 
@@ -48,6 +49,29 @@ describe("worker routing", () => {
 		const response = await worker.fetch(new Request("https://example.test/api/spotify", { method: "HEAD" }), { ASSETS: { fetch } });
 		expect(response.status).toBe(200);
 		expect(fetch).not.toHaveBeenCalled();
+	});
+	it.each([
+		["/projects/ordertaller", "/projects/roda"],
+		["/projects/ordertaller/", "/projects/roda"],
+		["/es/projects/ordertaller", "/es/projects/roda"],
+		["/es/projects/ordertaller?ref=cv", "/es/projects/roda?ref=cv"],
+	])("redirects legacy route %s with 301 to %s", async (from, to) => {
+		const fetch = vi.fn(async (_request: Request) => new Response("asset"));
+		const response = await worker.fetch(new Request(`https://example.test${from}`), { ASSETS: { fetch } });
+		expect(response.status).toBe(301);
+		expect(response.headers.get("location")).toBe(`https://example.test${to}`);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+	it("configures wrangler run_worker_first for API and legacy redirect routes", () => {
+		const wrangler = JSON.parse(wranglerRaw) as {
+			assets?: { run_worker_first?: string[] };
+		};
+		const routes = wrangler.assets?.run_worker_first ?? [];
+		expect(routes).toContain("/api/*");
+		expect(routes).toContain("/projects/ordertaller");
+		expect(routes).toContain("/projects/ordertaller/");
+		expect(routes).toContain("/es/projects/ordertaller");
+		expect(routes).toContain("/es/projects/ordertaller/");
 	});
 
 });

@@ -22,6 +22,11 @@ const KNOWN_SPA_ROUTES = new Set<string>([
 	...BASE_SPA_ROUTES.map((route) => (route === "/" ? "/es" : `/es${route}`)),
 ]);
 
+const LEGACY_REDIRECTS: Record<string, string> = {
+	"/projects/ordertaller": "/projects/roda",
+	"/es/projects/ordertaller": "/es/projects/roda",
+};
+
 function isAssetPath(pathname: string): boolean {
 	const lastSegment = pathname.split("/").pop() ?? "";
 	return /\.[a-z0-9]+$/i.test(lastSegment);
@@ -36,6 +41,11 @@ export default {
 
 		const url = new URL(request.url);
 		const normalizedPath = url.pathname.replace(/\/+$/, "") || "/";
+
+		const redirectTarget = LEGACY_REDIRECTS[normalizedPath];
+		if (redirectTarget) {
+			return Response.redirect(`${url.origin}${redirectTarget}${url.search}`, 301);
+		}
 
 		if (KNOWN_SPA_ROUTES.has(normalizedPath) || isAssetPath(url.pathname)) {
 			return env.ASSETS.fetch(request);

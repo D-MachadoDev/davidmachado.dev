@@ -160,6 +160,9 @@ describe("applySeoToHtml", () => {
 
 		const sitemap = buildSitemapXml("2026-11-30");
 		expect(sitemap).toContain(`<loc>${SITE_URL}/projects/zentric</loc>`);
+		expect(sitemap).toContain(`<loc>${SITE_URL}/projects/roda</loc>`);
+		expect(sitemap).toContain(`<loc>${SITE_URL}/es/projects/roda</loc>`);
+		expect(sitemap).not.toContain("ordertaller");
 		expect(sitemap).toContain(`<loc>${SITE_URL}/es</loc>`);
 		expect(sitemap).toContain(`<loc>${SITE_URL}/es/about</loc>`);
 		expect(sitemap).toContain(

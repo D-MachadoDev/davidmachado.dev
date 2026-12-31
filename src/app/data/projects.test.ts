@@ -112,7 +112,7 @@ describe("featured projects", () => {
 		expect(projects.map((p) => p.id)).toEqual([
 			"zentric",
 			"faroo",
-			"ordertaller",
+			"roda",
 			"chefnutri",
 			"negozio",
 		]);
@@ -121,12 +121,28 @@ describe("featured projects", () => {
 		expect(JSON.stringify(faroo)).not.toContain("AWS S3");
 		expect(JSON.stringify(faroo)).toContain("Cloudflare R2");
 
-		const ordertaller = projects.find((p) => p.id === "ordertaller");
-		expect(ordertaller?.status).toBe("private");
-		expect(ordertaller?.link).toBe("https://ordertaller.davidmachado.dev");
-		expect(JSON.stringify(ordertaller)).toContain("ordentaller-db");
-		expect(JSON.stringify(ordertaller)).toContain("ordentaller-photos");
-		expect(JSON.stringify(ordertaller).toLowerCase()).not.toContain("sqlite");
+		const roda = projects.find((p) => p.id === "roda");
+		expect(roda?.status).toBe("open_source");
+		expect(roda?.title).toContain("Roda");
+		expect(roda?.link).toBe("https://roda.davidmachado.dev");
+		expect(roda?.github).toBe("https://github.com/D-MachadoDev/Roda");
+		const rodaVisibleText = JSON.stringify({
+			...roda,
+			link: undefined,
+			sections: roda?.sections?.map((section) =>
+				section.kind === "evidence-ledger"
+					? {
+							...section,
+							items: section.items.map((item) => ({ ...item, href: undefined })),
+						}
+					: section,
+			),
+		}).toLowerCase();
+		expect(rodaVisibleText).not.toMatch(/ord(en|er)[ _-]*taller/);
+		expect(rodaVisibleText).not.toContain("sqlite");
+		expect(rodaVisibleText).not.toMatch(/\bsms\b/);
+		expect(rodaVisibleText).not.toContain("indexeddb");
+		expect(rodaVisibleText).not.toContain("/seguimiento/demo");
 
 		const chefnutri = projects.find((p) => p.id === "chefnutri");
 		expect(chefnutri?.status).toBe("case_study");
