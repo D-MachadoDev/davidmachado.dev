@@ -11,7 +11,7 @@ describe("GalleryPage", () => {
     const html = renderToString(createElement(GalleryPage, { language: "en" }));
 
     expect(html).toContain("Universidad Pascual Bravo");
-    expect(html).toContain("Third semester · Expected graduation in mid-2028");
+    expect(html).toContain("Level 6 · Expected graduation in mid-2028");
     for (const cert of certifications) {
       expect(html).toContain(cert.title);
       if (cert.status === "issued" && cert.credentialUrl) {
@@ -34,8 +34,8 @@ describe("GalleryPage", () => {
 
     expect(esHtml).toContain("Aprendizaje y credenciales");
     expect(ptHtml).toContain("Aprendizado e credenciais");
-    expect(esHtml).toContain("Tercer semestre · Graduación prevista a mediados de 2028");
-    expect(ptHtml).toContain("Terceiro semestre · Conclusão prevista para meados de 2028");
+    expect(esHtml).toContain("Nivel 6 · Graduación prevista a mediados de 2028");
+    expect(ptHtml).toContain("Nível 6 · Conclusão prevista para meados de 2028");
   });
 
   it("keeps Pond quotes non-empty across languages and renders cleanly without undefined attribution", () => {

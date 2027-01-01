@@ -340,7 +340,7 @@ export const translations = {
 		"about.education": "Education",
 		"about.educationValue":
 			"Software Engineering, Universidad Pascual Bravo",
-		"about.educationMeta": "Third semester · Expected graduation in mid-2028",
+		"about.educationMeta": "Level 6 · Expected graduation in mid-2028",
 		"about.contactTitle": "Can I help with what your team is building?",
 		"notFound.badge": "404",
 		"notFound.heading": "This page could not be found.",
@@ -629,7 +629,7 @@ export const translations = {
 		"about.education": "Formación",
 		"about.educationValue":
 			"Ingeniería de Software, Universidad Pascual Bravo",
-		"about.educationMeta": "Tercer semestre · Graduación prevista a mediados de 2028",
+		"about.educationMeta": "Nivel 6 · Graduación prevista a mediados de 2028",
 		"about.contactTitle": "¿Hablamos de lo que está construyendo tu equipo?",
 		"notFound.badge": "404",
 		"notFound.heading": "No encontramos esta página.",
@@ -918,7 +918,7 @@ export const translations = {
 		"about.education": "Formação",
 		"about.educationValue":
 			"Engenharia de Software, Universidad Pascual Bravo",
-		"about.educationMeta": "Terceiro semestre · Conclusão prevista para meados de 2028",
+		"about.educationMeta": "Nível 6 · Conclusão prevista para meados de 2028",
 		"about.contactTitle": "Posso ajudar no que sua equipe está construindo?",
 		"notFound.badge": "404",
 		"notFound.heading": "Esta página não foi encontrada.",

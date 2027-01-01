@@ -20,9 +20,9 @@ describe("public candidate positioning", () => {
     }
   });
   it("keeps the confirmed education details in both CV sources", () => {
-    expect(cvHtml).toMatch(/third semester/i);
+    expect(cvHtml).toMatch(/Level 6/i);
     expect(cvHtml).toMatch(/expected graduation in mid-2028/i);
-    expect(spanishCvHtml).toMatch(/tercer semestre/i);
+    expect(spanishCvHtml).toMatch(/Nivel 6/i);
     expect(spanishCvHtml).toMatch(/graduación prevista a mediados de 2028/i);
     for (const source of [cvHtml, spanishCvHtml]) {
       expect(source).not.toMatch(/final semester|final internship|último semestre|etapa productiva|2022 – 2026/i);
